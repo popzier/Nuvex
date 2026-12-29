@@ -2,13 +2,14 @@ name: Checks
 on:
   push:
   pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
   unit:
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - name: Public release checks
         run: python3 Scripts/check-public-release.py
       - name: Screenshot privacy rules
@@ -24,4 +25,4 @@ jobs:
         run: |
           while IFS= read -r -d '' script; do
             bash -n "$script"
-          done < <(find Scripts -name '*.sh' -print0)
+          done < <(find Scripts Apps -name '*.sh' -print0)

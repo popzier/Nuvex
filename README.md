@@ -1,8 +1,36 @@
-# Nuvex
+<p align="center">
+  <img src="Apps/iOS/Assets.xcassets/AppIcon.appiconset/AppIcon.png" width="104" height="104" alt="Nuvex">
+</p>
 
-Nuvex 是一个原生 iPhone AI 工作台：与模型对话，用自然语言创作小应用，并在手机上运行。应用使用 SwiftUI 和 JavaScriptCore，支持手机本地 GGUF、局域网 Mac 推理和 HTTPS 模型接口。
+<h1 align="center">Nuvex</h1>
 
-项目处于持续开发阶段。模型权重、API Key 和个人签名配置不随仓库提供。
+<p align="center">
+  <strong>在 iPhone 上与 AI 对话，用自然语言创作并运行小应用。</strong><br>
+  模型可以运行在 iPhone 或局域网内的 Mac 上，也可以接入兼容的 HTTPS 服务。
+</p>
+
+<p align="center">
+  <a href="https://github.com/popzier/Nuvex/actions/workflows/checks.yml"><img src="https://github.com/popzier/Nuvex/actions/workflows/checks.yml/badge.svg?branch=main" alt="基础检查与单元测试"></a>
+  <a href="https://github.com/popzier/Nuvex/actions/workflows/ios-simulator.yml"><img src="https://github.com/popzier/Nuvex/actions/workflows/ios-simulator.yml/badge.svg?branch=main" alt="iOS 模拟器 Debug 构建"></a>
+  <a href="https://github.com/popzier/Nuvex/actions/workflows/ios-device.yml"><img src="https://github.com/popzier/Nuvex/actions/workflows/ios-device.yml/badge.svg?branch=main" alt="iOS 真机 Release 无签名构建"></a>
+  <a href="https://github.com/popzier/Nuvex/actions/workflows/macos.yml"><img src="https://github.com/popzier/Nuvex/actions/workflows/macos.yml/badge.svg?branch=main" alt="macOS Release 构建"></a>
+</p>
+
+<p align="center">
+  <a href="Docs/Usage.md">使用指南</a> ·
+  <a href="Docs/Development.md">开发指南</a> ·
+  <a href="Docs/NativeSDK.md">原生 SDK</a> ·
+  <a href="Docs/Architecture.md">项目架构</a> ·
+  <a href="CONTRIBUTING.md">参与贡献</a>
+</p>
+
+## 用一句话创建小应用
+
+在应用库点「＋」，选择模型，试试输入下面这段话。
+
+> 做一个饮水记录，每次点按钮就记下 250 毫升，显示今天喝了多少水，还能撤销上一次记录。
+
+生成后可以直接预览，继续对话修改界面，或打开编辑器查看代码。保存后从应用库再次打开，无需重新加载模型。也可以先看看[饮水记录](Docs/Examples/DrinkLog.js)和[散步记录](Docs/Examples/WalkLog.js)的示例代码。
 
 ## 功能
 
@@ -12,7 +40,7 @@ Nuvex 是一个原生 iPhone AI 工作台：与模型对话，用自然语言创
 - **多种推理来源**：手机本地 GGUF、已配对的 Nuvex Mac、OpenAI API 或兼容 HTTPS 接口。
 - **Mac 伴随应用**：菜单栏管理本地模型，也可主动启用云端转发。
 
-详细行为、数据存储和配对说明见[使用指南](Docs/Usage.md)，小应用接口见[原生 SDK](Docs/NativeSDK.md)。
+项目处于持续开发阶段。仓库不包含模型权重、API Key 或个人签名配置。
 
 ## 开始开发
 
@@ -57,6 +85,8 @@ open ".build/mac-host/Nuvex Mac.app" --args --models "$PWD/Models"
 
 ## 检查与测试
 
+顶部徽章显示 `main` 分支的 [GitHub Actions](https://github.com/popzier/Nuvex/actions) 结果。iOS 模拟器编译 Debug 版本，iOS 真机编译未签名的 Release 版本，macOS 编译 Release 版本并校验本地签名。真机运行和配对测试需另行执行。
+
 ```sh
 # 无需模型、设备或第三方 API Key 的基础测试
 bash Scripts/check-unit.sh
@@ -64,8 +94,11 @@ bash Scripts/check-unit.sh
 # 当前文件的发布前基础检查
 python3 Scripts/check-public-release.py
 
-# 基础测试、原生内核检查（若本机有源码）和双平台构建
+# 基础测试、可选的原生内核检查和 iOS 真机、模拟器构建
 bash Scripts/check.sh
+
+# macOS 构建与签名校验
+bash Scripts/build.sh macos
 ```
 
 设备集成测试和推理实验需要额外的模拟器、模型或设备；详见[开发指南](Docs/Development.md)。

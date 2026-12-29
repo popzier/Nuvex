@@ -1,0 +1,18 @@
+name: macOS
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - name: Build macOS (Release)
+        env:
+          BUILD_CONFIGURATION: Release
+        run: bash Scripts/build.sh macos
