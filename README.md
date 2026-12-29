@@ -28,8 +28,8 @@
 
 | 平台 | 版本 | 如何体验 |
 | --- | --- | --- |
-| iPhone · iOS 17+ | Nuvex - Local AI Studio 1.0 (1) | [TestFlight 公开邀请](https://testflight.apple.com/join/nWdj3PVZ) · 首次公开测试需通过 Apple Beta 审核，是否接受新测试员以邀请页为准。已获内部邀请的用户可通过邮件安装。 |
-| Mac · macOS 15+ | Nuvex Mac 1.0 (1) | 从 [GitHub Releases](https://github.com/popzier/Nuvex/releases) 下载 Universal ZIP，解压后将 `Nuvex Mac.app` 移到“应用程序”。启动后在菜单栏中打开。 |
+| iPhone · iOS 17+ | Nuvex - Local AI Studio v1.0 | [TestFlight 公开邀请](https://testflight.apple.com/join/nWdj3PVZ) · 首次公开测试需通过 Apple Beta 审核，是否接受新测试员以邀请页为准。已获内部邀请的用户可通过邮件安装。 |
+| Mac · macOS 15+ | Nuvex Mac v1.0 | 从 [GitHub Releases](https://github.com/popzier/Nuvex/releases) 下载 Universal ZIP，解压后将 `Nuvex Mac.app` 移到“应用程序”。启动后在菜单栏中打开。 |
 
 Mac 版使用本地临时签名，未经 Apple 公证，macOS 可能阻止首次打开。请先核对发布页的 SHA-256 校验值，或按下方说明[从源码构建](#mac-伴随应用)。安装包不含模型权重。
 
