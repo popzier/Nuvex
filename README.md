@@ -1,6 +1,8 @@
-<h1 align="center">
-  <img src=".github/assets/social-preview.jpg" width="100%" alt="Nuvex — Local AI for iPhone &amp; Mac">
-</h1>
+<p align="center">
+  <img src="Apps/iOS/Assets.xcassets/AppIcon.appiconset/AppIcon.png" width="104" height="104" alt="Nuvex">
+</p>
+
+<h1 align="center">Nuvex</h1>
 
 <p align="center">
   <strong>在 iPhone 上与 AI 对话，用自然语言创作并运行小应用。</strong><br>
