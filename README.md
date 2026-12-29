@@ -24,6 +24,19 @@
   <a href="CONTRIBUTING.md">参与贡献</a>
 </p>
 
+## 下载与测试
+
+| 平台 | 版本 | 如何体验 |
+| --- | --- | --- |
+| iPhone · iOS 17+ | Nuvex - Local AI Studio 1.0 (1) | TestFlight 内部测试，仅限受邀账号。请在 iPhone 上打开邀请邮件，通过 TestFlight 安装。暂未开放公开邀请链接。 |
+| Mac · macOS 15+ | Nuvex Mac 1.0 (1) | 从 [GitHub Releases](https://github.com/popzier/Nuvex/releases) 下载 Universal ZIP，解压后将 `Nuvex Mac.app` 移到“应用程序”。启动后在菜单栏中打开。 |
+
+Mac 版使用本地临时签名，未经 Apple 公证，macOS 可能阻止首次打开。请先核对发布页的 SHA-256 校验值，或按下方说明[从源码构建](#mac-伴随应用)。安装包不含模型权重。
+
+**建议测试**：切换模型后继续对话，创建并重新打开小应用，或按[配对指南](Docs/Usage.md#nuvex-mac-菜单栏推理)连接同一局域网内的 Mac，观察流式回复和停止生成是否正常。
+
+请在 [Issues](https://github.com/popzier/Nuvex/issues) 反馈设备型号、系统版本、构建号和复现步骤。分享截图或日志前，请移除 API Key、配对码和私人对话。
+
 ## 用一句话创建小应用
 
 在应用库点「＋」，选择模型，试试输入下面这段话。
