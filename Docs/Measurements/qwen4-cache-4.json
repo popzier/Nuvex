@@ -1,0 +1,80 @@
+[
+  {
+    "note": "Metal + 专家缓存 · 4 线程 · 输入 38 · 输出 1",
+    "question": "请只用一个数字回答，2 加 3 等于几？",
+    "model": "Qwen4-35B-A3B",
+    "id": "A9D8FD0F-338B-4B99-A6F8-8F32E68023C1",
+    "usage": {
+      "prefillSeconds": 3.835529250005493,
+      "decodeSeconds": 0,
+      "setupSeconds": 0.764678791660117,
+      "cached": 0,
+      "totalSeconds": 4.777360583335394,
+      "firstTokenSeconds": 4.600473708327627,
+      "input": 38,
+      "user": 15,
+      "output": 1
+    },
+    "answer": "5",
+    "resources": {
+      "resident": 1191215104,
+      "residentPeak": 1234976768,
+      "thermal": 0,
+      "footprint": 1146900472,
+      "available": 2393092104,
+      "peakFootprint": 1200443360
+    }
+  },
+  {
+    "note": "Metal + 专家缓存 · 4 线程 · 输入 37 · 输出 64 · 5.5 tok/s · 达到回复上限",
+    "question": "请用中文描写清晨的湖面，写一段约两百字的散文。",
+    "model": "Qwen4-35B-A3B",
+    "id": "458BEECF-FF74-4151-A840-CF000395737A",
+    "usage": {
+      "prefillSeconds": 3.321061125025153,
+      "decodeSeconds": 11.51294216667884,
+      "setupSeconds": 0.09651391665101983,
+      "cached": 0,
+      "totalSeconds": 14.93143150000833,
+      "firstTokenSeconds": 3.4177682499866933,
+      "input": 37,
+      "user": 14,
+      "output": 64
+    },
+    "answer": "晨雾未散，湖面如一面被遗忘的镜子，薄薄地铺在水面上。远处的山影只余一抹淡青，近处的芦苇微微俯身，仿佛在向湖心行最轻的礼。水波不兴，偶有露珠从荷叶尖滑落，点出极细的",
+    "resources": {
+      "resident": 1216479232,
+      "residentPeak": 1243660288,
+      "thermal": 0,
+      "footprint": 1145425936,
+      "available": 2394566640,
+      "peakFootprint": 1214861304
+    }
+  },
+  {
+    "note": "Metal + 专家缓存 · 4 线程 · 输入 130 · 输出 64 · 7.7 tok/s · 达到回复上限",
+    "question": "周末，小林准备和两位朋友去郊区徒步。他们计划周六早上七点在地铁站集合，乘车前往山脚，九点开始登山，下午三点原路返回。路线全长十二公里，路上没有商店，需要自带午饭和饮用水。天气预报显示中午可能下雨，山顶比市区低五度。小林已经下载了离线地图，朋友会带充电宝、急救包和备用手电。出发前他们会再次确认天气，遇到雷雨就推迟行程。\n请根据上面的计划列出出发前需要做的准备。",
+    "model": "Qwen4-35B-A3B",
+    "id": "DC61517D-6424-4168-A286-F6B697A21BE9",
+    "usage": {
+      "prefillSeconds": 9.0128664583317,
+      "decodeSeconds": 8.139101166656474,
+      "setupSeconds": 0.13584599999012426,
+      "cached": 0,
+      "totalSeconds": 17.28810437498032,
+      "firstTokenSeconds": 9.148928916663863,
+      "input": 130,
+      "user": 107,
+      "output": 64
+    },
+    "answer": "# 出发前准备清单\n\n## 一、物资准备\n\n**食物与饮水**\n- 自备午饭（三明治、能量棒等不易变质的食物）\n- 每人至少1.5升饮用水（12公里徒步出汗量大）\n- 可带少量高热量零食备用",
+    "resources": {
+      "resident": 1268531200,
+      "residentPeak": 1290911744,
+      "thermal": 0,
+      "footprint": 1150226448,
+      "available": 2389766128,
+      "peakFootprint": 1217531920
+    }
+  }
+]

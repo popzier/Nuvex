@@ -1,0 +1,140 @@
+[
+  {
+    "record": "Docs/Measurements/coder-screen-mac/coder3/round1.json",
+    "weightedDecodeTokensPerSecond": 58.73850127306861,
+    "rates": [
+      66.42783906555077,
+      68.18760744478816,
+      58.570287617347674,
+      54.371736702122085,
+      52.83483341846298
+    ],
+    "tasks": [
+      {
+        "task": "merge_intervals",
+        "source": "Docs/Measurements/coder-screen-mac/coder3/round1/merge_intervals.py",
+        "passed": false,
+        "stage": "execute",
+        "exitCode": 1,
+        "error": "Traceback (most recent call last):\n  File \"<string>\", line 32, in <module>\n    check(xs==original, 'input mutated')\n    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<string>\", line 6, in check\n    if not condition: raise AssertionError(message)\n                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: input mutated\n"
+      },
+      {
+        "task": "LRUCache",
+        "source": "Docs/Measurements/coder-screen-mac/coder3/round1/LRUCache.py",
+        "passed": true,
+        "checks": 813
+      },
+      {
+        "task": "top_k_frequent",
+        "source": "Docs/Measurements/coder-screen-mac/coder3/round1/top_k_frequent.py",
+        "passed": true,
+        "checks": 210
+      },
+      {
+        "task": "RingBuffer",
+        "source": "Docs/Measurements/coder-screen-mac/coder3/round1/RingBuffer.swift",
+        "passed": false,
+        "stage": "compile",
+        "error": ".build/qwen35/quality-coder3/round1/RingBuffer.swift:9:35: error: type 'Element' has no member 'init'\n 7 | \n 8 |     init(capacity: Int) {\n 9 |         buffer = Array(repeating: Element(), count: capacity)\n   |                                   `- error: type 'Element' has no member 'init'\n10 |         head = 0\n11 |         count = 0\n"
+      },
+      {
+        "task": "binarySearch",
+        "source": "Docs/Measurements/coder-screen-mac/coder3/round1/binarySearch.swift",
+        "passed": true,
+        "checks": 5880
+      }
+    ]
+  },
+  {
+    "record": "Docs/Measurements/coder-screen-mac/coder3/round2.json",
+    "weightedDecodeTokensPerSecond": 65.9226339334491,
+    "rates": [
+      65.34103859546359,
+      65.26248398798779,
+      64.72754679069342,
+      66.2468867474247,
+      67.44280124506969
+    ],
+    "tasks": [
+      {
+        "task": "merge_intervals",
+        "source": "Docs/Measurements/coder-screen-mac/coder3/round2/merge_intervals.py",
+        "passed": false,
+        "stage": "execute",
+        "exitCode": 1,
+        "error": "Traceback (most recent call last):\n  File \"<string>\", line 32, in <module>\n    check(xs==original, 'input mutated')\n    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<string>\", line 6, in check\n    if not condition: raise AssertionError(message)\n                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: input mutated\n"
+      },
+      {
+        "task": "LRUCache",
+        "source": "Docs/Measurements/coder-screen-mac/coder3/round2/LRUCache.py",
+        "passed": true,
+        "checks": 813
+      },
+      {
+        "task": "top_k_frequent",
+        "source": "Docs/Measurements/coder-screen-mac/coder3/round2/top_k_frequent.py",
+        "passed": true,
+        "checks": 210
+      },
+      {
+        "task": "RingBuffer",
+        "source": "Docs/Measurements/coder-screen-mac/coder3/round2/RingBuffer.swift",
+        "passed": false,
+        "stage": "compile",
+        "error": ".build/qwen35/quality-coder3/round2/RingBuffer.swift:9:35: error: type 'Element' has no member 'init'\n 7 | \n 8 |     init(capacity: Int) {\n 9 |         buffer = Array(repeating: Element(), count: capacity)\n   |                                   `- error: type 'Element' has no member 'init'\n10 |         head = 0\n11 |         count = 0\n"
+      },
+      {
+        "task": "binarySearch",
+        "source": "Docs/Measurements/coder-screen-mac/coder3/round2/binarySearch.swift",
+        "passed": true,
+        "checks": 5880
+      }
+    ]
+  },
+  {
+    "record": "Docs/Measurements/coder-screen-mac/coder3/round3.json",
+    "weightedDecodeTokensPerSecond": 57.43612640410194,
+    "rates": [
+      68.08459238644826,
+      60.674029414180815,
+      52.49045939454388,
+      50.95220976972389,
+      59.83396352154754
+    ],
+    "tasks": [
+      {
+        "task": "merge_intervals",
+        "source": "Docs/Measurements/coder-screen-mac/coder3/round3/merge_intervals.py",
+        "passed": false,
+        "stage": "execute",
+        "exitCode": 1,
+        "error": "Traceback (most recent call last):\n  File \"<string>\", line 32, in <module>\n    check(xs==original, 'input mutated')\n    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<string>\", line 6, in check\n    if not condition: raise AssertionError(message)\n                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: input mutated\n"
+      },
+      {
+        "task": "LRUCache",
+        "source": "Docs/Measurements/coder-screen-mac/coder3/round3/LRUCache.py",
+        "passed": true,
+        "checks": 813
+      },
+      {
+        "task": "top_k_frequent",
+        "source": "Docs/Measurements/coder-screen-mac/coder3/round3/top_k_frequent.py",
+        "passed": true,
+        "checks": 210
+      },
+      {
+        "task": "RingBuffer",
+        "source": "Docs/Measurements/coder-screen-mac/coder3/round3/RingBuffer.swift",
+        "passed": false,
+        "stage": "compile",
+        "error": ".build/qwen35/quality-coder3/round3/RingBuffer.swift:9:35: error: type 'Element' has no member 'init'\n 7 | \n 8 |     init(capacity: Int) {\n 9 |         buffer = Array(repeating: Element(), count: capacity)\n   |                                   `- error: type 'Element' has no member 'init'\n10 |         head = 0\n11 |         count = 0\n"
+      },
+      {
+        "task": "binarySearch",
+        "source": "Docs/Measurements/coder-screen-mac/coder3/round3/binarySearch.swift",
+        "passed": true,
+        "checks": 5880
+      }
+    ]
+  }
+]

@@ -1,0 +1,1 @@
+{'mode': 'repack', 'threads': 4, 'temperature': 0.0, 'useMTP': False, 'mtpDepth': 3}

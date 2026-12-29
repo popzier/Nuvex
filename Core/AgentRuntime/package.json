@@ -1,0 +1,16 @@
+{
+  "name": "nuvex-agent-runtime",
+  "private": true,
+  "description": "Bundled Pi Agent runtime for Nuvex",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "@mariozechner/pi-agent-core": "0.73.1",
+    "esbuild": "0.25.12"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

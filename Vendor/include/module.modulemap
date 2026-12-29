@@ -1,0 +1,8 @@
+module llama [system] {
+    header "llama.h"
+    header "QwenSim.h"
+    link "c++"
+    link framework "Accelerate"
+    link framework "Metal"
+    export *
+}

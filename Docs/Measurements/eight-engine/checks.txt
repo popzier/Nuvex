@@ -1,0 +1,2 @@
+CPU_REPACK passed: 2160 graph runs, 27318528 FP32 outputs matched one thread bit for bit.
+Observed 240 fast-path dispatches across Q4_K, Q5_K and Q8_0.

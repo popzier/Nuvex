@@ -1,0 +1,57 @@
+--- a/ggml/src/ggml-cpu/repack.cpp
++++ b/ggml/src/ggml-cpu/repack.cpp
+@@ -4711,6 +4711,54 @@
+         // Flattening dimensions not multiple of INTER_SIZE would require extra handling depending on how
+         // the planes are broadcast.
+         for (int64_t i12 = 0; i12 < ne12; i12++) {
++#if defined(QWEN_SIM_SINGLE)
++            // Apple Silicon simulator with single.patch. All 8 workers
++            // follow the same path. Only one unbatched GEMV is eligible.
++            constexpr bool kquant = PARAM_TYPE == GGML_TYPE_Q8_K && NB_COLS == 8;
++            constexpr bool q8 = PARAM_TYPE == GGML_TYPE_Q8_0 && NB_COLS == 4;
++            if (!params->use_ref && nth == 8 && ne11 == 1 && ne12 == 1 && ne02 == 1 &&
++                    ne00 == ne10 && nb10 == sizeof(float) && src1->type == GGML_TYPE_F32 &&
++                    dst->type == GGML_TYPE_F32 && ne10 >= 256 && ne10 <= 8192 && ne10 % 256 == 0 &&
++                    (ne01 == 64 || ne01 == 260 || (ne01 >= 512 && ne01 % 256 == 0)) &&
++                    ne01 % NB_COLS == 0 &&
++                    ((kquant && (src0->type == GGML_TYPE_Q4_K || src0->type == GGML_TYPE_Q5_K)) ||
++                     (q8 && src0->type == GGML_TYPE_Q8_0))) {
++                // Keep Q8 block boundaries, byte layout and quantizer intact.
++                constexpr int64_t bs = kquant ? QK_K : QK8_0;
++                constexpr size_t bytes = kquant ? sizeof(block_q8_K) : sizeof(block_q8_0);
++                const int64_t blocks = ne10 / bs;
++                const int64_t lo = (blocks * ith + 7) / 8;
++                const int64_t hi = (blocks * (ith + 1) + 7) / 8;
++                if (lo < hi) {
++                    from_float(static_cast<const float *>(src1->data) + lo * bs,
++                               wdata + lo * bytes, (hi - lo) * bs);
++                }
++                // Avoid queue traffic for small matrices. Dynamic chunks are
++                // whole groups of 32 FP32 outputs (128 bytes) to reduce sharing.
++                const bool small = ne01 <= 512 || ne10 <= 512;
++                const int chunks = small ? 8 : 32;
++                const int64_t group = chunks == 8 ? NB_COLS : 32;
++                const int64_t units = ne01 / group;
++                if (chunks > 8 && ith == 0) {
++                    ggml_threadpool_chunk_set(params->threadpool, 8);
++                }
++                ggml_barrier(params->threadpool);
++                int task = ith;
++                do {
++                    const int64_t begin = (units * task / chunks) * group;
++                    const int64_t end = (units * (task + 1) / chunks) * group;
++                    gemv<BLOC_TYPE, INTER_SIZE, NB_COLS, PARAM_TYPE>(
++                            ne00, static_cast<float *>(dst->data) + begin, ne01,
++                            static_cast<const char *>(src0->data) + begin * nb01,
++                            wdata, 1, end - begin);
++                    if (chunks == 8) {
++                        break;
++                    }
++                    task = ggml_threadpool_chunk_add(params->threadpool, 1);
++                } while (task < chunks);
++                return;
++            }
++#endif
+             char * data_ptr  = (char *) src1->data + i12 * nb12;
+             char * wdata_ptr = wdata + i12 * nbw2;
+ 

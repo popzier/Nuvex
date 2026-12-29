@@ -1,0 +1,6 @@
+{
+  "file" : "index.html",
+  "passed" : true,
+  "button" : "再点我",
+  "afterClick" : "再点我\n你好"
+}

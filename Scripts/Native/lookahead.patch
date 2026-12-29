@@ -1,0 +1,35 @@
+--- a/ggml/src/ggml-cpu/ggml-cpu.c
++++ b/ggml/src/ggml-cpu/ggml-cpu.c
+@@ -3274,6 +3274,8 @@
+ #endif
+ #endif
+ 
++#include "Lookahead.h"
++
+ static int ggml_cpu_try_fuse_ops(
+         const struct ggml_cgraph * cgraph,
+         const int node_n,
+@@ -3356,6 +3358,7 @@
+ 
+         // TODO: move fused-op detection into ggml_graph_plan so fusion decisions are made once at planning time
+         // Try fused ops, fall back to normal compute
++        if (state->ith == 0) les_node(node);
+         const int n_fused = ggml_cpu_try_fuse_ops(cgraph, node_n, &params, cplan);
+         if (n_fused > 0) {
+             node_n += n_fused;
+@@ -3611,6 +3614,7 @@
+     GGML_ASSERT(cplan->n_threads > 0);
+     GGML_ASSERT(cplan->work_size == 0 || cplan->work_data != NULL);
+ 
++    les_begin(cgraph);
+     int n_threads                               = cplan->n_threads;
+     struct ggml_threadpool * threadpool = cplan->threadpool;
+ 
+@@ -3674,6 +3678,7 @@
+ 
+     enum ggml_status ret = threadpool->ec;
+ 
++    les_end();
+     if (disposable_threadpool) {
+         ggml_threadpool_free(threadpool);
+     }

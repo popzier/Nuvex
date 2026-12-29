@@ -1,0 +1,122 @@
+[
+  {
+    "answer" : "5",
+    "cutShort" : false,
+    "id" : "2709D451-3EB2-410F-9D34-F398BF4D18BE",
+    "model" : "Qwen3-1.7B",
+    "platform" : "macOS / Apple M2 Pro / Metal / 4 threads",
+    "question" : "请只用一个数字回答，2 加 3 等于几？",
+    "thermal" : 0,
+    "usage" : {
+      "cached" : 0,
+      "decodeSeconds" : 0,
+      "firstTokenSeconds" : 0.22977145832555834,
+      "input" : 40,
+      "output" : 1,
+      "prefillSeconds" : 0.04829195834463462,
+      "setupSeconds" : 0.18124574999092147,
+      "totalSeconds" : 0.24087754166976083,
+      "user" : 17
+    }
+  },
+  {
+    "answer" : "```python\ndef merge_intervals(intervals):\n    if not intervals:\n        return []\n    intervals.sort(key=lambda x: x[0])\n    merged = [intervals[0]]\n    for current in intervals[1:]:\n        last = merged[-1]\n        if current[0] < last[1]:\n            # 合并区间\n            last[1] = max(last[1], current[1])\n        else:\n            merged.append(current)\n    return merged\n```",
+    "cutShort" : false,
+    "id" : "60C45523-9242-439F-B6FC-816031A62A42",
+    "model" : "Qwen3-1.7B",
+    "platform" : "macOS / Apple M2 Pro / Metal / 4 threads",
+    "question" : "只输出可直接运行的 Python 3 代码，不要解释或测试。实现 merge_intervals(intervals)，输入是无序的 [start,end] 列表，start<=end。返回按 start 排序的二维列表，合并重叠或端点相接的区间，不修改输入，空列表返回空列表。使用标准库即可。",
+    "thermal" : 0,
+    "usage" : {
+      "cached" : 0,
+      "decodeSeconds" : 0.8699905833345838,
+      "firstTokenSeconds" : 0.13782837500912137,
+      "input" : 99,
+      "output" : 98,
+      "prefillSeconds" : 0.1096219583414495,
+      "setupSeconds" : 0.028100249997805804,
+      "totalSeconds" : 1.0165626250091009,
+      "user" : 76
+    }
+  },
+  {
+    "answer" : "```python\nfrom collections import OrderedDict\n\nclass LRUCache:\n    def __init__(self, capacity):\n        self.cache = OrderedDict()\n        self.capacity = capacity\n\n    def get(self, key):\n        if key in self.cache:\n            self.cache.move_to_end(key, last=False)\n        return self.cache.get(key, -1)\n\n    def put(self, key, value):\n        if key in self.cache:\n            self.cache.move_to_end(key, last=False)\n        self.cache[key] = value\n        if len(self.cache) > self.capacity:\n            self.cache.popitem(last=False)\n```",
+    "cutShort" : false,
+    "id" : "16C10178-38DA-4ABA-85DA-15AF8D45861B",
+    "model" : "Qwen3-1.7B",
+    "platform" : "macOS / Apple M2 Pro / Metal / 4 threads",
+    "question" : "只输出可直接运行的 Python 3 代码，不要解释或测试。实现 class LRUCache，构造函数 __init__(capacity) 的 capacity 为正整数。get(key) 返回对应整数值并更新最近使用顺序，未找到返回 -1。put(key,value) 新增或覆盖并更新顺序，超过容量淘汰最久未使用的键。get 和 put 均须为平均 O(1)，允许 collections.OrderedDict。",
+    "thermal" : 0,
+    "usage" : {
+      "cached" : 0,
+      "decodeSeconds" : 1.107913625004585,
+      "firstTokenSeconds" : 0.15895425000053365,
+      "input" : 120,
+      "output" : 123,
+      "prefillSeconds" : 0.12983458333474118,
+      "setupSeconds" : 0.029014041676418856,
+      "totalSeconds" : 1.2767027500085533,
+      "user" : 97
+    }
+  },
+  {
+    "answer" : "```python\nfrom collections import Counter\n\ndef top_k_frequent(nums, k):\n    if not nums or k <= 0:\n        return []\n    count = Counter(nums)\n    sorted_counts = sorted(count.items(), key=lambda x: (-x[1], x[0]))\n    return [num for num, _ in sorted_counts[:k]]\n```",
+    "cutShort" : false,
+    "id" : "1E8ED9B8-8ED2-4654-B556-0049C4CAACE7",
+    "model" : "Qwen3-1.7B",
+    "platform" : "macOS / Apple M2 Pro / Metal / 4 threads",
+    "question" : "只输出可直接运行的 Python 3 代码，不要解释或测试。实现 top_k_frequent(nums,k)，返回出现次数最多的至多 k 个不同整数。按次数从多到少排列，次数相同时按整数从小到大。k<=0 或空输入返回空列表，不修改输入，允许 Python 标准库。",
+    "thermal" : 0,
+    "usage" : {
+      "cached" : 0,
+      "decodeSeconds" : 0.6547418749978533,
+      "firstTokenSeconds" : 0.14247558332863264,
+      "input" : 100,
+      "output" : 72,
+      "prefillSeconds" : 0.11279600000125356,
+      "setupSeconds" : 0.029567791672889143,
+      "totalSeconds" : 0.8056977499945788,
+      "user" : 77
+    }
+  },
+  {
+    "answer" : "```swift\nimport Foundation\n\nstruct RingBuffer<Element> {\n    private var data: [Element] = []\n    private var capacity: Int\n    \n    init(capacity: Int) {\n        self.capacity = capacity\n    }\n    \n    mutating func push(_ value: Element) {\n        if data.count < capacity {\n            data.append(value)\n        } else {\n            data.removeFirst()\n            data.append(value)\n        }\n    }\n    \n    mutating func pop() -> Element? {\n        if data.count == 0 {\n            return nil\n        }\n        let value = data.removeFirst()\n        return value\n    }\n    \n    var count: Int {\n        return data.count\n    }\n}\n```",
+    "cutShort" : false,
+    "id" : "C87E96F0-0B03-4DFF-A3EA-B7D75B1D1FB8",
+    "model" : "Qwen3-1.7B",
+    "platform" : "macOS / Apple M2 Pro / Metal / 4 threads",
+    "question" : "只输出可独立编译的 Swift 代码，不要解释或测试。实现 struct RingBuffer<Element>，init(capacity: Int) 接受正容量，mutating func push(_ value: Element)，mutating func pop() -> Element?，并提供 count: Int。容量固定，写满时覆盖最老的值，pop 按先进先出顺序移除，空时返回 nil。仅用 Swift 标准库或 Foundation，尽量简洁。",
+    "thermal" : 0,
+    "usage" : {
+      "cached" : 0,
+      "decodeSeconds" : 1.2631668749963865,
+      "firstTokenSeconds" : 0.1577290416607866,
+      "input" : 123,
+      "output" : 140,
+      "prefillSeconds" : 0.1287760000122944,
+      "setupSeconds" : 0.0288017083221348,
+      "totalSeconds" : 1.4312508333241567,
+      "user" : 100
+    }
+  },
+  {
+    "answer" : "```swift\nfunc binarySearch(_ values: [Int], target: Int) -> Int {\n    var left = 0\n    var right = values.count - 1\n    \n    while left <= right {\n        let mid = (left + right) / 2\n        if values[mid] == target {\n            return mid\n        } else if values[mid] < target {\n            left = mid + 1\n        } else {\n            right = mid - 1\n        }\n    }\n    \n    return -1\n}\n```",
+    "cutShort" : false,
+    "id" : "F646FC17-81F8-46EB-9342-2D99ECC3AD5D",
+    "model" : "Qwen3-1.7B",
+    "platform" : "macOS / Apple M2 Pro / Metal / 4 threads",
+    "question" : "只输出可独立编译的 Swift 代码，不要解释或测试。实现 func binarySearch(_ values: [Int], target: Int) -> Int。输入升序排列，返回 target 的第一个出现位置，没有时返回 -1。空数组也要处理，时间复杂度 O(log n)，只用 Swift 标准库。",
+    "thermal" : 0,
+    "usage" : {
+      "cached" : 0,
+      "decodeSeconds" : 1.0422035833325936,
+      "firstTokenSeconds" : 0.1408826666593086,
+      "input" : 94,
+      "output" : 109,
+      "prefillSeconds" : 0.10075137499370612,
+      "setupSeconds" : 0.04000945833104197,
+      "totalSeconds" : 1.1938152083312161,
+      "user" : 71
+    }
+  }
+]

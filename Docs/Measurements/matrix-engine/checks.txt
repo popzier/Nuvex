@@ -1,0 +1,22 @@
+Ternary IQ1_S: 76400 outputs match b13721 bitwise, including 64-row slices.
+IQ1_S: 9792 outputs matched b13721 and single-row dots bitwise.
+IQ1_M: 9792 outputs matched b13721 and single-row dots bitwise.
+IQ1_S: 34272 outputs matched b13721 and single-row dots bitwise.
+IQ1_M: 34272 outputs matched b13721 and single-row dots bitwise.
+IQ2_XXS nb=2: 12864 outputs matched b13721 and prior dots bitwise.
+IQ2_XXS nb=8: 3648 outputs matched b13721 and prior dots bitwise.
+IQ2_XS nb=2: 12864 outputs matched b13721 and prior dots bitwise.
+IQ2_XS nb=3: 112 outputs matched b13721 and prior dots bitwise.
+IQ2_XXS nb=3: 112 outputs matched b13721 and prior dots bitwise.
+IQ2_XXS nb=2 inputs=3: 18864 results matched b13721 and paired kernels bitwise.
+IQ2_XS nb=2 inputs=3: 18864 results matched b13721 and paired kernels bitwise.
+IQ2_XXS nb=2 inputs=4: 25152 results matched b13721 and paired kernels bitwise.
+IQ2_XS nb=2 inputs=4: 25152 results matched b13721 and paired kernels bitwise.
+IQ2_XXS nb=8 inputs=3: 5040 results matched b13721 and paired kernels bitwise.
+IQ2_XS nb=8 inputs=3: 5040 results matched b13721 and paired kernels bitwise.
+IQ2_XXS nb=8 inputs=4: 6720 results matched b13721 and paired kernels bitwise.
+IQ2_XS nb=8 inputs=4: 6720 results matched b13721 and paired kernels bitwise.
+IQ2_XXS nb=3 inputs=3: 5040 results matched b13721 and paired kernels bitwise.
+IQ2_XS nb=3 inputs=3: 5040 results matched b13721 and paired kernels bitwise.
+IQ2_XXS nb=3 inputs=4: 6720 results matched b13721 and paired kernels bitwise.
+IQ2_XS nb=3 inputs=4: 6720 results matched b13721 and paired kernels bitwise.

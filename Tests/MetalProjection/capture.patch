@@ -1,0 +1,59 @@
+--- a/repack.cpp
++++ b/repack.cpp
+@@ -27,7 +27,23 @@
+ #include "MultiQ4.h"
+ #include "MultiQ5.h"
+ #include "MultiQ8.h"
+-#include "Depth.h"
++#include "Capture.h"
++#include <mach/mach_time.h>
++static const void * output_weights = nullptr;
++static block_q8_K output_inputs[3][32];
++static float output_values[3][4*248320];
++static double output_times[512];
++static int output_count;
++extern "C" int qwen_output_count() { return output_count; }
++extern "C" const void * qwen_output_data(int field) {
++   switch (field) {
++       case 0: return output_weights;
++       case 1: return output_inputs;
++       case 2: return output_values;
++       case 3: return output_times;
++       default: return nullptr;
++   }
++}
+ #ifdef QWEN_TEST_PAIR
+ extern "C" void qwen_test_pair(int type);
+ #endif
+@@ -4797,6 +4813,8 @@
+                 const int64_t group = chunks == 8 ? NB_COLS : 32;
+                 const int64_t units = ne01 / group;
+                 if (chunks > 8 && ith == 0) ggml_threadpool_chunk_set(params->threadpool, 8);
++                const bool measure = ne10==2048 && ne01==248320 && ne11==4 && src0->type==GGML_TYPE_Q4_K;
++                const uint64_t t0 = measure && ith==0 ? mach_absolute_time() : 0;
+                 ggml_barrier(params->threadpool);
+                 int task = ith;
+                 do {
+@@ -4814,6 +4832,22 @@
+                     if (chunks == 8) break;
+                     task = ggml_threadpool_chunk_add(params->threadpool, 1);
+                 } while (task < chunks);
++                if (measure) {
++                    ggml_barrier(params->threadpool);
++                    if (!ith && output_count < 512) {
++                        const uint64_t ticks = mach_absolute_time() - t0;
++                        mach_timebase_info_data_t tb;
++                        mach_timebase_info(&tb);
++                        output_times[output_count++] = ticks*double(tb.numer)/tb.denom*1.e-6;
++                        const int sample = output_count == 1 ? 0 : output_count == 8 ? 1 : output_count == 32 ? 2 : -1;
++                        if (sample >= 0) {
++                            if (output_weights) GGML_ASSERT(output_weights == src0->data);
++                            output_weights = src0->data;
++                            memcpy(output_inputs[sample], wdata, sizeof output_inputs[sample]);
++                            memcpy(output_values[sample], dst->data, sizeof output_values[sample]);
++                        }
++                    }
++                }
+                 return;
+             }
+         }

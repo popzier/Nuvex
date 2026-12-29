@@ -1,0 +1,7 @@
+[
+  {
+    "error": "",
+    "code": "const nightMode = State(\"nightMode\", false);\nconst notifications = State(\"notifications\", true);\n\nfunction render() {\n  return VStack({ spacing: 12, children: [\n    HStack({ spacing: 12, children: [\n      Toggle(\"夜间模式\", { value: nightMode.value, onChange: v => nightMode.value = v }),\n      Toggle(\"通知\", { value: notifications.value, onChange: v => notifications.value = v })\n    ]}),\n    Text(nightMode.value ? \"深色\" : \"浅色\", { font: 'title', fontSize: 26, bold: true, color: nightMode.value ? 'blue' : 'white' }),\n    Text(notifications.value ? \"开启\" : \"关闭\", { font: 'title', fontSize: 26, bold: true, color: notifications.value ? 'blue' : 'white' })\n  ]});\n}",
+    "outcome": "accepted"
+  }
+]

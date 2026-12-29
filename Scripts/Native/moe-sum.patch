@@ -1,0 +1,38 @@
+--- a/src/llama-graph.cpp
++++ b/src/llama-graph.cpp
+@@ -27,6 +27,14 @@
+ #include <sstream>
+ #include <string>
+ #include <unordered_set>
++
++#if defined(__APPLE__) && defined(__aarch64__) && defined(GGML_USE_CPU) && !defined(__FAST_MATH__)
++#include <TargetConditionals.h>
++#if TARGET_OS_SIMULATOR
++#include "MoeSum.h"
++#define QWEN_SIM_MOE_SUM 1
++#endif
++#endif
+ 
+ // dedup helpers
+ 
+@@ -2830,6 +2838,20 @@
+     // the large-add-nodes issue for uniform arches; for Puzzle the per-layer
+     // value is correct). ref: https://github.com/ggml-org/llama.cpp/pull/14753
+     const uint32_t n_expert_used_il = hparams.n_expert_used(il);
++#if defined(QWEN_SIM_MOE_SUM)
++    // Keep the weighted expert tensor intact. Collapse just the seven ADDs
++    // into a single CPU node on the one-token Qwen4 graph.
++    if (arch == LLM_ARCH_QWEN4EXP && ubatch.n_tokens == 1 && n_tokens == 1 &&
++            n_expert_used_il == 8 && qwen_moe_sum::supports(experts, n_embd, n_tokens) &&
++            sched && backend_cpu && ggml_backend_sched_get_n_backends(sched) == 1 &&
++            ggml_backend_sched_get_backend(sched, 0) == backend_cpu) {
++        ggml_tensor * sum = ggml_custom_4d(ctx0, GGML_TYPE_F32, n_embd, 1, 1, 1,
++                &experts, 1, qwen_moe_sum::compute, GGML_N_TASKS_MAX, nullptr);
++        ggml_build_forward_expand(gf, sum);
++        cb(sum, "ffn_moe_out", il);
++        return sum;
++    }
++#endif
+     for (uint32_t i = 0; i < n_expert_used_il; ++i) {
+         cur_experts[i] = ggml_view_2d(ctx0, experts, n_embd, n_tokens, experts->nb[2], i*experts->nb[1]);
+ 

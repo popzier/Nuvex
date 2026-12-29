@@ -1,0 +1,80 @@
+[
+  {
+    "id": "BE8D8E44-D825-4C19-9D16-995BFE69E8B3",
+    "resources": {
+      "footprint": 1638035336,
+      "resident": 5744738304,
+      "peakFootprint": 1638051720,
+      "residentPeak": 5744803840,
+      "available": 0,
+      "thermal": 0
+    },
+    "answer": "5",
+    "usage": {
+      "firstTokenSeconds": 1.5965217916673282,
+      "output": 1,
+      "decodeSeconds": 0,
+      "cached": 0,
+      "totalSeconds": 1.6414941666698724,
+      "setupSeconds": 0.8253700000022945,
+      "input": 38,
+      "prefillSeconds": 0.7708075000009558,
+      "user": 15
+    },
+    "note": "CPU + 权重重排 · 8 线程 · 输入 38 · 输出 1",
+    "model": "Qwen4-35B-A3B",
+    "question": "请只用一个数字回答，2 加 3 等于几？"
+  },
+  {
+    "resources": {
+      "residentPeak": 6900154368,
+      "footprint": 1641344904,
+      "available": 0,
+      "peakFootprint": 1643114376,
+      "thermal": 0,
+      "resident": 6899974144
+    },
+    "answer": "晨雾未散，湖面如一面被遗忘的镜子，薄薄地铺在水面上。远处的山影只余一抹淡墨，近处的芦苇微微泛白，像谁用软笔轻轻点过。水波极轻，偶尔一条鱼跃出，划开一道细痕，又迅速",
+    "note": "CPU + 权重重排 · 8 线程 · 输入 37 · 输出 64 · 22.7 tok/s · 达到回复上限",
+    "question": "请用中文描写清晨的湖面，写一段约两百字的散文。",
+    "id": "918FB6BB-4CFA-4A21-9697-674C319065F6",
+    "usage": {
+      "firstTokenSeconds": 0.5902282083334285,
+      "totalSeconds": 3.3664521666651126,
+      "output": 64,
+      "decodeSeconds": 2.7761843750013213,
+      "input": 37,
+      "prefillSeconds": 0.563439625002502,
+      "user": 14,
+      "cached": 0,
+      "setupSeconds": 0.02646279166583554
+    },
+    "model": "Qwen4-35B-A3B"
+  },
+  {
+    "question": "周末，小林准备和两位朋友去郊区徒步。他们计划周六早上七点在地铁站集合，乘车前往山脚，九点开始登山，下午三点原路返回。路线全长十二公里，路上没有商店，需要自带午饭和饮用水。天气预报显示中午可能下雨，山顶比市区低五度。小林已经下载了离线地图，朋友会带充电宝、急救包和备用手电。出发前他们会再次确认天气，遇到雷雨就推迟行程。\n请根据上面的计划列出出发前需要做的准备。",
+    "model": "Qwen4-35B-A3B",
+    "answer": "# 出发前准备清单\n\n## 一、物资准备\n\n**食物与饮水**\n- 自备午饭（建议高热量、不易变质的食物，如三明治、能量棒、坚果）\n- 饮用水（路线全长12公里，中途无补给，需带足量水）",
+    "resources": {
+      "resident": 8322514944,
+      "residentPeak": 8323039232,
+      "peakFootprint": 1652666272,
+      "available": 0,
+      "thermal": 0,
+      "footprint": 1651814304
+    },
+    "note": "CPU + 权重重排 · 8 线程 · 输入 130 · 输出 64 · 29.0 tok/s · 达到回复上限",
+    "usage": {
+      "user": 107,
+      "firstTokenSeconds": 1.8835152916690276,
+      "decodeSeconds": 2.1730170833325246,
+      "input": 130,
+      "totalSeconds": 4.056569916669105,
+      "setupSeconds": 0.027271041668427642,
+      "output": 64,
+      "cached": 0,
+      "prefillSeconds": 1.8558857499992882
+    },
+    "id": "4D79218C-BDEC-476C-9483-1404691A3D84"
+  }
+]

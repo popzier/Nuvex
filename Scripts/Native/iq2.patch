@@ -1,0 +1,34 @@
+--- a/ggml/src/ggml-cpu/arch/arm/quants.c
++++ b/ggml/src/ggml-cpu/arch/arm/quants.c
+@@ -20,6 +20,7 @@
+ #if TARGET_OS_SIMULATOR
+ #include "ExpertDot.h"
+ #include "IQ1S.h"
++#include "IQ2.h"
+ #define QWEN_SIM_EXPERT_DOT 1
+ #endif
+ #endif
+@@ -4022,11 +4023,7 @@
+     const int nb = n / QK_K;
+ 
+ #if defined(QWEN_SIM_EXPERT_DOT)
+-    float sumf = 0;
+-    for (int i = 0; i < nb; ++i) {
+-        sumf += GGML_CPU_FP16_TO_FP32(x[i].d) * y[i].d * qwen_iq2_xxs_block(&x[i], &y[i], keven_signs_q2xs);
+-    }
+-    *s = 0.25f * sumf;
++    *s = qwen_iq2_xxs_dot(nb, x, y);
+ #elif defined(__ARM_NEON)
+ 
+     const uint64_t * signs64 = (const uint64_t *)keven_signs_q2xs;
+@@ -4089,7 +4086,9 @@
+ 
+     const int nb = n / QK_K;
+ 
+-#if defined(__ARM_NEON)
++#if defined(QWEN_SIM_EXPERT_DOT)
++    *s = qwen_iq2_xs_dot(nb, x, y);
++#elif defined(__ARM_NEON)
+ 
+     const uint64_t * signs64 = (const uint64_t *)keven_signs_q2xs;
+ 

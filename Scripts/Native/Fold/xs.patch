@@ -1,0 +1,31 @@
+--- a/BatchExperts.h
++++ b/BatchExperts.h
+@@ -23,6 +23,7 @@
+ extern void qwen_iq1_s_multi(int nr, int count, float *const *dst, const void *vx, const void *const *vy);
+ extern void qwen_iq1_m_multi(int nr, int count, float *const *dst, const void *vx, const void *const *vy);
+ extern void qwen_iq2_xxs_multi(int nb, int nr, int count, float *const *dst, const void *vx, const void *const *vy);
++extern void qwen_iq2_xs_multi(int nb, int nr, int count, float *const *dst, const void *vx, const void *const *vy);
+ #endif
+ 
+ struct qwen_routes {
+@@ -260,7 +261,7 @@
+ #if defined(QWEN_SIM_MULTI_EXPERT)
+             // Each down row needs its own SwiGLU result, even for two
+             // occurrences of an expert inside the same token.
+-            if (w->type == GGML_TYPE_IQ2_XXS && partner >= 0 && routes.next[partner] >= 0) {
++            if (partner >= 0 && routes.next[partner] >= 0) {
+                 const int third = routes.next[partner], fourth = routes.next[third];
+                 const int n = fourth >= 0 ? 4 : 3;
+                 const int slots[4] = {row, partner, third, fourth};
+@@ -270,7 +271,10 @@
+                     outputs[j] = (float *)node->data + slots[j]*2048 + first;
+                     inputs[j] = (const char *)p->wdata + slots[j]*stride;
+                 }
+-                qwen_iq2_xxs_multi(2, height, n, outputs, weight, inputs);
++                if (w->type == GGML_TYPE_IQ2_XS)
++                    qwen_iq2_xs_multi(2, height, n, outputs, weight, inputs);
++                else
++                    qwen_iq2_xxs_multi(2, height, n, outputs, weight, inputs);
+                 row = slots[n-1];
+                 continue;
+             }

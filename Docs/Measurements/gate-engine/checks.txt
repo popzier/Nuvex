@@ -1,0 +1,3 @@
+GateExp matched 2214592512 finite inputs with |x| < 32, including both zeros.
+GateExp matched 1007680 fallback inputs.
+GateOps passed 92 cases, 276 comparisons, 6077424 output values bitwise; mode 3 fast graphs 5/24/12/16

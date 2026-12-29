@@ -1,0 +1,20 @@
+{
+  "usage": {
+    "mtpProposed": 1,
+    "mtpAccepted": 1,
+    "input": 38,
+    "totalSeconds": 11.974926666647661,
+    "cached": 0,
+    "output": 1,
+    "prefillSeconds": 8.051904708321672,
+    "user": 15,
+    "setupSeconds": 3.6052712500095367,
+    "firstTokenSeconds": 11.657465916650835,
+    "decodeSeconds": 0
+  },
+  "note": "输入 38 · 输出 1",
+  "answer": "5",
+  "question": "请只用一个数字回答，2 加 3 等于几？",
+  "id": "CE1E6730-ED9C-46EB-9FA4-AAC7121A9D70",
+  "model": "Qwen4-35B-A3B"
+}

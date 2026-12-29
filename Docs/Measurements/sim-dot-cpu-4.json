@@ -1,0 +1,80 @@
+[
+  {
+    "resources": {
+      "footprint": 244706248,
+      "resident": 4170039296,
+      "available": 0,
+      "thermal": 0,
+      "residentPeak": 4170121216,
+      "peakFootprint": 248163248
+    },
+    "usage": {
+      "setupSeconds": 0.20605316666478757,
+      "cached": 0,
+      "prefillSeconds": 10.080139208334003,
+      "output": 1,
+      "input": 38,
+      "totalSeconds": 10.44083904166473,
+      "decodeSeconds": 0,
+      "firstTokenSeconds": 10.286601374999009,
+      "user": 15
+    },
+    "question": "请只用一个数字回答，2 加 3 等于几？",
+    "model": "Qwen4-35B-A3B",
+    "id": "375B7B33-7911-4C75-8958-47833AFC7CDC",
+    "note": "CPU · 4 线程 · 输入 38 · 输出 1",
+    "answer": "5"
+  },
+  {
+    "usage": {
+      "setupSeconds": 0.02765200000067125,
+      "cached": 0,
+      "input": 37,
+      "decodeSeconds": 5.237097833331063,
+      "prefillSeconds": 3.1905802083310846,
+      "user": 14,
+      "totalSeconds": 8.455869166664343,
+      "firstTokenSeconds": 3.2186480833333917,
+      "output": 64
+    },
+    "model": "Qwen4-35B-A3B",
+    "note": "CPU · 4 线程 · 输入 37 · 输出 64 · 12.0 tok/s · 达到回复上限",
+    "resources": {
+      "resident": 5311283200,
+      "peakFootprint": 248556512,
+      "footprint": 245509088,
+      "available": 0,
+      "residentPeak": 5311397888,
+      "thermal": 0
+    },
+    "question": "请用中文描写清晨的湖面，写一段约两百字的散文。",
+    "answer": "晨雾未散，湖面如一面被遗忘的镜子，薄薄地铺在水面上。远处的山影只余一抹淡墨，近处的芦苇低垂，露珠悬在叶尖，迟迟不肯落下。水波极轻，偶尔一条鱼翻身，漾开一圈涟漪，便又归于寂静",
+    "id": "3AF5892B-FE1B-4387-8FFA-BE50C5DBEDFD"
+  },
+  {
+    "answer": "# 小林周末徒步出发前准备清单\n\n## 一、食物与饮水\n\n- **午饭**：准备足够三人份的干粮（三明治、饭团、能量棒等），无需加热、方便携带\n- **饮用水**：路线全长12公里且沿途无商店，需自带充足",
+    "usage": {
+      "prefillSeconds": 8.12315420833329,
+      "decodeSeconds": 4.308773833334271,
+      "totalSeconds": 12.458821916665329,
+      "cached": 0,
+      "setupSeconds": 0.02649770833158982,
+      "output": 64,
+      "user": 107,
+      "input": 130,
+      "firstTokenSeconds": 8.150006874999235
+    },
+    "id": "55DF16DB-E64B-4179-BC32-DFA8BD05A20B",
+    "question": "周末，小林准备和两位朋友去郊区徒步。他们计划周六早上七点在地铁站集合，乘车前往山脚，九点开始登山，下午三点原路返回。路线全长十二公里，路上没有商店，需要自带午饭和饮用水。天气预报显示中午可能下雨，山顶比市区低五度。小林已经下载了离线地图，朋友会带充电宝、急救包和备用手电。出发前他们会再次确认天气，遇到雷雨就推迟行程。\n请根据上面的计划列出出发前需要做的准备。",
+    "model": "Qwen4-35B-A3B",
+    "note": "CPU · 4 线程 · 输入 130 · 输出 64 · 14.6 tok/s · 达到回复上限",
+    "resources": {
+      "peakFootprint": 252308520,
+      "resident": 6780600320,
+      "residentPeak": 6780747776,
+      "available": 0,
+      "thermal": 0,
+      "footprint": 251030568
+    }
+  }
+]

@@ -1,0 +1,16 @@
+--- a/ggml/src/ggml-cpu/arch/arm/quants.c
++++ b/ggml/src/ggml-cpu/arch/arm/quants.c
+@@ -20,4 +20,5 @@
+ #if TARGET_OS_SIMULATOR
+ #include "ExpertDot.h"
+ #include "IQ1S.h"
++#include "IQ2Shared.h"
+ #include "IQ2Rows.h"
+--- a/ggml/src/ggml-cpu/ggml-cpu.c
++++ b/ggml/src/ggml-cpu/ggml-cpu.c
+@@ -1733,4 +1733,5 @@
+ #if defined(__APPLE__) && defined(__aarch64__)
+ #include <TargetConditionals.h>
+ #if TARGET_OS_SIMULATOR
++#define QWEN_SIM_IQ2_SHARED 1
+ #define QWEN_SIM_IQ2_ROWS 1

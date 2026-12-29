@@ -1,0 +1,35 @@
+--- a/ggml/src/ggml-cpu/arch/arm/quants.c
++++ b/ggml/src/ggml-cpu/arch/arm/quants.c
+@@ -19,6 +19,7 @@
+ #include <TargetConditionals.h>
+ #if TARGET_OS_SIMULATOR
+ #include "ExpertDot.h"
++#include "IQ1S.h"
+ #define QWEN_SIM_EXPERT_DOT 1
+ #endif
+ #endif
+@@ -4432,11 +4433,7 @@
+     const int nb = n / QK_K;
+ 
+ #if defined(QWEN_SIM_EXPERT_DOT)
+-    float sumf = 0;
+-    for (int i = 0; i < nb; ++i) {
+-        sumf += y[i].d * GGML_CPU_FP16_TO_FP32(x[i].d) * qwen_iq1_s_block(&x[i], &y[i]);
+-    }
+-    *s = sumf;
++    *s = qwen_iq1_s_dot(nb, x, y);
+ #elif defined __ARM_NEON
+ 
+     ggml_int8x16x4_t q1b;
+@@ -4503,6 +4500,11 @@
+ 
+     const int nb = n / QK_K;
+ 
++#if defined(QWEN_SIM_EXPERT_DOT)
++    *s = qwen_iq1_m_dot(nb, x, y);
++    return;
++#endif
++
+     iq1m_scale_t scale;
+ 
+ #if defined __ARM_NEON

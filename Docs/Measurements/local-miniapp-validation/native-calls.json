@@ -1,0 +1,44 @@
+[
+  {
+    "temperature": 0,
+    "usage": {
+      "prefillSeconds": 21.263661458331626,
+      "input": 1100,
+      "output": 128,
+      "user": 1081,
+      "decodeSeconds": 4.1749588750099065,
+      "totalSeconds": 25.585636125004385,
+      "cached": 0,
+      "firstTokenSeconds": 21.378245833329856,
+      "setupSeconds": 0.11438504167017527
+    },
+    "cutShort": false,
+    "context": 4096,
+    "model": "Qwen2.5-Coder-3B-Instruct",
+    "answer": "```js\n// @icon plus.circle.fill aqua\nconst count = State(\"count\", 0)\n\nfunction render() {\n  return VStack({ spacing: 22, children: [\n    Icon(\"plus.circle.fill\"),\n    Text(\"随手计数\", {font: \"title\"}),\n    Text(count.value, {fontSize: 60, bold: true}),\n    ActionBar({children: [\n      Button(\"增加\", {onTap: () => count.value += 2}),\n      Button(\"重置\", {style: \"secondary\", onTap: () => count.value = 0})\n    ]})\n  ]})\n}\n```",
+    "file": "qwen2.5-coder-3b-instruct-q4_k_m.gguf",
+    "threads": 4,
+    "backend": "cpu"
+  },
+  {
+    "model": "Qwen2.5-Coder-3B-Instruct",
+    "file": "qwen2.5-coder-3b-instruct-q4_k_m.gguf",
+    "threads": 4,
+    "cutShort": false,
+    "backend": "cpu",
+    "context": 4096,
+    "usage": {
+      "prefillSeconds": 21.843255999992834,
+      "firstTokenSeconds": 21.86514399999578,
+      "totalSeconds": 26.266109458330902,
+      "user": 1113,
+      "cached": 0,
+      "decodeSeconds": 4.365678000001935,
+      "setupSeconds": 0.021667458335286938,
+      "output": 122,
+      "input": 1132
+    },
+    "answer": "```js\nconst count = State(\"count\", 0)\n\nfunction render() {\n  return VStack({ spacing: 22, children: [\n    Icon(\"plus.circle.fill\"),\n    Text(\"新的计数器\", {font: \"title\"}),\n    Text(count.value, {fontSize: 60, bold: true}),\n    ActionBar({children: [\n      Button(\"再加一次\", {onTap: () => count.value += 2}),\n      Button(\"重置\", {style: \"secondary\", onTap: () => count.value = 0})\n    ]})\n  ]})\n}\n```",
+    "temperature": 0
+  }
+]

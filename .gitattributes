@@ -1,0 +1,2 @@
+# Preserve terminal capture line endings while allowing CR at the end of a line.
+*.console.txt whitespace=cr-at-eol

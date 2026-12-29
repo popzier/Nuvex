@@ -1,0 +1,20 @@
+--- a/ggml/src/ggml-cpu/ggml-cpu.c
++++ b/ggml/src/ggml-cpu/ggml-cpu.c
+@@ -3282,6 +3282,7 @@
+ #include <TargetConditionals.h>
+ #if TARGET_OS_SIMULATOR
+ #include "GateUp.h"
++#include "DeltaState.h"
+ #define QWEN_SIM_GATE_UP 1
+ #endif
+ #endif
+@@ -3304,6 +3305,9 @@
+     }
+ #endif
+ #if defined(QWEN_SIM_GATE_UP)
++    if (node->op == GGML_OP_GATED_DELTA_NET && qwen_delta_state(cgraph, node_n, params)) {
++        return 3;
++    }
+     if (node->op == GGML_OP_MUL_MAT_ID && qwen_gate_up(cgraph, node_n, params)) {
+         return 2;
+     }

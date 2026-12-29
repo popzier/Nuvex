@@ -1,0 +1,31 @@
+BF16 vector dot passed 4608 cases
+IQ2_XXS: 14119 rows matched scalar and single-row dots bitwise
+IQ1_S and IQ2_XXS passed 20032 blocks each (bitwise)
+4942080 MoE outputs matched seven sequential FP32 additions bit for bit
+96256 single-row Q4_K results matched b13721 bitwise
+96256 single-row Q5_K results matched b13721 bitwise
+35200 single-row Q8_0 results matched b13721 bitwise
+IQ1_M: 129024 rows matched b13721 bitwise
+IQ1_S: 129024 rows matched b13721 bitwise
+IQ2_XS: 112896 rows matched b13721 bitwise
+IQ2_XXS: 112896 rows matched b13721 bitwise
+IQ1_S: 9792 outputs matched b13721 and single-row dots bitwise.
+IQ1_M: 9792 outputs matched b13721 and single-row dots bitwise.
+Draft bands: selection, ties, isolation, decay and fallback passed.
+Matched 1176 greedy and 1176 stochastic decisions. 384 full vocabulary rows, 450.33 vs 285.91 ms total.
+Expert scheduling passed: 56 graphs, 573440 outputs, including repeated and inactive experts.
+CPU_REPACK passed: 162 graph runs, 861792 FP32 outputs matched one thread bit for bit.
+Gate/up passed: 36 graph runs, 9 fused, 294912 bit-identical FP32 outputs.
+DeltaState passed: 173 graph runs, 66 fused (39 scratch), 48 fallback, 149483520 bit-identical FP32 values.
+Batch experts passed: 196 graph runs, 84 fused, 27 standalone batch down, 15790080 bit-identical FP32 outputs.
+SmallOps: 8002437 values identical, 84 rows used partial sort
+Memory policy passed for model changes, repeated warnings, background, benchmarks and restore.
+122880 paired results matched the original GEMV
+192512 two-row Q5_K results matched b13721 bitwise
+172032 paired results matched the original GEMV
+LaneQ4: 389488 bit-identical outputs
+Observed 18 two-row fast-path dispatches across Q4_K, Q5_K and Q8_0.
+Q4_K layout: 126 graph runs, 7223040 FP32 outputs
+Q4_K layout: 126 graph runs, 7223040 FP32 outputs
+Q4_K 两种权重排布不同，计算结果逐位一致。
+Draft head: 6309888 exact full/retained scores, 2629632 excluded scores at -inf.

@@ -1,0 +1,15 @@
+{
+  "source": "local",
+  "note": "SwiftUI · main.js",
+  "input_-40": "-40",
+  "initialText": "",
+  "code": "const celsius = State(\"celsius\", \"\");\nconst fahrenheit = State(\"fahrenheit\", \"\");\n\nfunction render() {\n  return VStack({spacing: 12, children: [\n    TextField(\"摄氏温度\", {value: celsius.value, onChange: v => {\n      celsius.value = v;\n      calculateFahrenheit();\n    }}),\n    Text(fahrenheit.value, {font: 'title', fontSize: 26, bold: true, color: 'blue'}),\n    Button(\"转换\", {onTap: calculateFahrenheit})\n  ]});\n}\n\nfunction calculateFahrenheit() {\n  const c = parseFloat(celsius.value);\n  if (!isNaN(c)) {\n    fahrenheit.value = (c * 9 / 5) + 32;\n  }\n}",
+  "question": "创建摄氏转华氏温度换算小程序。提供一个摄氏温度输入框，输入后实时显示华氏温度，公式 F=C*9/5+32，支持小数。页面标题为温度换算。",
+  "id": "D1DEA8DD-1799-4FA8-BF7F-754EB8F56DD1",
+  "input_12.5": "54.5",
+  "input_100": "212",
+  "input_0": "32",
+  "case": "converter",
+  "provider": "Qwen2.5-Coder-3B-Instruct",
+  "passed": true
+}

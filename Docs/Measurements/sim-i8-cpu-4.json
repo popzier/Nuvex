@@ -1,0 +1,80 @@
+[
+  {
+    "model": "Qwen4-35B-A3B",
+    "question": "请只用一个数字回答，2 加 3 等于几？",
+    "answer": "5",
+    "resources": {
+      "footprint": 282471440,
+      "available": 0,
+      "peakFootprint": 285207544,
+      "residentPeak": 4231184384,
+      "resident": 4231102464,
+      "thermal": 0
+    },
+    "id": "707FC48E-5098-4064-90FA-8600ACCC361D",
+    "note": "CPU · 4 线程 · 输入 38 · 输出 1",
+    "usage": {
+      "firstTokenSeconds": 30.056105416668288,
+      "decodeSeconds": 0,
+      "input": 38,
+      "setupSeconds": 19.906242333334376,
+      "prefillSeconds": 10.14954354166548,
+      "totalSeconds": 30.204854708332277,
+      "user": 15,
+      "output": 1,
+      "cached": 0
+    }
+  },
+  {
+    "question": "请用中文描写清晨的湖面，写一段约两百字的散文。",
+    "resources": {
+      "resident": 5372362752,
+      "residentPeak": 5372477440,
+      "available": 0,
+      "thermal": 0,
+      "peakFootprint": 285207544,
+      "footprint": 280915008
+    },
+    "model": "Qwen4-35B-A3B",
+    "answer": "晨雾未散，湖面如一面被遗忘的镜子，薄薄地铺在水面上。远处的山影只余一抹淡墨，近处的涟漪几乎看不见，只有偶尔一尾小鱼翻身，才在静默中划出几道细痕。\n\n天光从东方缓缓浸入，水色",
+    "note": "CPU · 4 线程 · 输入 37 · 输出 64 · 16.9 tok/s · 达到回复上限",
+    "usage": {
+      "output": 64,
+      "firstTokenSeconds": 2.642274833331612,
+      "input": 37,
+      "decodeSeconds": 3.7377545000017562,
+      "totalSeconds": 6.380058124999778,
+      "user": 14,
+      "prefillSeconds": 2.610592875000293,
+      "setupSeconds": 0.03132208333408926,
+      "cached": 0
+    },
+    "id": "45853BF0-8A03-4721-A30F-0D15F433FE5A"
+  },
+  {
+    "note": "CPU · 4 线程 · 输入 130 · 输出 64 · 14.2 tok/s · 达到回复上限",
+    "model": "Qwen4-35B-A3B",
+    "id": "6E59B46C-F359-4615-9275-EA19C090D8F3",
+    "answer": "# 小林周末徒步出发前准备清单\n\n## 一、物资准备\n\n### 食物与饮水\n- 自备午饭（三人份，建议高热量、不易变质的食物）\n- 饮用水（路线全长12公里，无商店补给，需估算每人至少1.5–2",
+    "resources": {
+      "resident": 6798966784,
+      "residentPeak": 6799097856,
+      "available": 0,
+      "footprint": 284896344,
+      "thermal": 0,
+      "peakFootprint": 288451672
+    },
+    "question": "周末，小林准备和两位朋友去郊区徒步。他们计划周六早上七点在地铁站集合，乘车前往山脚，九点开始登山，下午三点原路返回。路线全长十二公里，路上没有商店，需要自带午饭和饮用水。天气预报显示中午可能下雨，山顶比市区低五度。小林已经下载了离线地图，朋友会带充电宝、急救包和备用手电。出发前他们会再次确认天气，遇到雷雨就推迟行程。\n请根据上面的计划列出出发前需要做的准备。",
+    "usage": {
+      "output": 64,
+      "cached": 0,
+      "setupSeconds": 0.031862250001722714,
+      "firstTokenSeconds": 8.333423249998305,
+      "user": 107,
+      "input": 130,
+      "decodeSeconds": 4.448176041667466,
+      "totalSeconds": 12.781688833332737,
+      "prefillSeconds": 8.30114112499723
+    }
+  }
+]

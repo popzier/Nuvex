@@ -1,0 +1,11 @@
+15,200 ranked-prefix checks passed
+1 rows x 256  limit 16  227 ns per call
+2 rows x 256  limit 16  492 ns per call
+3 rows x 256  limit 16  734 ns per call
+4 rows x 256  limit 16  970 ns per call
+15,200 ranked-prefix checks passed
+1 rows x 256  limit 16  280 ns per call
+2 rows x 256  limit 16  634 ns per call
+3 rows x 256  limit 16  1021 ns per call
+4 rows x 256  limit 16  1510 ns per call
+15,200 ranked-prefix checks passed

@@ -1,0 +1,80 @@
+[
+  {
+    "note": "CPU + 权重重排 · 8 线程 · 输入 38 · 输出 1",
+    "resources": {
+      "footprint": 1635004272,
+      "peakFootprint": 1638952840,
+      "resident": 5744230400,
+      "available": 0,
+      "residentPeak": 5744295936,
+      "thermal": 0
+    },
+    "id": "70EFC1CD-A51B-4E02-9CAE-D6B11A68E8BF",
+    "question": "请只用一个数字回答，2 加 3 等于几？",
+    "model": "Qwen4-35B-A3B",
+    "usage": {
+      "cached": 0,
+      "decodeSeconds": 0,
+      "totalSeconds": 1.6662742500011518,
+      "output": 1,
+      "setupSeconds": 0.78605670833349,
+      "user": 15,
+      "prefillSeconds": 0.8156119166669669,
+      "input": 38,
+      "firstTokenSeconds": 1.602080124997883
+    },
+    "answer": "5"
+  },
+  {
+    "answer": "晨雾未散，湖面如一面被遗忘的镜子，薄薄地铺在水面上。远处的山影只余一抹淡墨，近处的芦苇微微泛白，像谁用软笔轻轻点过。水波极轻，偶尔一条鱼跃出，划开一道细痕，又迅速",
+    "note": "CPU + 权重重排 · 8 线程 · 输入 37 · 输出 64 · 23.0 tok/s · 达到回复上限",
+    "model": "Qwen4-35B-A3B",
+    "id": "3DB05711-983A-46CA-8A04-141194DF9CD5",
+    "question": "请用中文描写清晨的湖面，写一段约两百字的散文。",
+    "usage": {
+      "setupSeconds": 0.026962125000864035,
+      "input": 37,
+      "totalSeconds": 3.4649980416688777,
+      "prefillSeconds": 0.7014451249997364,
+      "output": 64,
+      "cached": 0,
+      "firstTokenSeconds": 0.7288514583342476,
+      "decodeSeconds": 2.73610970833397,
+      "user": 14
+    },
+    "resources": {
+      "thermal": 0,
+      "peakFootprint": 1647570848,
+      "residentPeak": 6907740160,
+      "footprint": 1644392328,
+      "resident": 6907428864,
+      "available": 0
+    }
+  },
+  {
+    "usage": {
+      "totalSeconds": 6.036747833331901,
+      "firstTokenSeconds": 2.763701541665796,
+      "input": 130,
+      "decodeSeconds": 3.273002500001894,
+      "setupSeconds": 0.02592858333446202,
+      "cached": 0,
+      "output": 64,
+      "prefillSeconds": 2.737406624997675,
+      "user": 107
+    },
+    "answer": "# 出发前准备清单\n\n## 一、物资准备\n\n**食物与饮水**\n- 自备午饭（建议高热量、不易变质的食物，如三明治、能量棒、坚果）\n- 饮用水（路线全长12公里，中途无补给，需带足量水）",
+    "resources": {
+      "thermal": 0,
+      "peakFootprint": 1649618824,
+      "available": 0,
+      "resident": 8327020544,
+      "residentPeak": 8327675904,
+      "footprint": 1644130232
+    },
+    "note": "CPU + 权重重排 · 8 线程 · 输入 130 · 输出 64 · 19.2 tok/s · 达到回复上限",
+    "id": "3C184331-6B1C-4547-A08C-6A2AE738DC6C",
+    "question": "周末，小林准备和两位朋友去郊区徒步。他们计划周六早上七点在地铁站集合，乘车前往山脚，九点开始登山，下午三点原路返回。路线全长十二公里，路上没有商店，需要自带午饭和饮用水。天气预报显示中午可能下雨，山顶比市区低五度。小林已经下载了离线地图，朋友会带充电宝、急救包和备用手电。出发前他们会再次确认天气，遇到雷雨就推迟行程。\n请根据上面的计划列出出发前需要做的准备。",
+    "model": "Qwen4-35B-A3B"
+  }
+]

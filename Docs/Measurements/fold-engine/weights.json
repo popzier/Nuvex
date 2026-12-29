@@ -1,0 +1,29 @@
+{
+  "active_experts_per_layer": 8,
+  "active_routed_bytes": 231211008,
+  "all_routed_bytes": 7398752256,
+  "bytes_per_token": 1800671744,
+  "dense_breakdown_bytes": {
+    "full_attention": 187453440,
+    "hyper_connections": 282525696,
+    "linear_attention": 574364160,
+    "output_projection": 286064640,
+    "ple_projection_norm_conv": 42106880,
+    "qsa_indexer": 26224640,
+    "router": 83886080,
+    "shared_expert": 86835200
+  },
+  "dense_bytes": 1569460736,
+  "estimated_GB_per_second": 360.1343488,
+  "excluded_first_shard_bytes": {
+    "input_embedding": 286064640,
+    "mtp": 486792192
+  },
+  "experts_per_layer": 256,
+  "full_layers": 10,
+  "header_and_padding_bytes": 11006560,
+  "linear_layers": 30,
+  "tensor_count": 911,
+  "tokens_per_second": 200,
+  "trunk_layers": 40
+}

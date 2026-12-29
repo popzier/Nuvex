@@ -1,0 +1,18 @@
+{
+  "date": "2026-12-27",
+  "device": "iPhone 16 Pro",
+  "os": "iOS 26.7.1 (23H30)",
+  "configuration": "Debug, development-signed",
+  "model": "Qwen4-35B-A3B IQ1_S + Q1 PLE",
+  "agentCore": "@mariozechner/pi-agent-core 0.73.1",
+  "sampling": {
+    "mode": "repack",
+    "threads": 4,
+    "temperature": 0,
+    "useMTP": false,
+    "effectiveContext": 4096,
+    "maxReply": 1536
+  },
+  "piRuntimeSHA256": "34f19fa30ad4dbf7e42a67eb435055ace87990c9693e24f52139db83829db0c2",
+  "sessionID": "C4182429-F7D9-40FF-9B76-FBADDBF6A87B"
+}

@@ -1,0 +1,67 @@
+--- a/repack.cpp
++++ b/repack.cpp
+@@ -29,6 +29,8 @@
+ #include "PackedQ8.h"
+ #include "Depth.h"
+ #include "Team.h"
++#include "Modes.h"
++#include "HC.h"
+ #ifdef QWEN_TEST_PAIR
+ extern "C" void qwen_test_pair(int type);
+ #endif
+@@ -4620,6 +4622,16 @@
+             case GGML_OP_MUL_MAT:
+                 {
+                     size = ggml_row_size(PARAM_TYPE, ggml_nelements(op->src[1]));
++#if defined(QWEN_SIM_PAIR)
++                    if constexpr (std::is_same_v<BLOC_TYPE, block_q8_0> &&
++                                  NB_COLS == 4 && INTER_SIZE == 8 && PARAM_TYPE == GGML_TYPE_Q8_0) {
++                        const int64_t rows = op->src[1]->ne[1];
++                        if (op->src[1]->ne[0] == 8192 && op->src[0]->ne[1] == 260 && rows >= 2 && rows <= 4) {
++                            const size_t needed = qwen_hc::scratch((int) rows);
++                            if (size < needed) size = needed;
++                        }
++                    }
++#endif
+                     return true;
+                 }
+             case GGML_OP_MUL_MAT_ID:
+@@ -4775,6 +4787,9 @@
+             std::is_same_v<BLOC_TYPE, block_q5_K>) &&
+             NB_COLS == 8 && INTER_SIZE == 8 && PARAM_TYPE == GGML_TYPE_Q8_K;
+         if constexpr (q8pair || kpair) {
++#ifdef QWEN_LINEAR_TRIAL
++            if (!ith) ++qwen_linear::seen;
++#endif
+             if (!params->use_ref && nth == 8 && ne11 <= 4 && qwen_pair_rows(ne11, params) && ne12 == 1 && ne02 == 1 &&
+                     ne00 == ne10 && src1->type == GGML_TYPE_F32 && ggml_is_contiguous(src1) &&
+                     dst->type == GGML_TYPE_F32 && ggml_is_contiguous(dst) &&
+@@ -4783,6 +4798,13 @@
+ #ifdef QWEN_TEST_PAIR
+                 if (ith == 0) qwen_test_pair(src0->type);
+ #endif
++                if constexpr (q8pair) {
++                    if ((qwen_linear::policy & 2) && ne10 == 8192 && ne01 == 260) {
++                        if (ne11 == 2 && qwen_hc::run<2>(params, src1->data, src0->data, dst->data)) return;
++                        if (ne11 == 3 && qwen_hc::run<3>(params, src1->data, src0->data, dst->data)) return;
++                        if (ne11 == 4 && qwen_hc::run<4>(params, src1->data, src0->data, dst->data)) return;
++                    }
++                }
+                 constexpr int64_t bs = kpair ? QK_K : QK8_0;
+                 constexpr size_t bytes = kpair ? sizeof(block_q8_K) : sizeof(block_q8_0);
+                 const int64_t blocks = ne10 / bs * ne11;
+@@ -4794,7 +4816,13 @@
+                 }
+                 constexpr auto multiply = q8pair ? qwen_packed8::pair :
+                     (std::is_same_v<BLOC_TYPE, block_q4_K> ? qwen_multi4::pair : qwen_packed5::pair);
+-                const int chunks = ne01 <= 512 || ne10 <= 512 ? 8 : 32;
++
++                const bool fixed = (qwen_linear::policy & 1) && std::is_same_v<BLOC_TYPE,block_q4_K> &&
++                    ((ne10==2048 && ne01==12288) || (ne10==4096 && ne01==2048));
++#ifdef QWEN_LINEAR_TRIAL
++                if (!ith && fixed) ++qwen_linear::used;
++#endif
++                const int chunks = fixed || ne01 <= 512 || ne10 <= 512 ? 8 : 32;
+                 const int64_t group = chunks == 8 ? NB_COLS : 32;
+                 const int64_t units = ne01 / group;
+                 if (chunks > 8 && ith == 0) ggml_threadpool_chunk_set(params->threadpool, 8);

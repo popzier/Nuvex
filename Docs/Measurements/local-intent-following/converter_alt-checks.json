@@ -1,0 +1,12 @@
+[
+  {
+    "code": "const celsius = State(\"celsius\", \"\");\nconst fahrenheit = State(\"fahrenheit\", \"\");\n\nfunction render() {\n  return VStack({spacing: 12, children: [\n    TextField(\"摄氏温度\", {value: celsius.value, onChange: v => celsius.value = v}),\n    Text(`华氏温度: ${fahrenheit.value.toFixed(2)}`, {font: 'title', fontSize: 26, bold: true, color: 'blue'}),\n    Button(\"计算\", {onTap: () => {\n      fahrenheit.value = celsius.value * 1.8 + 32;\n    }})\n  ]});\n}",
+    "outcome": "rejected",
+    "error": "TypeError: fahrenheit.value.toFixed is not a function. (In 'fahrenheit.value.toFixed(2)', 'fahrenheit.value.toFixed' is undefined)"
+  },
+  {
+    "code": "const celsius = State(\"celsius\", \"\");\nconst fahrenheit = State(\"fahrenheit\", \"\");\n\nfunction render() {\n  return VStack({spacing: 12, children: [\n    TextField(\"摄氏温度\", {value: celsius.value, onChange: v => celsius.value = v}),\n    Text(`华氏温度: ${Number(celsius.value) * 1.8 + 32}.toFixed(2)}`, {font: 'title', fontSize: 26, bold: true, color: 'blue'}),\n    Button(\"计算\", {onTap: () => {\n      fahrenheit.value = Number(celsius.value) * 1.8 + 32;\n    }})\n  ]});\n}",
+    "error": "",
+    "outcome": "accepted"
+  }
+]

@@ -1,0 +1,161 @@
+--- a/MultiQ4.h
++++ b/MultiQ4.h
+@@ -58,19 +58,12 @@
+ 
+ // compute<2..4> accepts at most 32 blocks (8192 inputs) per row.
+ template<int rows>
+-static inline void compute(int n, float *dst, size_t stride, const void *vx, const void *vy, int cols) {
++static inline void execute(int n, float *dst, size_t stride, const void *vx, const Input<(rows+1)/2> *packed, int cols) {
+     const auto * w = static_cast<const block_q4_Kx8 *>(vx);
+-    const auto * a = static_cast<const block_q8_K *>(vy);
+     static_assert(rows >= 2 && rows <= 4);
+     constexpr int pairs = rows / 2;
+     const int blocks = n / QK_K;
+     constexpr int groups = (rows + 1) / 2;
+-    Input<groups> packed[32];
+-    for (int b = 0; b < blocks; ++b) {
+-        prepare(packed[b], 0, a[b], a[b + blocks]);
+-        // SDOT needs two copies of row 2 when there is no fourth row.
+-        if constexpr (rows > 2) prepare(packed[b], 1, a[b + 2*blocks], a[b + (rows-1)*blocks]);
+-    }
+     for (int col = 0; col < cols; col += 8) {
+         float32x4_t out[4][pairs] = {};
+         float32x4_t third[2] = {};
+@@ -182,6 +175,21 @@
+     }
+ }
+ 
++template<int rows>
++static inline void compute(int n, float *dst, size_t stride, const void *vx, const void *vy, int cols) {
++    const auto * a = static_cast<const block_q8_K *>(vy);
++    static_assert(rows >= 2 && rows <= 4);
++    const int blocks = n / QK_K;
++    constexpr int groups = (rows + 1) / 2;
++    Input<groups> packed[32];
++    for (int b = 0; b < blocks; ++b) {
++        prepare(packed[b], 0, a[b], a[b + blocks]);
++        // SDOT needs two copies of row 2 when there is no fourth row.
++        if constexpr (rows > 2) prepare(packed[b], 1, a[b + 2*blocks], a[b + (rows-1)*blocks]);
++    }
++    execute<rows>(n, dst, stride, vx, packed, cols);
++}
++
+ static inline void pair(int n, float *dst, size_t stride, const void *vx, const void *vy, int cols) {
+     if (n > 0 && n <= 32*QK_K && n % QK_K == 0 && cols >= 64 && cols % 8 == 0)
+         compute<2>(n, dst, stride, vx, vy, cols);
+--- a/PackedQ5.h
++++ b/PackedQ5.h
+@@ -38,14 +38,10 @@
+ }
+ 
+ template <int P>
+-static inline void kernel(int n, float *dst, size_t stride, const void *vx, const void *vy, int cols, int rows) {
++static inline void execute(int n, float *dst, size_t stride, const void *vx, const Packed<P> *packed, int cols, int rows) {
+     const auto *w = static_cast<const block_q5_Kx8 *>(vx);
+-    const auto *a = static_cast<const block_q8_K *>(vy);
+     const int blocks = n / QK_K;
+     static_assert(P == 1 || P == 2);
+-    Packed<P> packed[32];
+-    for (int b = 0; b < blocks; ++b)
+-        prepare(packed[b], a + b, blocks, rows);
+     for (int col = 0; col < cols; col += 8) {
+         float32x4_t out[4][P] = {};
+         for (int b = 0; b < blocks; ++b, ++w) {
+@@ -113,6 +109,17 @@
+         }
+     }
+ }
++
++template <int P>
++static inline void kernel(int n, float *dst, size_t stride, const void *vx, const void *vy, int cols, int rows) {
++    const auto *a = static_cast<const block_q8_K *>(vy);
++    const int blocks = n / QK_K;
++    static_assert(P == 1 || P == 2);
++    Packed<P> packed[32];
++    for (int b = 0; b < blocks; ++b)
++        prepare(packed[b], a + b, blocks, rows);
++    execute<P>(n, dst, stride, vx, packed, cols, rows);
++}
+ // The caller provides 2, 3 or 4 contiguous Q8_K rows, n divisible by
+ // 256 and cols divisible by 8. A three-row batch repeats only the final
+ // input in a dummy lane and never stores a fourth result.
+--- a/PackedQ8.h
++++ b/PackedQ8.h
+@@ -78,18 +78,25 @@
+ // Restrict scratch to this frame. Only initialized blocks are touched, e.g.
+ // n=2048 takes 5/9 KiB of live data. Worst case n=8192 takes 20/36 KiB.
+ template <int Rows>
+-static __attribute__((noinline)) void run(int n, float *dst, size_t stride, const void *vx, const void *vy,
++static __attribute__((noinline)) void execute(int n, float *dst, size_t stride, const void *vx, const Input<Rows> *p,
+                                           int cols) {
+     const auto *w = static_cast<const block_q8_0x4 *>(vx);
+     const int nb = n / QK8_0;
+-    Input<Rows> p[8192 / QK8_0];
+-    pack<Rows>(nb, p, static_cast<const block_q8_0 *>(vy));
+     for (; cols >= 8; cols -= 8, dst += 8, w += 2 * nb)
+         tile<Rows, 2>(nb, dst, stride, w, p);
+     if (cols == 4)
+         tile<Rows, 1>(nb, dst, stride, w, p);
+ }
+ 
++template <int Rows>
++static __attribute__((noinline)) void run(int n, float *dst, size_t stride, const void *vx, const void *vy,
++                                          int cols) {
++    const int nb = n / QK8_0;
++    Input<Rows> p[8192 / QK8_0];
++    pack<Rows>(nb, p, static_cast<const block_q8_0 *>(vy));
++    execute<Rows>(n, dst, stride, vx, p, cols);
++}
++
+ // With very few columns the extra stores cost more than the saved interleaves.
+ static inline bool eligible(int n, int cols) {
+     return n > 0 && n <= 8192 && n % QK8_0 == 0 && cols >= 32 && cols % 4 == 0;
+--- a/repack.cpp
++++ b/repack.cpp
+@@ -29,6 +29,7 @@
+ #include "PackedQ8.h"
+ #include "Depth.h"
+ #include "Team.h"
++#include "Shared.h"
+ #ifdef QWEN_TEST_PAIR
+ extern "C" void qwen_test_pair(int type);
+ #endif
+@@ -4620,6 +4621,15 @@
+             case GGML_OP_MUL_MAT:
+                 {
+                     size = ggml_row_size(PARAM_TYPE, ggml_nelements(op->src[1]));
++#if defined(QWEN_SIM_PAIR)
++                    if constexpr (std::is_same_v<BLOC_TYPE, block_q4_K> ||
++                                  std::is_same_v<BLOC_TYPE, block_q5_K> ||
++                                  std::is_same_v<BLOC_TYPE, block_q8_0>) {
++                        const auto *x = op->src[1];
++                        if (x->ne[0] <= 8192 && x->ne[1] >= 2 && x->ne[1] <= 4)
++                            size = std::max(size, qwen_stream::scratch<BLOC_TYPE>(x->ne[0],x->ne[1]));
++                    }
++#endif
+                     return true;
+                 }
+             case GGML_OP_MUL_MAT_ID:
+@@ -4775,6 +4785,9 @@
+             std::is_same_v<BLOC_TYPE, block_q5_K>) &&
+             NB_COLS == 8 && INTER_SIZE == 8 && PARAM_TYPE == GGML_TYPE_Q8_K;
+         if constexpr (q8pair || kpair) {
++#ifdef QWEN_TEST_STREAM
++            if (ith == 0) ++qwen_stream::seen;
++#endif
+             if (!params->use_ref && nth == 8 && ne11 <= 4 && qwen_pair_rows(ne11, params) && ne12 == 1 && ne02 == 1 &&
+                     ne00 == ne10 && src1->type == GGML_TYPE_F32 && ggml_is_contiguous(src1) &&
+                     dst->type == GGML_TYPE_F32 && ggml_is_contiguous(dst) &&
+@@ -4783,6 +4796,12 @@
+ #ifdef QWEN_TEST_PAIR
+                 if (ith == 0) qwen_test_pair(src0->type);
+ #endif
++                if (qwen_stream::mode) {
++                    const auto run = ne11 == 2 ? qwen_stream::run<BLOC_TYPE,2> :
++                                     ne11 == 3 ? qwen_stream::run<BLOC_TYPE,3> : qwen_stream::run<BLOC_TYPE,4>;
++                    if (run(params, from_float, ne10, ne01, nb01, static_cast<const float *>(src1->data),
++                            static_cast<const char *>(src0->data), static_cast<float *>(dst->data))) return;
++                }
+                 constexpr int64_t bs = kpair ? QK_K : QK8_0;
+                 constexpr size_t bytes = kpair ? sizeof(block_q8_K) : sizeof(block_q8_0);
+                 const int64_t blocks = ne10 / bs * ne11;

@@ -1,0 +1,152 @@
+[
+  {
+    "record": "Docs/Measurements/coder-screen-mac/coder15/round1.json",
+    "weightedDecodeTokensPerSecond": 106.35635335911567,
+    "rates": [
+      92.00411297955917,
+      103.7292000407181,
+      110.47295188129965,
+      111.40526915972879,
+      110.6666884086963
+    ],
+    "tasks": [
+      {
+        "task": "merge_intervals",
+        "source": "Docs/Measurements/coder-screen-mac/coder15/round1/merge_intervals.py",
+        "passed": false,
+        "stage": "execute",
+        "exitCode": 1,
+        "error": "Traceback (most recent call last):\n  File \"<string>\", line 32, in <module>\n    check(xs==original, 'input mutated')\n    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<string>\", line 6, in check\n    if not condition: raise AssertionError(message)\n                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: input mutated\n"
+      },
+      {
+        "task": "LRUCache",
+        "source": "Docs/Measurements/coder-screen-mac/coder15/round1/LRUCache.py",
+        "passed": false,
+        "stage": "execute",
+        "exitCode": 1,
+        "error": "Traceback (most recent call last):\n  File \"<string>\", line 16, in <module>\n    cache=LRUCache(capacity)\n  File \"<string>\", line 4, in __init__\nNameError: name 'collections' is not defined. Did you forget to import 'collections'?\n"
+      },
+      {
+        "task": "top_k_frequent",
+        "source": "Docs/Measurements/coder-screen-mac/coder15/round1/top_k_frequent.py",
+        "passed": true,
+        "checks": 210
+      },
+      {
+        "task": "RingBuffer",
+        "source": "Docs/Measurements/coder-screen-mac/coder15/round1/RingBuffer.swift",
+        "passed": false,
+        "stage": "compile",
+        "error": ".build/qwen35/quality-coder15/round1/RingBuffer.swift:8:40: error: type 'Element' has no member 'init'\n 6 | \n 7 |     init(capacity: Int) {\n 8 |         self.buffer = Array(repeating: Element(), count: capacity)\n   |                                        `- error: type 'Element' has no member 'init'\n 9 |         self.head = 0\n10 |         self.tail = 0\n"
+      },
+      {
+        "task": "binarySearch",
+        "source": "Docs/Measurements/coder-screen-mac/coder15/round1/binarySearch.swift",
+        "passed": false,
+        "stage": "execute",
+        "exitCode": 1,
+        "error": "FAIL: first matching index\n"
+      }
+    ]
+  },
+  {
+    "record": "Docs/Measurements/coder-screen-mac/coder15/round2.json",
+    "weightedDecodeTokensPerSecond": 109.64498948338006,
+    "rates": [
+      112.05249599303775,
+      113.62771337088735,
+      105.596784888501,
+      109.25765375548356,
+      108.86681889116444
+    ],
+    "tasks": [
+      {
+        "task": "merge_intervals",
+        "source": "Docs/Measurements/coder-screen-mac/coder15/round2/merge_intervals.py",
+        "passed": false,
+        "stage": "execute",
+        "exitCode": 1,
+        "error": "Traceback (most recent call last):\n  File \"<string>\", line 32, in <module>\n    check(xs==original, 'input mutated')\n    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<string>\", line 6, in check\n    if not condition: raise AssertionError(message)\n                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: input mutated\n"
+      },
+      {
+        "task": "LRUCache",
+        "source": "Docs/Measurements/coder-screen-mac/coder15/round2/LRUCache.py",
+        "passed": false,
+        "stage": "execute",
+        "exitCode": 1,
+        "error": "Traceback (most recent call last):\n  File \"<string>\", line 16, in <module>\n    cache=LRUCache(capacity)\n  File \"<string>\", line 4, in __init__\nNameError: name 'collections' is not defined. Did you forget to import 'collections'?\n"
+      },
+      {
+        "task": "top_k_frequent",
+        "source": "Docs/Measurements/coder-screen-mac/coder15/round2/top_k_frequent.py",
+        "passed": true,
+        "checks": 210
+      },
+      {
+        "task": "RingBuffer",
+        "source": "Docs/Measurements/coder-screen-mac/coder15/round2/RingBuffer.swift",
+        "passed": false,
+        "stage": "compile",
+        "error": ".build/qwen35/quality-coder15/round2/RingBuffer.swift:8:40: error: type 'Element' has no member 'init'\n 6 | \n 7 |     init(capacity: Int) {\n 8 |         self.buffer = Array(repeating: Element(), count: capacity)\n   |                                        `- error: type 'Element' has no member 'init'\n 9 |         self.head = 0\n10 |         self.tail = 0\n"
+      },
+      {
+        "task": "binarySearch",
+        "source": "Docs/Measurements/coder-screen-mac/coder15/round2/binarySearch.swift",
+        "passed": false,
+        "stage": "execute",
+        "exitCode": 1,
+        "error": "FAIL: first matching index\n"
+      }
+    ]
+  },
+  {
+    "record": "Docs/Measurements/coder-screen-mac/coder15/round3.json",
+    "weightedDecodeTokensPerSecond": 110.90814277758068,
+    "rates": [
+      113.16750001822015,
+      111.84769844852836,
+      109.14371747500857,
+      110.25740318169349,
+      111.14477263378136
+    ],
+    "tasks": [
+      {
+        "task": "merge_intervals",
+        "source": "Docs/Measurements/coder-screen-mac/coder15/round3/merge_intervals.py",
+        "passed": false,
+        "stage": "execute",
+        "exitCode": 1,
+        "error": "Traceback (most recent call last):\n  File \"<string>\", line 32, in <module>\n    check(xs==original, 'input mutated')\n    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<string>\", line 6, in check\n    if not condition: raise AssertionError(message)\n                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: input mutated\n"
+      },
+      {
+        "task": "LRUCache",
+        "source": "Docs/Measurements/coder-screen-mac/coder15/round3/LRUCache.py",
+        "passed": false,
+        "stage": "execute",
+        "exitCode": 1,
+        "error": "Traceback (most recent call last):\n  File \"<string>\", line 16, in <module>\n    cache=LRUCache(capacity)\n  File \"<string>\", line 4, in __init__\nNameError: name 'collections' is not defined. Did you forget to import 'collections'?\n"
+      },
+      {
+        "task": "top_k_frequent",
+        "source": "Docs/Measurements/coder-screen-mac/coder15/round3/top_k_frequent.py",
+        "passed": true,
+        "checks": 210
+      },
+      {
+        "task": "RingBuffer",
+        "source": "Docs/Measurements/coder-screen-mac/coder15/round3/RingBuffer.swift",
+        "passed": false,
+        "stage": "compile",
+        "error": ".build/qwen35/quality-coder15/round3/RingBuffer.swift:8:40: error: type 'Element' has no member 'init'\n 6 | \n 7 |     init(capacity: Int) {\n 8 |         self.buffer = Array(repeating: Element(), count: capacity)\n   |                                        `- error: type 'Element' has no member 'init'\n 9 |         self.head = 0\n10 |         self.tail = 0\n"
+      },
+      {
+        "task": "binarySearch",
+        "source": "Docs/Measurements/coder-screen-mac/coder15/round3/binarySearch.swift",
+        "passed": false,
+        "stage": "execute",
+        "exitCode": 1,
+        "error": "FAIL: first matching index\n"
+      }
+    ]
+  }
+]

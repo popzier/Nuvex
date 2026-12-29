@@ -1,0 +1,62 @@
+--- a/src/models/qwen4exp.cpp
++++ b/src/models/qwen4exp.cpp
+@@ -788,6 +788,10 @@
+     return ggml_mul(ctx0, normalized, gated);
+ }
+ 
++#if defined(__APPLE__) && defined(__aarch64__) && TARGET_OS_SIMULATOR && !defined(QWEN_QSA_REFERENCE)
++#define QWEN_SIM_SHARE_QSA 1
++#endif
++
+ // QSA k-pool inputs, shared by the QSA layers: blocks of compress_ratio cells in sequence order, see llama_memory_hybrid_idx
+ class llama_model_qwen4exp::llm_graph_input_kpool : public llm_graph_input_i {
+ public:
+@@ -903,6 +907,12 @@
+     }
+ 
+     ggml_tensor * k_idxs        = nullptr; // I64 [n_tokens]
++#ifdef QWEN_SIM_SHARE_QSA
++    // Graph edges, not cached values. set_input refreshes the masks and cell mapping
++    // on every evaluation, including after a rollback or a sequence reset.
++    ggml_tensor * full_sel      = nullptr;
++    ggml_tensor * full_sel_rows = nullptr;
++#endif
+     ggml_tensor * pool_cells    = nullptr; // I32 [n_pool]         cell caching each block's pooled key
+     ggml_tensor * pool_idxs     = nullptr; // I32 [kpool, n_pool]  member cells per block, n_kv sentinel for the padded blocks
+     ggml_tensor * pool_mask     = nullptr; // F16 [n_pool, n_tokens]
+@@ -1083,11 +1093,34 @@
+     // scatter the fresh pooled keys into their rep rows, then gather all n_pool of them by cell:
+     // the older pools come from the rows earlier ubatches wrote
+     ggml_build_forward_expand(gf, kpool_cache.scatter_pooled(pooled_new, inp_kpool->new_pool_rep));
++#ifdef QWEN_SIM_SHARE_QSA
++    // All layers must still write their own raw and pooled keys, even when the
++    // next graph could become the first to exceed the top-k budget. When every
++    // pool is picked, a finite index score is live iff the shared pool mask
++    // allows it. Both CPU top_k_rows kernels emit cells in ascending pool-index
++    // order, including the same dead slots, tail layout and padding. Reuse the
++    // first layer's tensors so Flash Attention visits exactly the same rows.
++    const bool share = n_pool > 0 && n_pool <= hparams.indexer_top_k / kpool &&
++        inp_kpool->n_group > 0 && sel_rows && !cparams.cb_eval &&
++        sched && backend_cpu && ggml_backend_sched_get_n_backends(sched) == 1 &&
++        ggml_backend_sched_get_backend(sched, 0) == backend_cpu;
++    if (share && inp_kpool->full_sel) {
++        *sel_rows = inp_kpool->full_sel_rows;
++        return inp_kpool->full_sel;
++    }
++#endif
+     ggml_tensor * pooled = kpool_cache.gather_pooled(inp_kpool->pool_cells);
+     pooled = ggml_reshape_3d(ctx0, pooled, idx_dim, 1, n_pool);
+     cb(pooled, "indexer_k", il);
+ 
+-    return build_qsa_mask(inp_kpool, pooled, cur, inp_pos, sel_rows, il);
++    ggml_tensor * sel = build_qsa_mask(inp_kpool, pooled, cur, inp_pos, sel_rows, il);
++#ifdef QWEN_SIM_SHARE_QSA
++    if (share) {
++        inp_kpool->full_sel      = sel;
++        inp_kpool->full_sel_rows = *sel_rows;
++    }
++#endif
++    return sel;
+ }
+ 
+ // same as build_qsa_sel, without memory: the ubatch holds the whole sequence

@@ -1,0 +1,2 @@
+221184 shared expert outputs matched b13721 MUL + ADD bitwise
+442368 weighted MoE outputs matched b13721 MUL + CUSTOM bitwise, 1/3/8 threads, 1..8 tokens, compact and padded

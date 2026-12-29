@@ -1,0 +1,16 @@
+本次检查 .build/expand-check.jD4nP0vl
+patching file ggml-cpu.c
+patching file BatchExperts.h
+patching file quants.c
+IQ1_S: 92500 outputs match b13721 bitwise, including 64-row slices.
+IQ1_M: 92500 outputs match b13721 bitwise, including 64-row slices.
+32768 distinct signed 8-weight vectors losslessly packed.
+65536 distinct signed 8-weight vectors losslessly packed.
+IQ2_XXS width=512: 20480 outputs match b13721 bitwise.
+IQ2_XS width=512: 20480 outputs match b13721 bitwise.
+IQ2_XXS width=2048: 5120 outputs match b13721 bitwise.
+IQ2_XS width=2048: 5120 outputs match b13721 bitwise.
+Expanded experts: 2 rows, 80281600 FP32 values bitwise verified
+Expanded experts: 3 rows, 120422400 FP32 values bitwise verified
+Expanded experts: 4 rows, 160563200 FP32 values bitwise verified
+编译及测试通过 .build/expand-check.jD4nP0vl

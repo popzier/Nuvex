@@ -1,0 +1,32 @@
+repack: repack tensor  with q4_K_8x8
+repack: repack tensor  with q4_K_8x8
+repack: repack tensor  with q5_K_8x8
+repack: repack tensor  with q5_K_8x8
+repack: repack tensor  with q4_K_8x8
+repack: repack tensor  with q4_K_8x8
+repack: repack tensor  with q5_K_8x8
+repack: repack tensor  with q5_K_8x8
+repack: repack tensor  with q5_K_8x8
+repack: repack tensor  with q5_K_8x8
+repack: repack tensor  with q8_0_4x8
+repack: repack tensor  with q8_0_4x8
+repack: repack tensor  with q4_K_8x8
+repack: repack tensor  with q4_K_8x8
+repack: repack tensor  with q4_K_8x8
+repack: repack tensor  with q4_K_8x8
+repack: repack tensor  with q4_K_8x8
+repack: repack tensor  with q4_K_8x8
+repack: repack tensor  with q4_K_8x8
+repack: repack tensor  with q4_K_8x8
+repack: repack tensor  with q5_K_8x8
+repack: repack tensor  with q5_K_8x8
+repack: repack tensor  with q5_K_8x8
+repack: repack tensor  with q5_K_8x8
+repack: repack tensor  with q5_K_8x8
+repack: repack tensor  with q5_K_8x8
+repack: repack tensor  with q8_0_4x8
+repack: repack tensor  with q8_0_4x8
+repack: repack tensor  with q8_0_4x8
+repack: repack tensor  with q8_0_4x8
+CPU_REPACK passed: 1080 graph runs, 7588480 FP32 outputs matched one thread bit for bit.
+Observed 180 fast-path dispatches across Q4_K, Q5_K and Q8_0.

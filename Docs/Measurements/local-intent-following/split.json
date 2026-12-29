@@ -1,0 +1,15 @@
+{
+  "id": "E76585D6-B421-4744-93E7-F90ACE7F4462",
+  "question": "创建账单分摊小程序，提供账单金额和人数两个输入框，输入后实时显示每人应付金额。金额除以人数，支持小数。人数为0时显示请输入有效人数，不得显示Infinity或NaN。",
+  "provider": "Qwen2.5-Coder-3B-Instruct",
+  "note": "SwiftUI · main.js",
+  "source": "local",
+  "case": "split",
+  "zero_people": "请输入有效人数",
+  "code": "const amount = State(\"amount\", \"\");\nconst people = State(\"people\", \"\");\n\nfunction render() {\n  return VStack({spacing: 12, children: [\n    TextField(\"金额\", {value: amount.value, onChange: v => amount.value = v}),\n    TextField(\"人数\", {value: people.value, onChange: v => people.value = v}),\n    people.value > 0 ? Text(`${(Number(amount.value) / Number(people.value)).toFixed(2)}`) : Text(\"请输入有效人数\")\n  ]});\n}",
+  "initialText": "请输入有效人数",
+  "100.5_div_3": "33.50",
+  "passed": true,
+  "150_div_3": "50.00",
+  "120_div_3": "40.00"
+}

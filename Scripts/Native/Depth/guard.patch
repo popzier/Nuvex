@@ -1,0 +1,12 @@
+--- a/DeltaState.h
++++ b/DeltaState.h
+@@ -113,7 +113,8 @@
+     bool scores=false;
+     for (int j=i+4;j<g->n_nodes && j<i+64;++j) {
+         const struct ggml_tensor *a=g->nodes[j];
+-        if (a->src[0]==z && a->op==GGML_OP_VIEW && a->data==z->data &&
++        if (a->src[0]==z && a->op==GGML_OP_VIEW && a->view_src==z && a->data==z->data &&
++            a->type==GGML_TYPE_F32 && ggml_is_contiguous(a) &&
+             ggml_nbytes(a)==n*4096*sizeof(float)) { scores=true; break; }
+     }
+     if (!scores) return false;

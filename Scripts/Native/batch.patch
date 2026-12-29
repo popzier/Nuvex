@@ -1,0 +1,36 @@
+--- a/ggml/src/ggml-cpu/ggml-cpu.c
++++ b/ggml/src/ggml-cpu/ggml-cpu.c
+@@ -1730,9 +1730,21 @@
+     }
+ }
+ 
++#if defined(__APPLE__) && defined(__aarch64__)
++#include <TargetConditionals.h>
++#if TARGET_OS_SIMULATOR
++#include "BatchExperts.h"
++#define QWEN_SIM_MOE_BATCH 1
++#endif
++#endif
++
+ static void ggml_compute_forward_mul_mat_id(
+         const struct ggml_compute_params * params,
+               struct ggml_tensor * dst) {
++#if defined(QWEN_SIM_MOE_BATCH)
++    if (qwen_batch_down(dst, params)) return;
++#endif
++
+ 
+     const struct ggml_tensor * src0 = dst->src[0];
+     const struct ggml_tensor * src1 = dst->src[1];
+@@ -3286,6 +3298,11 @@
+ 
+     struct ggml_tensor * node = cgraph->nodes[node_n];
+ 
++#if defined(QWEN_SIM_MOE_BATCH)
++    if (node->op == GGML_OP_MUL_MAT_ID && qwen_batch_gate(cgraph, node_n, params)) {
++        return 2;
++    }
++#endif
+ #if defined(QWEN_SIM_GATE_UP)
+     if (node->op == GGML_OP_MUL_MAT_ID && qwen_gate_up(cgraph, node_n, params)) {
+         return 2;

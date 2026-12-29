@@ -1,0 +1,44 @@
+[
+  {
+    "context": 4096,
+    "answer": "```js\n// @icon star.fill aqua\n\nconst amount = State(\"amount\", \"\");\nconst people = State(\"people\", \"\");\n\nfunction render() {\n  return VStack({spacing: 12, children: [\n    TextField(\"金额\", {value: amount.value, onChange: v => amount.value = v}),\n    TextField(\"人数\", {value: people.value, onChange: v => people.value = v}),\n    people.value > 0 ? Text(`${amount.value / people.value.toFixed(2)}`) : Text(\"请输入有效人数\")\n  ]});\n}\n```",
+    "usage": {
+      "output": 116,
+      "setupSeconds": 0.11884250000002794,
+      "totalSeconds": 27.03940704165143,
+      "firstTokenSeconds": 23.20329358332674,
+      "input": 1192,
+      "decodeSeconds": 3.8010860416688956,
+      "cached": 0,
+      "prefillSeconds": 23.084233249974204,
+      "user": 1173
+    },
+    "backend": "cpu",
+    "file": "qwen2.5-coder-3b-instruct-q4_k_m.gguf",
+    "threads": 4,
+    "cutShort": false,
+    "temperature": 0,
+    "model": "Qwen2.5-Coder-3B-Instruct"
+  },
+  {
+    "temperature": 0,
+    "threads": 4,
+    "backend": "cpu",
+    "context": 4096,
+    "usage": {
+      "input": 1415,
+      "setupSeconds": 0.023729875014396384,
+      "totalSeconds": 33.979033791663824,
+      "cached": 0,
+      "output": 122,
+      "firstTokenSeconds": 29.518821291683707,
+      "decodeSeconds": 4.423318208340788,
+      "user": 1396,
+      "prefillSeconds": 29.494873583316803
+    },
+    "answer": "```js\n// @icon star.fill aqua\n\nconst amount = State(\"amount\", \"\");\nconst people = State(\"people\", \"\");\n\nfunction render() {\n  return VStack({spacing: 12, children: [\n    TextField(\"金额\", {value: amount.value, onChange: v => amount.value = v}),\n    TextField(\"人数\", {value: people.value, onChange: v => people.value = v}),\n    people.value > 0 ? Text(`${(Number(amount.value) / Number(people.value)).toFixed(2)}`) : Text(\"请输入有效人数\")\n  ]});\n}\n```",
+    "file": "qwen2.5-coder-3b-instruct-q4_k_m.gguf",
+    "model": "Qwen2.5-Coder-3B-Instruct",
+    "cutShort": false
+  }
+]

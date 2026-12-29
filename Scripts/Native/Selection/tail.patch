@@ -1,0 +1,63 @@
+--- a/src/llama-graph.cpp
++++ b/src/llama-graph.cpp
+@@ -2822,6 +2822,21 @@
+         cb(experts, "ffn_moe_post_exp_norm", il);
+     }
+ 
++#if defined(QWEN_SIM_MOE_SUM)
++    // The weighted intermediate is not observable without an eval callback.
++    // Let the allocator see both live inputs and a separate reduction output.
++    if (arch == LLM_ARCH_QWEN4EXP && !weight_before_ffn && !cparams.cb_eval &&
++            ubatch.n_tokens <= 8 && n_tokens <= ubatch.n_tokens &&
++            hparams.n_expert_used(il) == 8 && n_embd == 2048 &&
++            sched && backend_cpu && ggml_backend_sched_get_n_backends(sched) == 1 &&
++            ggml_backend_sched_get_backend(sched, 0) == backend_cpu) {
++        if (ggml_tensor * sum = qwen_moe_sum::weighted(ctx0, experts, weights, n_tokens)) {
++            ggml_build_forward_expand(gf, sum);
++            cb(sum, "ffn_moe_out", il);
++            return sum;
++        }
++    }
++#endif
+     if (!weight_before_ffn) {
+         experts = ggml_mul(ctx0, experts, weights);
+         cb(experts, "ffn_moe_weighted", il);
+--- a/src/MoeSum.h
++++ b/src/MoeSum.h
+@@ -41,4 +41,36 @@
+     }
+ }
+ 
++// Match the former separate MUL and seven ADDs. The first product is the
++// initial value (including its signed zero). Never contract a multiply-add.
++static inline void compute_weighted(ggml_tensor * dst, int ith, int nth, void *) {
++#pragma clang fp contract(off)
++    const ggml_tensor * src = dst->src[0];
++    const ggml_tensor * weights = dst->src[1];
++    auto * __restrict output = static_cast<float *>(dst->data);
++    const size_t stride = src->nb[1] / sizeof(float);
++    const size_t step = weights->nb[1] / sizeof(float);
++    const int begin = 2048 * ith / nth;
++    const int end = 2048 * (ith + 1) / nth;
++    for (int64_t t = 0; t < src->ne[2]; ++t) {
++        const auto * in = static_cast<const float *>(src->data) + t * (src->nb[2] / sizeof(float));
++        const auto * w = static_cast<const float *>(weights->data) + t * (weights->nb[2] / sizeof(float));
++        float * out = output + t * 2048;
++        for (int i = begin; i < end; ++i) {
++            float sum = in[i] * w[0];
++            for (int e = 1; e < 8; ++e) {
++                sum += in[e * stride + i] * w[e * step];
++            }
++            out[i] = sum;
++        }
++    }
++}
++
++static inline ggml_tensor * weighted(ggml_context * ctx, ggml_tensor * src, ggml_tensor * weights, int64_t tokens) {
++    if (!src || !weights || !supports(src, 2048, tokens) || !supports(weights, 1, tokens)) return nullptr;
++    ggml_tensor * args[] = {src, weights};
++    return ggml_custom_4d(ctx, GGML_TYPE_F32, 2048, tokens, 1, 1, args, 2,
++                          compute_weighted, GGML_N_TASKS_MAX, nullptr);
++}
++
+ } // namespace qwen_moe_sum

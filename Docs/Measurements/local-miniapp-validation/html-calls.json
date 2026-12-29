@@ -1,0 +1,44 @@
+[
+  {
+    "usage": {
+      "firstTokenSeconds": 7.49433637499169,
+      "setupSeconds": 0.11150191666092724,
+      "user": 395,
+      "output": 46,
+      "cached": 0,
+      "decodeSeconds": 1.3385193333378993,
+      "input": 414,
+      "prefillSeconds": 7.382612916670041,
+      "totalSeconds": 8.86255412499304
+    },
+    "file": "qwen2.5-coder-3b-instruct-q4_k_m.gguf",
+    "temperature": 0,
+    "model": "Qwen2.5-Coder-3B-Instruct",
+    "backend": "cpu",
+    "context": 4096,
+    "cutShort": false,
+    "answer": "```json\n{\n  \"answer\": \"创建 index.html，只需要一个按钮，文字为点我，点击后在页面显示你好。使用 onclick，HTML 尽量简短。保存后结束。\"\n}\n```",
+    "threads": 4
+  },
+  {
+    "file": "qwen2.5-coder-3b-instruct-q4_k_m.gguf",
+    "threads": 4,
+    "temperature": 0,
+    "backend": "cpu",
+    "answer": "```json\n{\n  \"answer\": \"创建 index.html，只需要一个按钮，文字为点我，点击后在页面显示你好。使用 onclick，HTML 尽量简短。保存后结束。\"\n}\n```",
+    "cutShort": false,
+    "usage": {
+      "setupSeconds": 0.01807158334122505,
+      "firstTokenSeconds": 8.355387791671092,
+      "decodeSeconds": 1.3490559166675666,
+      "totalSeconds": 9.733830958342878,
+      "user": 446,
+      "prefillSeconds": 8.337081499994383,
+      "output": 46,
+      "input": 465,
+      "cached": 0
+    },
+    "model": "Qwen2.5-Coder-3B-Instruct",
+    "context": 4096
+  }
+]

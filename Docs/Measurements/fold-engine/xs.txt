@@ -1,0 +1,25 @@
+IQ2_XXS nb=2 inputs=3: 18864 results matched b13721 and paired kernels bitwise.
+IQ2_XS nb=2 inputs=3: 18864 results matched b13721 and paired kernels bitwise.
+IQ2_XXS nb=2 inputs=4: 25152 results matched b13721 and paired kernels bitwise.
+IQ2_XS nb=2 inputs=4: 25152 results matched b13721 and paired kernels bitwise.
+IQ2_XXS nb=8 inputs=3: 5040 results matched b13721 and paired kernels bitwise.
+IQ2_XS nb=8 inputs=3: 5040 results matched b13721 and paired kernels bitwise.
+IQ2_XXS nb=8 inputs=4: 6720 results matched b13721 and paired kernels bitwise.
+IQ2_XS nb=8 inputs=4: 6720 results matched b13721 and paired kernels bitwise.
+IQ2_XXS nb=3 inputs=3: 5040 results matched b13721 and paired kernels bitwise.
+IQ2_XS nb=3 inputs=3: 5040 results matched b13721 and paired kernels bitwise.
+IQ2_XXS nb=3 inputs=4: 6720 results matched b13721 and paired kernels bitwise.
+IQ2_XS nb=3 inputs=4: 6720 results matched b13721 and paired kernels bitwise.
+matched 439936 values per mode against unmodified b13721 ARM including aliases, INT8_MIN and guards
+n=3 tiles=1 time us / tile (256 output rows)
+  0 p25 12.648 median 12.668 p75 12.688 ratio 1.000
+  A p25 8.617 median 8.631 p75 8.658 ratio 1.468
+n=3 tiles=48 time us / tile (256 output rows)
+  0 p25 12.715 median 12.766 p75 12.817 ratio 1.000
+  A p25 8.668 median 8.687 p75 8.705 ratio 1.470
+n=4 tiles=1 time us / tile (256 output rows)
+  0 p25 14.016 median 14.036 p75 14.097 ratio 1.000
+  A p25 11.052 median 11.076 p75 11.101 ratio 1.267
+n=4 tiles=48 time us / tile (256 output rows)
+  0 p25 14.147 median 14.188 p75 14.401 ratio 1.000
+  A p25 11.192 median 11.246 p75 11.424 ratio 1.262

@@ -1,0 +1,30 @@
+verified 83886080 FP32 values per mode, dispatched gate/down mask 3
+rows=4 n=32 mode=  0  p25 16.383 median 16.917 p75 18.452 middle 17.050 ms
+rows=4 n=32 mode=  3  p25 14.850 median 15.115 p75 17.378 middle 15.520 ms
+rows=4 n=32 mode=  1  p25 15.105 median 15.919 p75 16.335 middle 15.749 ms
+rows=4 n=32 mode=  2  p25 15.800 median 16.541 p75 19.153 middle 16.874 ms
+verified 47185920 FP32 values per mode, dispatched gate/down mask 3
+rows=3 n=24 mode=  0  p25 12.857 median 13.220 p75 13.534 middle 13.166 ms
+rows=3 n=24 mode=  3  p25 11.601 median 12.070 p75 12.811 middle 12.114 ms
+rows=3 n=24 mode=  1  p25 11.829 median 12.404 p75 13.570 middle 12.561 ms
+rows=3 n=24 mode=  2  p25 12.831 median 13.101 p75 14.460 middle 13.148 ms
+verified 31457280 FP32 values per mode, dispatched gate/down mask 0
+rows=2 n=24 mode=  0  p25 8.307 median 8.512 p75 9.383 middle 8.569 ms
+rows=2 n=24 mode=  3  p25 8.283 median 8.478 p75 9.279 middle 8.516 ms
+rows=2 n=24 mode=  1  p25 8.331 median 8.470 p75 9.304 middle 8.588 ms
+rows=2 n=24 mode=  2  p25 8.311 median 8.528 p75 9.242 middle 8.553 ms
+verified 83886080 FP32 values per mode, dispatched gate/down mask 3
+rows=4 n=32 mode=  2  p25 16.426 median 16.660 p75 17.123 middle 16.666 ms
+rows=4 n=32 mode=  1  p25 15.127 median 15.621 p75 16.639 middle 15.741 ms
+rows=4 n=32 mode=  3  p25 14.797 median 15.372 p75 16.255 middle 15.486 ms
+rows=4 n=32 mode=  0  p25 16.779 median 17.039 p75 17.576 middle 17.101 ms
+verified 47185920 FP32 values per mode, dispatched gate/down mask 3
+rows=3 n=24 mode=  2  p25 13.041 median 13.230 p75 13.633 middle 13.254 ms
+rows=3 n=24 mode=  1  p25 12.179 median 12.540 p75 13.296 middle 12.559 ms
+rows=3 n=24 mode=  3  p25 12.157 median 12.484 p75 12.979 middle 12.457 ms
+rows=3 n=24 mode=  0  p25 13.308 median 13.386 p75 13.818 middle 13.456 ms
+verified 31457280 FP32 values per mode, dispatched gate/down mask 0
+rows=2 n=24 mode=  2  p25 8.468 median 8.661 p75 8.809 middle 8.645 ms
+rows=2 n=24 mode=  1  p25 8.463 median 8.574 p75 8.771 middle 8.577 ms
+rows=2 n=24 mode=  3  p25 8.487 median 8.619 p75 8.770 middle 8.623 ms
+rows=2 n=24 mode=  0  p25 8.485 median 8.655 p75 8.950 middle 8.681 ms

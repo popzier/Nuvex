@@ -1,0 +1,20 @@
+--- a/ggml/src/ggml-cpu/arch/arm/quants.c
++++ b/ggml/src/ggml-cpu/arch/arm/quants.c
+@@ -21,6 +21,7 @@
+ #include "ExpertDot.h"
+ #include "IQ1S.h"
+ #include "IQ2Rows.h"
++#include "IQ1Rows.h"
+ #define QWEN_SIM_EXPERT_DOT 1
+ #endif
+ #endif
+--- a/ggml/src/ggml-cpu/ggml-cpu.c
++++ b/ggml/src/ggml-cpu/ggml-cpu.c
+@@ -1734,6 +1734,7 @@
+ #include <TargetConditionals.h>
+ #if TARGET_OS_SIMULATOR
+ #define QWEN_SIM_IQ2_ROWS 1
++#define QWEN_SIM_IQ1_ROWS 1
+ #include "BatchExperts.h"
+ #define QWEN_SIM_MOE_BATCH 1
+ #endif

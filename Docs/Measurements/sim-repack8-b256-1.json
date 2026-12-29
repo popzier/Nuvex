@@ -1,0 +1,80 @@
+[
+  {
+    "usage": {
+      "output": 1,
+      "setupSeconds": 2.281840125000599,
+      "input": 38,
+      "totalSeconds": 3.1082210000022314,
+      "decodeSeconds": 0,
+      "user": 15,
+      "prefillSeconds": 0.7784065833329805,
+      "cached": 0,
+      "firstTokenSeconds": 3.060639541668934
+    },
+    "question": "请只用一个数字回答，2 加 3 等于几？",
+    "note": "CPU + 权重重排 · 8 线程 · 输入 38 · 输出 1",
+    "answer": "5",
+    "model": "Qwen4-35B-A3B",
+    "resources": {
+      "available": 0,
+      "peakFootprint": 1671163808,
+      "resident": 5778128896,
+      "residentPeak": 5778210816,
+      "thermal": 0,
+      "footprint": 1668394936
+    },
+    "id": "6B47EC8E-9634-4C5B-B0D3-8B256C70FF99"
+  },
+  {
+    "id": "EADC730B-6AEE-4F66-97D3-9554E2D9180B",
+    "usage": {
+      "cached": 0,
+      "input": 37,
+      "decodeSeconds": 2.481308625003294,
+      "totalSeconds": 3.2067884583339037,
+      "firstTokenSeconds": 0.7254450000000361,
+      "setupSeconds": 0.02469625000230735,
+      "prefillSeconds": 0.7004235416643496,
+      "output": 64,
+      "user": 14
+    },
+    "answer": "晨雾未散，湖面如一面被遗忘的镜子，薄薄地铺在水面上。远处的山影只余一抹淡墨，近处的芦苇微微泛白，像谁用软笔轻轻点过。水波极轻，偶尔一条鱼跃出，划开一道细痕，又迅速",
+    "model": "Qwen4-35B-A3B",
+    "note": "CPU + 权重重排 · 8 线程 · 输入 37 · 输出 64 · 25.4 tok/s · 达到回复上限",
+    "resources": {
+      "thermal": 0,
+      "residentPeak": 6941179904,
+      "resident": 6940950528,
+      "footprint": 1668804560,
+      "peakFootprint": 1679093712,
+      "available": 0
+    },
+    "question": "请用中文描写清晨的湖面，写一段约两百字的散文。"
+  },
+  {
+    "id": "A90DC986-680B-4E3B-AB6F-84FE55FDBCBF",
+    "note": "CPU + 权重重排 · 8 线程 · 输入 130 · 输出 64 · 22.1 tok/s · 达到回复上限",
+    "model": "Qwen4-35B-A3B",
+    "resources": {
+      "residentPeak": 8372682752,
+      "thermal": 0,
+      "resident": 8371879936,
+      "peakFootprint": 1679257576,
+      "available": 0,
+      "footprint": 1675309032
+    },
+    "usage": {
+      "cached": 0,
+      "user": 107,
+      "decodeSeconds": 2.849006583332084,
+      "firstTokenSeconds": 2.824270583332691,
+      "totalSeconds": 5.673316583332053,
+      "input": 130,
+      "prefillSeconds": 2.797582916668034,
+      "setupSeconds": 0.02629062499909196,
+      "output": 64
+    },
+    "answer": "# 出发前准备清单\n\n## 一、物资准备\n\n**食物与饮水**\n- 自备午饭（建议高热量、不易变质的食物，如三明治、能量棒、坚果）\n- 饮用水（路线全长12公里，中途无补给，需带足量水）",
+    "question": "周末，小林准备和两位朋友去郊区徒步。他们计划周六早上七点在地铁站集合，乘车前往山脚，九点开始登山，下午三点原路返回。路线全长十二公里，路上没有商店，需要自带午饭和饮用水。天气预报显示中午可能下雨，山顶比市区低五度。小林已经下载了离线地图，朋友会带充电宝、急救包和备用手电。出发前他们会再次确认天气，遇到雷雨就推迟行程。\n请根据上面的计划列出出发前需要做的准备。"
+  }
+]

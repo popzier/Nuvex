@@ -1,0 +1,8 @@
+PROJECTION CPU n=147 min/median/max ms 2.4750/2.4991/4.1648
+PROJECTION Apple iOS simulator GPU maxBufferLength=268435456 unified=false Apple2=true Apple3=false
+PROJECTION projection 3 samples x 993280 FP32 values bitwise identical, n=9 min/median/max ms 11.6729/11.7036/11.8639
+PROJECTION GCD CPU and Metal GPU=0/16 bitwise identical, n=9 min/median/max ms 2.5952/2.6272/2.7163
+PROJECTION GCD CPU and Metal GPU=1/16 bitwise identical, n=9 min/median/max ms 2.7465/2.7747/2.9259
+PROJECTION GCD CPU and Metal GPU=2/16 bitwise identical, n=9 min/median/max ms 2.5835/2.6639/2.7798
+PROJECTION GCD CPU and Metal GPU=3/16 bitwise identical, n=9 min/median/max ms 3.2764/3.3506/3.4552
+PROJECTION linear 3 samples x 993280 FP32 values bitwise identical, n=9 min/median/max ms 56.3307/56.3728/56.4526

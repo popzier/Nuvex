@@ -1,0 +1,12 @@
+{
+  "source": "local",
+  "passed": true,
+  "restoredText": "深色\n关闭",
+  "question": "创建偏好设置小程序。提供夜间模式和通知两个Toggle开关，默认夜间模式关闭、通知开启。切换后页面文字显示深色或浅色、通知开启或通知关闭，重新打开仍保留设置。",
+  "initialText": "浅色\n开启",
+  "id": "37325CF9-8EC2-4E6F-9E68-F835842B1C5E",
+  "code": "const nightMode = State(\"nightMode\", false);\nconst notifications = State(\"notifications\", true);\n\nfunction render() {\n  return VStack({ spacing: 12, children: [\n    HStack({ spacing: 12, children: [\n      Toggle(\"夜间模式\", { value: nightMode.value, onChange: v => nightMode.value = v }),\n      Toggle(\"通知\", { value: notifications.value, onChange: v => notifications.value = v })\n    ]}),\n    Text(nightMode.value ? \"深色\" : \"浅色\", { font: 'title', fontSize: 26, bold: true, color: nightMode.value ? 'blue' : 'white' }),\n    Text(notifications.value ? \"开启\" : \"关闭\", { font: 'title', fontSize: 26, bold: true, color: notifications.value ? 'blue' : 'white' })\n  ]});\n}",
+  "case": "settings",
+  "note": "SwiftUI · main.js",
+  "provider": "Qwen2.5-Coder-3B-Instruct"
+}

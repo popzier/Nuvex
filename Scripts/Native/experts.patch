@@ -1,0 +1,47 @@
+--- a/ggml/src/ggml-cpu/arch/arm/quants.c
++++ b/ggml/src/ggml-cpu/arch/arm/quants.c
+@@ -14,6 +14,14 @@
+ #include <float.h>
+ #include <stdlib.h> // for qsort
+ #include <stdio.h>  // for GGML_ASSERT
++
++#if defined(__APPLE__) && defined(__aarch64__) && defined(__ARM_FEATURE_DOTPROD)
++#include <TargetConditionals.h>
++#if TARGET_OS_SIMULATOR
++#include "ExpertDot.h"
++#define QWEN_SIM_EXPERT_DOT 1
++#endif
++#endif
+ 
+ #define GROUP_MAX_EPS 1e-15f
+ #define GROUP_MAX_EPS_IQ3_XXS 1e-8f
+@@ -4012,7 +4020,13 @@
+ 
+     const int nb = n / QK_K;
+ 
+-#if defined(__ARM_NEON)
++#if defined(QWEN_SIM_EXPERT_DOT)
++    float sumf = 0;
++    for (int i = 0; i < nb; ++i) {
++        sumf += GGML_CPU_FP16_TO_FP32(x[i].d) * y[i].d * qwen_iq2_xxs_block(&x[i], &y[i], keven_signs_q2xs);
++    }
++    *s = 0.25f * sumf;
++#elif defined(__ARM_NEON)
+ 
+     const uint64_t * signs64 = (const uint64_t *)keven_signs_q2xs;
+ 
+@@ -4417,7 +4431,13 @@
+ 
+     const int nb = n / QK_K;
+ 
+-#if defined __ARM_NEON
++#if defined(QWEN_SIM_EXPERT_DOT)
++    float sumf = 0;
++    for (int i = 0; i < nb; ++i) {
++        sumf += y[i].d * GGML_CPU_FP16_TO_FP32(x[i].d) * qwen_iq1_s_block(&x[i], &y[i]);
++    }
++    *s = sumf;
++#elif defined __ARM_NEON
+ 
+     ggml_int8x16x4_t q1b;
+     ggml_int8x16x4_t q8b;

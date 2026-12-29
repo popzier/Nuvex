@@ -1,0 +1,11 @@
+400624 multirow Q4_K values and all stride guards matched bitwise.
+1240128 multirow Q5_K values and all stride guards matched b13721 GEMV bitwise.
+Q8: 290304 matched GEMV, SingleQ8/PairQ8 and multi. Four-row GEMM 165888 identical. Mat quant 73728 blocks identical.
+CPU_REPACK passed: 648 graph runs, 5745280 FP32 outputs matched one thread bit for bit.
+Observed 72 fast-path dispatches across Q4_K, Q5_K and Q8_0.
+DeltaState passed: 323 graph runs, 135 fused (108 scratch), 69 fallback, 283844608 bit-identical FP32 values.
+FloatPair: 77952 values identical to independent single-token GEMVs
+Ran 6 tests in 0.007s
+OK
+Ran 4 tests in 0.012s
+OK

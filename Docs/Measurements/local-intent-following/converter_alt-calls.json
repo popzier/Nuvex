@@ -1,0 +1,44 @@
+[
+  {
+    "context": 4096,
+    "threads": 4,
+    "backend": "cpu",
+    "cutShort": false,
+    "answer": "```js\n// @icon star.fill aqua\n\nconst celsius = State(\"celsius\", \"\");\nconst fahrenheit = State(\"fahrenheit\", \"\");\n\nfunction render() {\n  return VStack({spacing: 12, children: [\n    TextField(\"摄氏温度\", {value: celsius.value, onChange: v => celsius.value = v}),\n    Text(`华氏温度: ${fahrenheit.value.toFixed(2)}`, {font: 'title', fontSize: 26, bold: true, color: 'blue'}),\n    Button(\"计算\", {onTap: () => {\n      fahrenheit.value = celsius.value * 1.8 + 32;\n    }})\n  ]});\n}\n```",
+    "temperature": 0,
+    "file": "qwen2.5-coder-3b-instruct-q4_k_m.gguf",
+    "usage": {
+      "firstTokenSeconds": 22.991415708325803,
+      "decodeSeconds": 4.862963083345676,
+      "input": 1187,
+      "prefillSeconds": 22.870888750010636,
+      "output": 147,
+      "totalSeconds": 27.888424708333332,
+      "user": 1168,
+      "setupSeconds": 0.1202378333255183,
+      "cached": 0
+    },
+    "model": "Qwen2.5-Coder-3B-Instruct"
+  },
+  {
+    "temperature": 0,
+    "file": "qwen2.5-coder-3b-instruct-q4_k_m.gguf",
+    "usage": {
+      "firstTokenSeconds": 28.48165999999037,
+      "cached": 0,
+      "setupSeconds": 0.02210883333464153,
+      "decodeSeconds": 5.664017708331812,
+      "output": 166,
+      "input": 1444,
+      "totalSeconds": 34.18155241664499,
+      "prefillSeconds": 28.45934999999008,
+      "user": 1425
+    },
+    "model": "Qwen2.5-Coder-3B-Instruct",
+    "answer": "```js\n// @icon SF.Symbol PALETTE: 🌡️\n\nconst celsius = State(\"celsius\", \"\");\nconst fahrenheit = State(\"fahrenheit\", \"\");\n\nfunction render() {\n  return VStack({spacing: 12, children: [\n    TextField(\"摄氏温度\", {value: celsius.value, onChange: v => celsius.value = v}),\n    Text(`华氏温度: ${Number(celsius.value) * 1.8 + 32}.toFixed(2)}`, {font: 'title', fontSize: 26, bold: true, color: 'blue'}),\n    Button(\"计算\", {onTap: () => {\n      fahrenheit.value = Number(celsius.value) * 1.8 + 32;\n    }})\n  ]});\n}\n```",
+    "threads": 4,
+    "context": 4096,
+    "backend": "cpu",
+    "cutShort": false
+  }
+]

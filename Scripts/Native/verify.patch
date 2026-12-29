@@ -1,0 +1,57 @@
+--- a/ggml/src/ggml-cpu/ggml-cpu.c
++++ b/ggml/src/ggml-cpu/ggml-cpu.c
+@@ -493,6 +493,13 @@
+ #endif
+ 
+ // Threadpool def
++#if defined(__APPLE__) && defined(__aarch64__)
++#include <TargetConditionals.h>
++#if TARGET_OS_SIMULATOR && !defined(GGML_USE_OPENMP)
++#define QWEN_SIM_VERIFY 1
++#endif
++#endif
++
+ struct ggml_threadpool {
+     ggml_mutex_t mutex;       // mutex for cond.var
+     ggml_cond_t  cond;        // cond.var for waiting for new work
+@@ -502,6 +509,9 @@
+ 
+     // synchronization primitives
+     atomic_int n_graph;       // updated when there is work to be done (i.e each graph) holds graph and active thread counts.
++#if defined(QWEN_SIM_VERIFY)
++    atomic_uint GGML_CACHE_ALIGN qwen_arrivals;
++#endif
+     atomic_int GGML_CACHE_ALIGN n_barrier;
+     atomic_int GGML_CACHE_ALIGN n_barrier_passed;
+     atomic_int GGML_CACHE_ALIGN current_chunk; // currently processing chunk during Mat_Mul, shared between all the threads.
+@@ -597,6 +607,20 @@
+ #ifdef GGML_USE_OPENMP
+     #pragma omp barrier
+ #else
++#if defined(QWEN_SIM_VERIFY)
++    if (n_threads == 8) {
++        // Bits 0..2 are the arrival count. Every eighth arrival advances
++        // the generation atomically. A generation cannot be skipped while
++        // any of these same eight workers is still waiting for it.
++        unsigned old = atomic_fetch_add_explicit(&tp->qwen_arrivals, 1, memory_order_acq_rel);
++        if ((old & 7) != 7) {
++            while (!((atomic_load_explicit(&tp->qwen_arrivals, memory_order_acquire) ^ old) & 8u)) {
++                ggml_thread_cpu_relax();
++            }
++        }
++        return;
++    }
++#endif
+     int n_passed = atomic_load_explicit(&tp->n_barrier_passed, memory_order_relaxed);
+ 
+     // enter barrier (full seq-cst fence)
+@@ -3574,6 +3598,9 @@
+         threadpool->cgraph           = cgraph;
+         threadpool->cplan            = cplan;
+         threadpool->n_graph          = 0;
++#if defined(QWEN_SIM_VERIFY)
++        atomic_init(&threadpool->qwen_arrivals, 0);
++#endif
+         threadpool->n_barrier        = 0;
+         threadpool->n_barrier_passed = 0;
+         threadpool->current_chunk    = 0;

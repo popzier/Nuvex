@@ -1,0 +1,23 @@
+--- a/ggml/src/ggml-cpu/repack.cpp
++++ b/ggml/src/ggml-cpu/repack.cpp
+@@ -28,6 +28,7 @@
+ #include <TargetConditionals.h>
+ #if TARGET_OS_SIMULATOR
+ #include "SingleQ4.h"
++#include "SingleQ5.h"
+ #define QWEN_SIM_SINGLE 1
+ #endif
+ #endif
+@@ -4398,6 +4399,12 @@
+ }
+ 
+ template <> void gemv<block_q5_K, 8, 8, GGML_TYPE_Q8_K>(int n, float * s, size_t bs, const void * vx, const void * vy, int nr, int nc) {
++#if defined(QWEN_SIM_SINGLE)
++    if (nr == 1 && n % QK_K == 0 && nc % 8 == 0) {
++        qwen_single5::multiply(n, s, vx, vy, nc);
++        return;
++    }
++#endif
+     ggml_gemv_q5_K_8x8_q8_K(n, s, bs, vx, vy, nr, nc);
+ }
+ 

@@ -1,0 +1,80 @@
+[
+  {
+    "answer": "!!!!!!!!",
+    "resources": {
+      "available": 0,
+      "residentPeak": 2621767680,
+      "peakFootprint": 169830960,
+      "thermal": 0,
+      "footprint": 168405912,
+      "resident": 2621571072
+    },
+    "usage": {
+      "totalSeconds": 6.770609041665011,
+      "user": 15,
+      "output": 8,
+      "prefillSeconds": 3.124626500000886,
+      "firstTokenSeconds": 3.3778500000007625,
+      "input": 38,
+      "decodeSeconds": 3.3927152500000375,
+      "setupSeconds": 0.2528035416653438,
+      "cached": 0
+    },
+    "id": "194BA54B-51C0-465C-B5EC-A045B266C133",
+    "question": "请只用一个数字回答，2 加 3 等于几？",
+    "model": "Qwen4-35B-A3B",
+    "note": "Metal · 8 线程 · 输入 38 · 输出 8 · 2.1 tok/s · 达到回复上限"
+  },
+  {
+    "answer": "!!!!!!!!",
+    "usage": {
+      "input": 37,
+      "cached": 0,
+      "prefillSeconds": 2.0964015833305893,
+      "user": 14,
+      "totalSeconds": 5.345997791668196,
+      "decodeSeconds": 3.2132458749983925,
+      "firstTokenSeconds": 2.132708791668847,
+      "setupSeconds": 0.035980250002467074,
+      "output": 8
+    },
+    "model": "Qwen4-35B-A3B",
+    "resources": {
+      "resident": 2837069824,
+      "residentPeak": 2837184512,
+      "footprint": 169323440,
+      "available": 0,
+      "thermal": 0,
+      "peakFootprint": 169830960
+    },
+    "id": "0FA5443A-469B-4228-81ED-DD05BDFE84BB",
+    "note": "Metal · 8 线程 · 输入 37 · 输出 8 · 2.2 tok/s · 达到回复上限",
+    "question": "请用中文描写清晨的湖面，写一段约两百字的散文。"
+  },
+  {
+    "resources": {
+      "resident": 3368550400,
+      "peakFootprint": 173763600,
+      "available": 0,
+      "thermal": 0,
+      "residentPeak": 3368779776,
+      "footprint": 170667024
+    },
+    "usage": {
+      "user": 107,
+      "cached": 0,
+      "setupSeconds": 0.03605500000048778,
+      "totalSeconds": 9.932348416667082,
+      "decodeSeconds": 3.4720974166666565,
+      "firstTokenSeconds": 6.460212291665812,
+      "input": 130,
+      "prefillSeconds": 6.423792541667353,
+      "output": 8
+    },
+    "id": "1001721A-73DF-495A-8C1D-D29A60D5201F",
+    "model": "Qwen4-35B-A3B",
+    "answer": "!ired!!!!!!",
+    "note": "Metal · 8 线程 · 输入 130 · 输出 8 · 2.0 tok/s · 达到回复上限",
+    "question": "周末，小林准备和两位朋友去郊区徒步。他们计划周六早上七点在地铁站集合，乘车前往山脚，九点开始登山，下午三点原路返回。路线全长十二公里，路上没有商店，需要自带午饭和饮用水。天气预报显示中午可能下雨，山顶比市区低五度。小林已经下载了离线地图，朋友会带充电宝、急救包和备用手电。出发前他们会再次确认天气，遇到雷雨就推迟行程。\n请根据上面的计划列出出发前需要做的准备。"
+  }
+]

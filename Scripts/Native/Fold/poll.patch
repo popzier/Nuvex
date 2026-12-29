@@ -1,0 +1,14 @@
+--- a/ggml-cpu.c
++++ b/ggml-cpu.c
+@@ -3448,7 +3448,10 @@
+     struct ggml_tensor * node = cgraph->nodes[node_n];
+ 
+ #if defined(QWEN_SIM_VERIFY)
+-    if (params->nth == 8 && !cplan->abort_callback) {
++    // The app's atomic flag is persistent and has no per-node side effects.
++    // A stop is polled at the end of each group, before the next dispatch.
++    // Other callbacks retain their original polling granularity.
++    if (params->nth == 8 && (!cplan->abort_callback || cplan->abort_callback == qwen_worker_stopped)) {
+         if (node->op == GGML_OP_SSM_CONV && node_n+1 < cgraph->n_nodes &&
+             cgraph->nodes[node_n+1]->src[0] == node &&
+             qwen_v16_silu(cgraph->nodes[node_n+1],params,true)) return 1;

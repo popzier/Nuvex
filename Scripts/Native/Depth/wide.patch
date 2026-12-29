@@ -1,0 +1,142 @@
+--- a/ggml-cpu.c
++++ b/ggml-cpu.c
+@@ -512,6 +512,7 @@
+ #if defined(QWEN_SIM_VERIFY)
+     atomic_uint GGML_CACHE_ALIGN qwen_arrivals;
+     atomic_bool qwen_multi;
++    atomic_int qwen_wide;
+ #endif
+     atomic_int GGML_CACHE_ALIGN n_barrier;
+     atomic_int GGML_CACHE_ALIGN n_barrier_passed;
+@@ -537,6 +538,14 @@
+ }
+ void qwen_depth_enable(struct ggml_threadpool *pool, bool on) {
+     atomic_store_explicit(&pool->qwen_multi, on, memory_order_relaxed);
++}
++void qwen_wide_set(struct ggml_threadpool *pool, int width) {
++    atomic_store_explicit(&pool->qwen_wide, width, memory_order_relaxed);
++}
++bool qwen_wide_enabled(const struct ggml_threadpool *pool, int width) {
++    return width > 4 && width <= 8 &&
++        (atomic_load_explicit(&depth_tests, memory_order_relaxed) ||
++         (qwen_depth_enabled(pool) && atomic_load_explicit(&pool->qwen_wide, memory_order_relaxed) == width));
+ }
+ bool qwen_depth_enabled(const struct ggml_threadpool *pool) {
+     return atomic_load_explicit(&pool->qwen_multi, memory_order_relaxed)
+@@ -3617,6 +3626,7 @@
+ #if defined(QWEN_SIM_VERIFY)
+         atomic_init(&threadpool->qwen_arrivals, 0);
+         atomic_init(&threadpool->qwen_multi, false);
++        atomic_init(&threadpool->qwen_wide, 0);
+ #endif
+         threadpool->n_barrier        = 0;
+         threadpool->n_barrier_passed = 0;
+--- a/repack.cpp
++++ b/repack.cpp
+@@ -40,7 +40,8 @@
+     if (rows > 4 && rows <= 8) return qwen_dflash_verifying();
+ #endif
+ #if defined(QWEN_EXTENDED_PAIR) || defined(QWEN_DFLASH_PAIR)
+-    return rows == 2 || (rows >= 3 && rows <= 4 && qwen_depth_enabled(params->threadpool));
++    return rows == 2 || (rows >= 3 && rows <= 4 && qwen_depth_enabled(params->threadpool))
++                     || (rows > 4 && rows <= 8 && qwen_wide_enabled(params->threadpool, int(rows)));
+ #else
+     return rows == 2;
+ #endif
+@@ -4774,7 +4775,7 @@
+             std::is_same_v<BLOC_TYPE, block_q5_K>) &&
+             NB_COLS == 8 && INTER_SIZE == 8 && PARAM_TYPE == GGML_TYPE_Q8_K;
+         if constexpr (q8pair || kpair) {
+-            if (!params->use_ref && nth == 8 && ne11 <= 4 && qwen_pair_rows(ne11, params) && ne12 == 1 && ne02 == 1 &&
++            if (!params->use_ref && nth == 8 && ne11 <= 8 && qwen_pair_rows(ne11, params) && ne12 == 1 && ne02 == 1 &&
+                     ne00 == ne10 && src1->type == GGML_TYPE_F32 && ggml_is_contiguous(src1) &&
+                     dst->type == GGML_TYPE_F32 && ggml_is_contiguous(dst) &&
+                     ne10 % 256 == 0 && ne10 >= 256 && ne10 <= 8192 && ne01 % NB_COLS == 0 &&
+@@ -4809,7 +4810,23 @@
+                     } else {
+                         constexpr auto multi = q8pair ? qwen_multi8::multiply :
+                             (std::is_same_v<BLOC_TYPE, block_q4_K> ? qwen_multi4::multiply : qwen_multi5::multiply);
+-                        multi(ne00, out, ne01, weight, wdata, end - begin, ne11);
++                        if (ne11 <= 4) {
++                            multi(ne00, out, ne01, weight, wdata, end - begin, ne11);
++                        } else {
++                            // Split 5..8 as 3+2, 4+2, 4+3, 4+4. Reuse a small
++                            // group of columns before loading the next weights.
++                            const int first = ne11 == 5 ? 3 : 4;
++                            const int rest = int(ne11) - first;
++                            const auto *tail = wdata + first * (ne10 / bs) * bytes;
++                            for (int64_t col = begin; col < end; col += 32) {
++                                const int cols = int(std::min<int64_t>(32, end-col));
++                                const auto *tile = static_cast<const char *>(src0->data) + col*nb01;
++                                float *head = static_cast<float *>(dst->data) + col;
++                                multi(ne00, head, ne01, tile, wdata, cols, first);
++                                if (rest == 2) multiply(ne00, head + first*ne01, ne01, tile, tail, cols);
++                                else multi(ne00, head + first*ne01, ne01, tile, tail, cols, rest);
++                            }
++                        }
+                     }
+                     if (chunks == 8) break;
+                     task = ggml_threadpool_chunk_add(params->threadpool, 1);
+@@ -4909,7 +4926,7 @@
+ 
+             int64_t i11_processed = ne11 - ne11 % 4;
+ #if defined(QWEN_SIM_PAIR)
+-            // Match the single-row GEMV reduction order for up to three
++            // Match the single-row GEMV reduction order for up to seven
+             // proposals. The paired kernels expect non-interleaved blocks.
+             if constexpr ((std::is_same_v<BLOC_TYPE, block_q4_K> || std::is_same_v<BLOC_TYPE, block_q5_K>) &&
+                           INTER_SIZE == 8 && NB_COLS == 8 && PARAM_TYPE == GGML_TYPE_Q8_K) {
+--- a/FloatPair.h
++++ b/FloatPair.h
+@@ -57,7 +57,8 @@
+ static bool qwen_pair_float(struct ggml_tensor *z, const struct ggml_compute_params *p) {
+     const struct ggml_tensor *w = z->src[0], *x = z->src[1];
+     const int64_t rows = z->ne[1];
+-    if (p->nth != 8 || (rows != 2 && (rows != 4 || !qwen_depth_enabled(p->threadpool))) || !w || !x || z->src[2] ||
++    if (p->nth != 8 || (rows != 2 && !(rows == 4 && qwen_depth_enabled(p->threadpool)) &&
++        !(rows > 4 && rows <= 8 && qwen_wide_enabled(p->threadpool, (int)rows))) || !w || !x || z->src[2] ||
+         (w->type != GGML_TYPE_F32 && w->type != GGML_TYPE_BF16) ||
+         ggml_get_op_params_i32(z, 1) != 0) return false;
+     const bool bf = w->type == GGML_TYPE_BF16;
+@@ -74,9 +75,12 @@
+     float *out = z->data;
+     if (!bf) {
+         for (int r = p->ith*32; r < (p->ith+1)*32; r += 2)
+-            for (int t = 0; t < rows; t += 2)
++            // An odd tail reuses the previous row on its owning worker.
++            for (int k = 0; k < rows; k += 2) {
++                const int t = k+1 < rows ? k : k-1;
+                 qwen_router_two((const float *)w->data + r*2048,
+                                 (const float *)x->data + t*2048, out+t*m+r, (int)m);
++            }
+     } else {
+         if (!p->wdata || p->wsize < rows*2048*sizeof(ggml_bf16_t)) return false;
+         ggml_bf16_t *in = p->wdata;
+@@ -87,8 +91,11 @@
+         const int tile = m < 512 ? 16 : 32;
+         for (int i = p->ith; i < m/tile; i = ggml_threadpool_chunk_add(p->threadpool, 1)) {
+             for (int r = tile*i; r < tile*(i+1); r += 2)
+-                for (int t = 0; t < rows; t += 2)
++                // An odd tail reuses the previous row on its owning worker.
++                for (int k = 0; k < rows; k += 2) {
++                    const int t = k+1 < rows ? k : k-1;
+                     qwen_bf_two((const ggml_bf16_t *)w->data + r*2048, in+t*2048, out+t*m+r, (int)m);
++                }
+         }
+     }
+     return true;
+--- a/DeltaState.h
++++ b/DeltaState.h
+@@ -142,10 +142,10 @@
+     for (int h=p->ith;h<32;h=ggml_threadpool_chunk_add(p->threadpool,1)) {
+         const int hq=h%16;
+         float *s=(float *)state->data+16384*h;
+-        if (keep && n >= 2 && n <= 4) {
++        if (keep && n >= 2 && (n <= 4 || qwen_wide_enabled(p->threadpool, n))) {
+             // Replay exactly the prefix retained by seq_rm. The speculative
+             // suffix cannot enter persistent state until the next replay.
+-            qwen_delta_token steps[8 + 4];
++            qwen_delta_token steps[8 + 8];
+             for (int t = 0; t < replay; ++t) {
+                 steps[t] = (qwen_delta_token){qwen_delta_row(pk, hq, t), qwen_delta_row(pv, h, t), NULL,
+                     expf(*qwen_delta_row(pg, h, t)), *qwen_delta_row(pg, h, pending + t)};

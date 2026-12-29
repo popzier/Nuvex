@@ -1,0 +1,16 @@
+IQ1_S: 76400 values match b13721 bitwise, including cached 64-row slices.
+IQ1_S tiles=1 pack=81.41 ns/row
+IQ1_S tiles=1 count=1 direct=55.14 cached=30.68 ns/row speed=1.797x
+IQ1_S tiles=1 count=2 direct=77.08 cached=46.18 ns/row speed=1.669x
+IQ1_S tiles=1 count=3 direct=101.35 cached=61.77 ns/row speed=1.641x
+IQ1_S tiles=1 count=4 direct=123.22 cached=79.39 ns/row speed=1.552x
+IQ1_S tiles=16 pack=87.98 ns/row
+IQ1_S tiles=16 count=1 direct=58.34 cached=31.64 ns/row speed=1.844x
+IQ1_S tiles=16 count=2 direct=78.44 cached=46.57 ns/row speed=1.684x
+IQ1_S tiles=16 count=3 direct=102.35 cached=61.24 ns/row speed=1.671x
+IQ1_S tiles=16 count=4 direct=122.67 cached=78.42 ns/row speed=1.564x
+IQ1_S tiles=128 pack=88.42 ns/row
+IQ1_S tiles=128 count=1 direct=57.91 cached=31.73 ns/row speed=1.825x
+IQ1_S tiles=128 count=2 direct=72.62 cached=43.09 ns/row speed=1.685x
+IQ1_S tiles=128 count=3 direct=101.08 cached=61.62 ns/row speed=1.640x
+IQ1_S tiles=128 count=4 direct=119.29 cached=75.71 ns/row speed=1.576x

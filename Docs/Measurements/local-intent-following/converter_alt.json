@@ -1,0 +1,15 @@
+{
+  "id": "07942CC6-D5C6-4575-AED9-01E193B6FCDD",
+  "question": "做一个温度工具：用户填写摄氏数值，华氏结果要随输入即时变化，不需要点按钮。换算关系为 F=C×1.8+32，支持负数和小数。",
+  "input_100": "华氏温度: 212.toFixed(2)}",
+  "case": "converter_alt",
+  "source": "local",
+  "input_0": "华氏温度: 32.toFixed(2)}",
+  "passed": true,
+  "provider": "Qwen2.5-Coder-3B-Instruct",
+  "note": "SwiftUI · main.js",
+  "code": "const celsius = State(\"celsius\", \"\");\nconst fahrenheit = State(\"fahrenheit\", \"\");\n\nfunction render() {\n  return VStack({spacing: 12, children: [\n    TextField(\"摄氏温度\", {value: celsius.value, onChange: v => celsius.value = v}),\n    Text(`华氏温度: ${Number(celsius.value) * 1.8 + 32}.toFixed(2)}`, {font: 'title', fontSize: 26, bold: true, color: 'blue'}),\n    Button(\"计算\", {onTap: () => {\n      fahrenheit.value = Number(celsius.value) * 1.8 + 32;\n    }})\n  ]});\n}",
+  "input_12.5": "华氏温度: 54.5.toFixed(2)}",
+  "initialText": "华氏温度: 32.toFixed(2)}",
+  "input_-40": "华氏温度: -40.toFixed(2)}"
+}

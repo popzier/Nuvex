@@ -1,0 +1,10 @@
+{
+  "nativeSimulatorFlow": "passed",
+  "nativeRuntimeChecks": 23,
+  "legacyHTML": "partial",
+  "legacyHTMLFinalDOMPassed": true,
+  "legacyHTMLFirstCreationSaved": false,
+  "platform": "iPhone 15 Pro Simulator, iOS 17.2; extra runtime checks on macOS JavaScriptCore",
+  "nativeProjectID": "939A55A3-14EB-4D76-ADDA-5B59634F729B",
+  "runtimeSourceSHA256": "60b170d98e2576374226110c1e7715a84a8188f6e0bf2f05b856a43f75238997"
+}

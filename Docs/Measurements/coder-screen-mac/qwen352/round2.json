@@ -1,0 +1,122 @@
+[
+  {
+    "answer" : "5",
+    "cutShort" : false,
+    "id" : "BF7B4FD0-CD88-4986-8BD1-A7C786D9DE8B",
+    "model" : "Qwen3.5-2B",
+    "platform" : "macOS / Apple M2 Pro / Metal / 4 threads",
+    "question" : "请只用一个数字回答，2 加 3 等于几？",
+    "thermal" : 0,
+    "usage" : {
+      "cached" : 0,
+      "decodeSeconds" : 0,
+      "firstTokenSeconds" : 0.2801624999992782,
+      "input" : 38,
+      "output" : 1,
+      "prefillSeconds" : 0.058341083335108124,
+      "setupSeconds" : 0.22137216666305903,
+      "totalSeconds" : 0.29190475000359584,
+      "user" : 15
+    }
+  },
+  {
+    "answer" : "```python\ndef merge_intervals(intervals):\n    if not intervals:\n        return []\n    \n    # 按 start 排序\n    intervals.sort(key=lambda x: x[0])\n    \n    merged = []\n    current_start, current_end = intervals[0]\n    \n    for start, end in intervals[1:]:\n        if start <= current_end:\n            # 重叠或相接，扩展当前区间\n            current_end = max(current_end, end)\n        else:\n            # 不重叠，添加当前区间并重置\n            merged.append([current_start, current_end])\n            current_start = start\n            current_end = end\n    \n    # 添加最后一个区间\n    merged.append([current_start, current_end])\n    \n    return merged\n```",
+    "cutShort" : false,
+    "id" : "E89EBF70-A3CA-4A87-87DE-44D58EE30A48",
+    "model" : "Qwen3.5-2B",
+    "platform" : "macOS / Apple M2 Pro / Metal / 4 threads",
+    "question" : "只输出可直接运行的 Python 3 代码，不要解释或测试。实现 merge_intervals(intervals)，输入是无序的 [start,end] 列表，start<=end。返回按 start 排序的二维列表，合并重叠或端点相接的区间，不修改输入，空列表返回空列表。使用标准库即可。",
+    "thermal" : 0,
+    "usage" : {
+      "cached" : 0,
+      "decodeSeconds" : 1.9054534999886528,
+      "firstTokenSeconds" : 0.12429633333522361,
+      "input" : 92,
+      "output" : 165,
+      "prefillSeconds" : 0.1122918749897508,
+      "setupSeconds" : 0.01177504166844301,
+      "totalSeconds" : 2.0441442916635424,
+      "user" : 69
+    }
+  },
+  {
+    "answer" : "```python\nfrom collections import OrderedDict\n\nclass LRUCache:\n    def __init__(self, capacity: int):\n        self.capacity = capacity\n        self.cache = OrderedDict()\n\n    def get(self, key: int) -> int:\n        if key in self.cache:\n            self.cache.move_to_end(key)\n            return self.cache[key]\n        return -1\n\n    def put(self, key: int, value: int) -> None:\n        if key in self.cache:\n            self.cache.move_to_end(key)\n            self.cache[key] = value\n        else:\n            if len(self.cache) >= self.capacity:\n                self.cache.popitem(last=False)\n            self.cache[key] = value\n```",
+    "cutShort" : false,
+    "id" : "1903553E-CC03-4BB4-9F19-5620843B69FE",
+    "model" : "Qwen3.5-2B",
+    "platform" : "macOS / Apple M2 Pro / Metal / 4 threads",
+    "question" : "只输出可直接运行的 Python 3 代码，不要解释或测试。实现 class LRUCache，构造函数 __init__(capacity) 的 capacity 为正整数。get(key) 返回对应整数值并更新最近使用顺序，未找到返回 -1。put(key,value) 新增或覆盖并更新顺序，超过容量淘汰最久未使用的键。get 和 put 均须为平均 O(1)，允许 collections.OrderedDict。",
+    "thermal" : 0,
+    "usage" : {
+      "cached" : 0,
+      "decodeSeconds" : 1.9938973333337344,
+      "firstTokenSeconds" : 0.1672393749904586,
+      "input" : 117,
+      "output" : 156,
+      "prefillSeconds" : 0.15471758334024344,
+      "setupSeconds" : 0.012342083326075226,
+      "totalSeconds" : 2.173145749999094,
+      "user" : 94
+    }
+  },
+  {
+    "answer" : "```python\nfrom collections import Counter\nfrom typing import List\n\ndef top_k_frequent(nums: List[int], k: int) -> List[int]:\n    if k <= 0 or len(nums) == 0:\n        return []\n    \n    count = Counter(nums)\n    sorted_items = sorted(count.items(), key=lambda x: (-x[1], x[0]))\n    \n    return [item[0] for item in sorted_items[:k]]\n```",
+    "cutShort" : false,
+    "id" : "67AF3411-4D6D-49CF-A1B8-E8137240196E",
+    "model" : "Qwen3.5-2B",
+    "platform" : "macOS / Apple M2 Pro / Metal / 4 threads",
+    "question" : "只输出可直接运行的 Python 3 代码，不要解释或测试。实现 top_k_frequent(nums,k)，返回出现次数最多的至多 k 个不同整数。按次数从多到少排列，次数相同时按整数从小到大。k<=0 或空输入返回空列表，不修改输入，允许 Python 标准库。",
+    "thermal" : 0,
+    "usage" : {
+      "cached" : 0,
+      "decodeSeconds" : 1.3018268333398737,
+      "firstTokenSeconds" : 0.1279614999948535,
+      "input" : 94,
+      "output" : 99,
+      "prefillSeconds" : 0.11534420833049808,
+      "setupSeconds" : 0.012413250005920418,
+      "totalSeconds" : 1.4440194583294215,
+      "user" : 71
+    }
+  },
+  {
+    "answer" : "```swift\nimport Foundation\n\nstruct RingBuffer<Element>: CustomStringConvertible {\n    private let capacity: Int\n    private var head: Int\n    private var tail: Int\n    private var buffer: [Element]\n    \n    init(capacity: Int) {\n        guard capacity > 0 else {\n            fatalError(\"Capacity must be positive\")\n        }\n        self.capacity = capacity\n        self.head = 0\n        self.tail = 0\n        self.buffer = Array(repeating: Element(), count: capacity)\n    }\n    \n    mutating func push(_ value: Element) {\n        guard tail < capacity else {\n            tail = 0\n            head = 0\n        }\n        buffer[tail] = value\n        tail += 1\n    }\n    \n    mutating func pop() -> Element? {\n        guard tail < head else {\n            return nil\n        }\n        return buffer[head]\n    }\n    \n    var count: Int {\n        return (tail < head) ? (head - tail) : (capacity - tail)\n    }\n    \n    var description: String {\n        return \"RingBuffer(count: \\(count))\"\n    }\n}\n\nextension RingBuffer {\n    static func copy(from buffer: RingBuffer<Element>) -> RingBuffer<Element> {\n        let newBuffer = RingBuffer(capacity: buffer.capacity)\n        newBuffer.head = buffer.head\n        newBuffer.tail = buffer.tail\n        newBuffer.buffer = Array(buffer.buffer)\n        return newBuffer\n    }\n}\n```",
+    "cutShort" : false,
+    "id" : "08D9E29C-A12C-47EC-90C4-886B05F6E6B5",
+    "model" : "Qwen3.5-2B",
+    "platform" : "macOS / Apple M2 Pro / Metal / 4 threads",
+    "question" : "只输出可独立编译的 Swift 代码，不要解释或测试。实现 struct RingBuffer<Element>，init(capacity: Int) 接受正容量，mutating func push(_ value: Element)，mutating func pop() -> Element?，并提供 count: Int。容量固定，写满时覆盖最老的值，pop 按先进先出顺序移除，空时返回 nil。仅用 Swift 标准库或 Foundation，尽量简洁。",
+    "thermal" : 0,
+    "usage" : {
+      "cached" : 0,
+      "decodeSeconds" : 4.213011333340546,
+      "firstTokenSeconds" : 0.16606041666818783,
+      "input" : 116,
+      "output" : 333,
+      "prefillSeconds" : 0.15382349998981226,
+      "setupSeconds" : 0.012061625006026588,
+      "totalSeconds" : 4.389220541663235,
+      "user" : 93
+    }
+  },
+  {
+    "answer" : "```swift\nfunc binarySearch(_ values: [Int], target: Int) -> Int {\n    guard !values.isEmpty else { return -1 }\n    \n    var left = 0\n    var right = values.count - 1\n    \n    while left <= right {\n        let mid = left + (right - left) / 2\n        if values[mid] == target {\n            return findFirstOccurrence(values, target, left, right)\n        } else if values[mid] < target {\n            left = mid + 1\n        } else {\n            right = mid - 1\n        }\n    }\n    \n    return -1\n}\n\nfunc findFirstOccurrence(_ values: [Int], target: Int, left: Int, right: Int) -> Int {\n    var left = left\n    var right = right\n    \n    while left < right {\n        let mid = left + (right - left) / 2\n        if values[mid] == target {\n            right = mid\n        } else if values[mid] < target {\n            left = mid + 1\n        } else {\n            right = mid\n        }\n    }\n    \n    return left\n}\n```",
+    "cutShort" : false,
+    "id" : "4C5EE9DC-0FE1-4D4A-97EC-EB9C2CA206A0",
+    "model" : "Qwen3.5-2B",
+    "platform" : "macOS / Apple M2 Pro / Metal / 4 threads",
+    "question" : "只输出可独立编译的 Swift 代码，不要解释或测试。实现 func binarySearch(_ values: [Int], target: Int) -> Int。输入升序排列，返回 target 的第一个出现位置，没有时返回 -1。空数组也要处理，时间复杂度 O(log n)，只用 Swift 标准库。",
+    "thermal" : 0,
+    "usage" : {
+      "cached" : 0,
+      "decodeSeconds" : 2.8827754166559316,
+      "firstTokenSeconds" : 0.12266100000124425,
+      "input" : 90,
+      "output" : 260,
+      "prefillSeconds" : 0.11084737499186303,
+      "setupSeconds" : 0.011633666668785736,
+      "totalSeconds" : 3.016866249992745,
+      "user" : 67
+    }
+  }
+]

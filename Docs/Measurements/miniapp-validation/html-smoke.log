@@ -1,0 +1,13 @@
+bridge: infer
+bridge: status
+bridge: tool
+bridge: infer
+bridge: done
+PASS: embedded pi loop, native edit tool, transcript, folder isolation, traversal, symlinks and failed edit
+com.example.Nuvex: 78147
+{
+  "button": "再点我",
+  "passed": true,
+  "afterClick": "再点我你好",
+  "file": "index.html"
+}

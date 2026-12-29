@@ -1,0 +1,65 @@
+{
+  "model": "Qwen2.5-Coder-3B-Instruct Q4_K_M",
+  "source": "local",
+  "remoteFallback": false,
+  "platform": "iPhone 15 Pro / iOS 17.2 isolated Simulator on Apple M2 Pro / CPU 4 threads",
+  "finalPass": 6,
+  "firstPass": 3,
+  "total": 6,
+  "cases": [
+    {
+      "case": "converter",
+      "passed": true,
+      "calls": 2,
+      "firstPass": false,
+      "failures": [
+        "实时行为未通过：输入已从 3 改为 12.5，显示结果仍未更新。不得等待点击转换按钮。保留输入 State，在 render() 内根据输入直接计算结果，或在 onChange 内同步更新结果。"
+      ]
+    },
+    {
+      "case": "converter_alt",
+      "passed": true,
+      "calls": 2,
+      "firstPass": false,
+      "failures": [
+        "TypeError: fahrenheit.value.toFixed is not a function. (In 'fahrenheit.value.toFixed(2)', 'fahrenheit.value.toFixed' is undefined)"
+      ]
+    },
+    {
+      "case": "note",
+      "passed": true,
+      "calls": 1,
+      "firstPass": true,
+      "failures": []
+    },
+    {
+      "case": "split",
+      "passed": true,
+      "calls": 2,
+      "firstPass": false,
+      "failures": [
+        "TypeError: people.value.toFixed is not a function. (In 'people.value.toFixed(2)', 'people.value.toFixed' is undefined)"
+      ]
+    },
+    {
+      "case": "textstats",
+      "passed": true,
+      "calls": 1,
+      "firstPass": true,
+      "failures": []
+    },
+    {
+      "case": "settings",
+      "passed": true,
+      "calls": 1,
+      "firstPass": true,
+      "failures": []
+    }
+  ],
+  "sourceHashes": {
+    "Nuvex/PiRuntime.swift": "1c51ef2e0952dfd3d8b96f55b01a7e98de5462dfc4fc7f206d0c5b649e7588f8",
+    "Nuvex/NativeRuntime.swift": "5f49b7a4095de95f0af24dfe97beb9dd8cc77ea8136ffa22ae6c208b8e34bb69",
+    "Tests/NativeAuthoringTests.swift": "95130a21542e1e50433f05d46ea0fa9a8b7b9966fd0143db877d47a08dfa4cba"
+  },
+  "testSimulatorShutdownAfterRun": true
+}

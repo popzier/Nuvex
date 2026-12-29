@@ -1,0 +1,542 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 46;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		1B913FD62DD7BD0265B618B9 /* ModelDownload.swift in Sources */ = {isa = PBXBuildFile; fileRef = 13637526FD374AAB629E564B /* ModelDownload.swift */; };
+		1C6B001755C132D745BE6BFB /* Cocoa.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 54BE11C91BE26A92B3782D6E /* Cocoa.framework */; };
+		35C7D433AD4354BB3AF27D2F /* MenuBarMark.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C780BC56C6345709668DA36 /* MenuBarMark.swift */; };
+		3B4A0EA5AF3FB153F9885CBF /* MacProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = D660787018D61988722DB12C /* MacProtocol.swift */; };
+		3F336A216959DB6F76FBD45D /* InferenceBackend.swift in Sources */ = {isa = PBXBuildFile; fileRef = F53421897D874FDAF7DC1618 /* InferenceBackend.swift */; };
+		42D07B205AE02870B1214310 /* InferenceWorker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2CA5A4601712CCE46D36E63B /* InferenceWorker.swift */; };
+		4388E5DEFBF71C0DBE2BBEB8 /* llama-LICENSE.txt in Resources */ = {isa = PBXBuildFile; fileRef = C6D9EC28F470BE0DEDB442CE /* llama-LICENSE.txt */; };
+		50916C9CD98502424EAEE5ED /* ModelFiles.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C6CABF312D4D90FC2DCBFC1 /* ModelFiles.swift */; };
+		54BE56A095F10501E07191C0 /* GGUFInspector.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A78054CE6EA6D505912DB7F /* GGUFInspector.swift */; };
+		6F1773D66164C63F34BE386D /* Host.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3133E0586B8E095590133B0C /* Host.swift */; };
+		78BE4B6B44D972ED50CB86C5 /* LlamaCppBackend.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA0DCF91647A8A44B5602CF1 /* LlamaCppBackend.swift */; };
+		83F68393686924CAE77A994C /* llama.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 4FB37E8510478D0A91FEF578 /* llama.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		863215A631196891664D16CE /* LlamaBackend.swift in Sources */ = {isa = PBXBuildFile; fileRef = F75AB461228624978D8385AB /* LlamaBackend.swift */; };
+		9074D566AE070F0027F009DD /* CodexDiscovery.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6644F71729DA4FFA49C5E82 /* CodexDiscovery.swift */; };
+		B23078B89C296483B7D41C01 /* Engine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 58D7AB0BA42331F1A095A83C /* Engine.swift */; };
+		C0A3754A87013C406DFE1D10 /* CloudRelay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3473FEC6A43D6C976FD82ABE /* CloudRelay.swift */; };
+		C9D80338937465AF0C208723 /* NuvexMac.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6A729A08D0BFAE64BF4219C7 /* NuvexMac.swift */; };
+		CE07A4B817A59C083CA80150 /* llama.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 4FB37E8510478D0A91FEF578 /* llama.framework */; };
+		DC01AC72B98E2C51B0A700B4 /* Transport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9DD4CB8D95FD3F53838F8D91 /* Transport.swift */; };
+		EA4435390973DE804EB95FB5 /* ModelAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8EE3379C19D053B080730C88 /* ModelAPI.swift */; };
+		EF4F76A3F41F0B31806CDC6A /* InferenceCancellation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97A197EA0DA05EF0710923A8 /* InferenceCancellation.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		6131F0843C498F05F935798C /* Embed Frameworks */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 10;
+			files = (
+				83F68393686924CAE77A994C /* llama.framework in Embed Frameworks */,
+			);
+			name = "Embed Frameworks";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		13637526FD374AAB629E564B /* ModelDownload.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ModelDownload.swift; sourceTree = "<group>"; };
+		1A78054CE6EA6D505912DB7F /* GGUFInspector.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GGUFInspector.swift; sourceTree = "<group>"; };
+		2AE26F64CDC8DE3055DB2FE6 /* README.md */ = {isa = PBXFileReference; includeInIndex = 1; path = README.md; sourceTree = "<group>"; };
+		2CA5A4601712CCE46D36E63B /* InferenceWorker.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = InferenceWorker.swift; sourceTree = "<group>"; };
+		3133E0586B8E095590133B0C /* Host.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Host.swift; sourceTree = "<group>"; };
+		3473FEC6A43D6C976FD82ABE /* CloudRelay.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CloudRelay.swift; sourceTree = "<group>"; };
+		4CD9F0113D66E0273C2FF98E /* AppIcon.png */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = image.png; path = AppIcon.png; sourceTree = "<group>"; };
+		4FB37E8510478D0A91FEF578 /* llama.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = llama.framework; path = "../../.build/binary/llama.xcframework/macos-arm64_x86_64/llama.framework"; sourceTree = "<group>"; };
+		54BE11C91BE26A92B3782D6E /* Cocoa.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Cocoa.framework; path = System/Library/Frameworks/Cocoa.framework; sourceTree = SDKROOT; };
+		58D7AB0BA42331F1A095A83C /* Engine.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Engine.swift; sourceTree = "<group>"; };
+		5FB5184EED4173DCB53D0DB2 /* build-resources.sh */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.script.sh; path = "build-resources.sh"; sourceTree = "<group>"; };
+		624EAACA52DC4E3AB70ABDD7 /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		6A729A08D0BFAE64BF4219C7 /* NuvexMac.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = NuvexMac.swift; sourceTree = "<group>"; };
+		8C6CABF312D4D90FC2DCBFC1 /* ModelFiles.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ModelFiles.swift; sourceTree = "<group>"; };
+		8C780BC56C6345709668DA36 /* MenuBarMark.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MenuBarMark.swift; sourceTree = "<group>"; };
+		8EE3379C19D053B080730C88 /* ModelAPI.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ModelAPI.swift; sourceTree = "<group>"; };
+		97A197EA0DA05EF0710923A8 /* InferenceCancellation.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = InferenceCancellation.swift; sourceTree = "<group>"; };
+		9DD4CB8D95FD3F53838F8D91 /* Transport.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Transport.swift; sourceTree = "<group>"; };
+		A2256C65C740B947CB41249D /* LICENSE */ = {isa = PBXFileReference; includeInIndex = 1; name = LICENSE; path = ../../LICENSE; sourceTree = "<group>"; };
+		BA0DCF91647A8A44B5602CF1 /* LlamaCppBackend.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LlamaCppBackend.swift; sourceTree = "<group>"; };
+		C6D9EC28F470BE0DEDB442CE /* llama-LICENSE.txt */ = {isa = PBXFileReference; includeInIndex = 1; name = "llama-LICENSE.txt"; path = "../../Vendor/llama-LICENSE.txt"; sourceTree = "<group>"; };
+		D660787018D61988722DB12C /* MacProtocol.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MacProtocol.swift; sourceTree = "<group>"; };
+		D6644F71729DA4FFA49C5E82 /* CodexDiscovery.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CodexDiscovery.swift; sourceTree = "<group>"; };
+		E6E890C7427F3D8444B7F8AC /* Nuvex Mac.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Nuvex Mac.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		F53421897D874FDAF7DC1618 /* InferenceBackend.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = InferenceBackend.swift; sourceTree = "<group>"; };
+		F75AB461228624978D8385AB /* LlamaBackend.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LlamaBackend.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		3DA5D13F04CB86A31559682B /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				1C6B001755C132D745BE6BFB /* Cocoa.framework in Frameworks */,
+				CE07A4B817A59C083CA80150 /* llama.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		04EC48F7BD77A6E67CEAE0B0 /* Licenses */ = {
+			isa = PBXGroup;
+			children = (
+				A2256C65C740B947CB41249D /* LICENSE */,
+				C6D9EC28F470BE0DEDB442CE /* llama-LICENSE.txt */,
+			);
+			name = Licenses;
+			sourceTree = "<group>";
+		};
+		1A6CAC5B79E70B1987650462 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				E6E890C7427F3D8444B7F8AC /* Nuvex Mac.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		21BDE001328C6A9AFA1D6CC1 /* macOS */ = {
+			isa = PBXGroup;
+			children = (
+				3473FEC6A43D6C976FD82ABE /* CloudRelay.swift */,
+				D6644F71729DA4FFA49C5E82 /* CodexDiscovery.swift */,
+				3133E0586B8E095590133B0C /* Host.swift */,
+				2CA5A4601712CCE46D36E63B /* InferenceWorker.swift */,
+				8C780BC56C6345709668DA36 /* MenuBarMark.swift */,
+				6A729A08D0BFAE64BF4219C7 /* NuvexMac.swift */,
+				9DD4CB8D95FD3F53838F8D91 /* Transport.swift */,
+				624EAACA52DC4E3AB70ABDD7 /* Info.plist */,
+				4CD9F0113D66E0273C2FF98E /* AppIcon.png */,
+				5FB5184EED4173DCB53D0DB2 /* build-resources.sh */,
+				2AE26F64CDC8DE3055DB2FE6 /* README.md */,
+			);
+			name = macOS;
+			sourceTree = "<group>";
+		};
+		59450652BA6A7CC155860170 /* Apple */ = {
+			isa = PBXGroup;
+			children = (
+				1A78054CE6EA6D505912DB7F /* GGUFInspector.swift */,
+				D660787018D61988722DB12C /* MacProtocol.swift */,
+				8EE3379C19D053B080730C88 /* ModelAPI.swift */,
+				13637526FD374AAB629E564B /* ModelDownload.swift */,
+				8C6CABF312D4D90FC2DCBFC1 /* ModelFiles.swift */,
+			);
+			name = Apple;
+			path = Apple;
+			sourceTree = "<group>";
+		};
+		84B2FF7F876738F65A0CB68B /* Inference */ = {
+			isa = PBXGroup;
+			children = (
+				F53421897D874FDAF7DC1618 /* InferenceBackend.swift */,
+				97A197EA0DA05EF0710923A8 /* InferenceCancellation.swift */,
+			);
+			name = Inference;
+			path = Inference/Sources/NuvexInference;
+			sourceTree = "<group>";
+		};
+		9853D0B286F9560DCBEEB6F2 /* OS X */ = {
+			isa = PBXGroup;
+			children = (
+				54BE11C91BE26A92B3782D6E /* Cocoa.framework */,
+			);
+			name = "OS X";
+			sourceTree = "<group>";
+		};
+		98571797AFC4A2CB9C4961E3 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				9853D0B286F9560DCBEEB6F2 /* OS X */,
+				4FB37E8510478D0A91FEF578 /* llama.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		A5F3B16D0CA3C3C5D83D8B92 /* LlamaCpp */ = {
+			isa = PBXGroup;
+			children = (
+				E6BA4595D15971E61AABF909 /* Apple */,
+			);
+			name = LlamaCpp;
+			path = LlamaCpp;
+			sourceTree = "<group>";
+		};
+		BC7FFF2D85286FD608B99782 /* Backends */ = {
+			isa = PBXGroup;
+			children = (
+				A5F3B16D0CA3C3C5D83D8B92 /* LlamaCpp */,
+			);
+			name = Backends;
+			path = ../../Backends;
+			sourceTree = "<group>";
+		};
+		BF47F28DEF902EE74C8B3437 /* Core */ = {
+			isa = PBXGroup;
+			children = (
+				59450652BA6A7CC155860170 /* Apple */,
+				84B2FF7F876738F65A0CB68B /* Inference */,
+			);
+			name = Core;
+			path = ../../Core;
+			sourceTree = "<group>";
+		};
+		E03ED58F5DF2A99D0BE1C1E8 = {
+			isa = PBXGroup;
+			children = (
+				1A6CAC5B79E70B1987650462 /* Products */,
+				98571797AFC4A2CB9C4961E3 /* Frameworks */,
+				21BDE001328C6A9AFA1D6CC1 /* macOS */,
+				BF47F28DEF902EE74C8B3437 /* Core */,
+				BC7FFF2D85286FD608B99782 /* Backends */,
+				04EC48F7BD77A6E67CEAE0B0 /* Licenses */,
+			);
+			sourceTree = "<group>";
+		};
+		E6BA4595D15971E61AABF909 /* Apple */ = {
+			isa = PBXGroup;
+			children = (
+				58D7AB0BA42331F1A095A83C /* Engine.swift */,
+				F75AB461228624978D8385AB /* LlamaBackend.swift */,
+				BA0DCF91647A8A44B5602CF1 /* LlamaCppBackend.swift */,
+			);
+			name = Apple;
+			path = Apple;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		848D9DAA88E046C8EBD1303D /* NuvexMac */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 852DC2EB761969CE8847FCF4 /* Build configuration list for PBXNativeTarget "NuvexMac" */;
+			buildPhases = (
+				06B144FE3DAFCF84B8D66A5A /* Prepare llama.cpp */,
+				75BEA5FDE61D6C86EBCAFD69 /* Sources */,
+				3DA5D13F04CB86A31559682B /* Frameworks */,
+				7516379388B6B1B543F9030F /* Resources */,
+				6131F0843C498F05F935798C /* Embed Frameworks */,
+				99F1C379A15FE47C637C487B /* Build menu icon and app resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = NuvexMac;
+			productName = "Nuvex Mac";
+			productReference = E6E890C7427F3D8444B7F8AC /* Nuvex Mac.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		9B243BEDD5354C6377835071 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				LastSwiftUpdateCheck = 1300;
+				LastUpgradeCheck = 1300;
+			};
+			buildConfigurationList = EB0E1B157A546F7B12C5F28A /* Build configuration list for PBXProject "NuvexMac" */;
+			compatibilityVersion = "Xcode 3.2";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = E03ED58F5DF2A99D0BE1C1E8;
+			productRefGroup = 1A6CAC5B79E70B1987650462 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				848D9DAA88E046C8EBD1303D /* NuvexMac */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		7516379388B6B1B543F9030F /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				4388E5DEFBF71C0DBE2BBEB8 /* llama-LICENSE.txt in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		06B144FE3DAFCF84B8D66A5A /* Prepare llama.cpp */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"$(SRCROOT)/../../Scripts/smoke.sh",
+			);
+			name = "Prepare llama.cpp";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(LLAMA_DIR)/llama.framework",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "bash \"$SRCROOT/../../Scripts/smoke.sh\" --prepare-only\n";
+		};
+		99F1C379A15FE47C637C487B /* Build menu icon and app resources */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"$(SRCROOT)/build-resources.sh",
+				"$(SRCROOT)/AppIcon.png",
+				"$(SRCROOT)/../../LICENSE",
+			);
+			name = "Build menu icon and app resources";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/BrandIcon.png",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/Nuvex-LICENSE.txt",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/AppIcon.icns",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "bash \"$SRCROOT/build-resources.sh\"\n";
+		};
+/* End PBXShellScriptBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		75BEA5FDE61D6C86EBCAFD69 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C0A3754A87013C406DFE1D10 /* CloudRelay.swift in Sources */,
+				9074D566AE070F0027F009DD /* CodexDiscovery.swift in Sources */,
+				6F1773D66164C63F34BE386D /* Host.swift in Sources */,
+				42D07B205AE02870B1214310 /* InferenceWorker.swift in Sources */,
+				35C7D433AD4354BB3AF27D2F /* MenuBarMark.swift in Sources */,
+				C9D80338937465AF0C208723 /* NuvexMac.swift in Sources */,
+				DC01AC72B98E2C51B0A700B4 /* Transport.swift in Sources */,
+				B23078B89C296483B7D41C01 /* Engine.swift in Sources */,
+				863215A631196891664D16CE /* LlamaBackend.swift in Sources */,
+				78BE4B6B44D972ED50CB86C5 /* LlamaCppBackend.swift in Sources */,
+				54BE56A095F10501E07191C0 /* GGUFInspector.swift in Sources */,
+				3B4A0EA5AF3FB153F9885CBF /* MacProtocol.swift in Sources */,
+				EA4435390973DE804EB95FB5 /* ModelAPI.swift in Sources */,
+				1B913FD62DD7BD0265B618B9 /* ModelDownload.swift in Sources */,
+				50916C9CD98502424EAEE5ED /* ModelFiles.swift in Sources */,
+				3F336A216959DB6F76FBD45D /* InferenceBackend.swift in Sources */,
+				EF4F76A3F41F0B31806CDC6A /* InferenceCancellation.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		155BCE81EBF66AF8F82D7C7F /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				ENABLE_APP_SANDBOX = NO;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				EXECUTABLE_NAME = NuvexMac;
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited)",
+					"\"$(LLAMA_DIR)\"",
+				);
+				INFOPLIST_FILE = Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
+				LLAMA_DIR = "$(SRCROOT)/../../.build/binary/llama.xcframework/macos-arm64_x86_64";
+				MACOSX_DEPLOYMENT_TARGET = 15.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.NuvexMac;
+				PRODUCT_MODULE_NAME = NuvexMac;
+				PRODUCT_NAME = "Nuvex Mac";
+				SDKROOT = macosx;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		616EBA29EC42119788299D9C /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 15.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		A9F5F1D3EEA6F67BA5CC5A29 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				ENABLE_APP_SANDBOX = NO;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				EXECUTABLE_NAME = NuvexMac;
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited)",
+					"\"$(LLAMA_DIR)\"",
+				);
+				INFOPLIST_FILE = Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
+				LLAMA_DIR = "$(SRCROOT)/../../.build/binary/llama.xcframework/macos-arm64_x86_64";
+				MACOSX_DEPLOYMENT_TARGET = 15.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.NuvexMac;
+				PRODUCT_MODULE_NAME = NuvexMac;
+				PRODUCT_NAME = "Nuvex Mac";
+				SDKROOT = macosx;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		ACAAC87FEDFB8D91E011F32F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 15.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		852DC2EB761969CE8847FCF4 /* Build configuration list for PBXNativeTarget "NuvexMac" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				155BCE81EBF66AF8F82D7C7F /* Release */,
+				A9F5F1D3EEA6F67BA5CC5A29 /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		EB0E1B157A546F7B12C5F28A /* Build configuration list for PBXProject "NuvexMac" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				ACAAC87FEDFB8D91E011F32F /* Debug */,
+				616EBA29EC42119788299D9C /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 9B243BEDD5354C6377835071 /* Project object */;
+}

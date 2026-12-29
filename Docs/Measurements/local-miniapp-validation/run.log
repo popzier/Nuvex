@@ -1,0 +1,23 @@
+Model installed and SHA-256 verified: Qwen2.5-Coder-3B-Instruct
+com.example.Nuvex: 86979
+native inference 1: input=1100 output=128 decode=30.42 tok/s truncated=False
+native inference 2: input=1132 output=122 decode=27.72 tok/s truncated=False
+native finished: ['afterEdit', 'rollback', 'modified', 'id', 'icon', 'answer', 'code', 'actionBar', 'source', 'tap', 'copy', 'provider']
+com.example.Nuvex: 88620
+com.example.Nuvex: 88644
+html inference 1: input=414 output=46 decode=33.62 tok/s truncated=False
+html inference 2: input=465 output=46 decode=33.36 tok/s truncated=False
+html finished: ['error', 'firstNote', 'provider', 'id', 'passed', 'finalDOMPassed', 'firstFileSaved', 'firstAnswer', 'source']
+{
+  "model": "Qwen2.5-Coder-3B-Instruct",
+  "quantization": "Q4_K_M",
+  "source": "local",
+  "remoteFallbackAllowed": false,
+  "platform": "iOS 17.2 Simulator on Apple M2 Pro",
+  "nativePassed": true,
+  "restartPassed": true,
+  "htmlPassed": false,
+  "htmlFirstFileSaved": false,
+  "calls": 4
+}
+com.example.Nuvex: 88995

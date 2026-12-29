@@ -1,0 +1,83 @@
+--- a/ggml/src/ggml-cpu/repack.cpp
++++ b/ggml/src/ggml-cpu/repack.cpp
+@@ -54,6 +54,8 @@
+ #include <TargetConditionals.h>
+ #if TARGET_OS_SIMULATOR
+ #include "SingleQ8.h"
++#include <limits>
++extern "C" uint64_t qwen_sim_active_mask(void);
+ #include "SingleQ4.h"
+ #include "SingleQ5.h"
+ #define QWEN_SIM_SINGLE 1
+@@ -4837,11 +4839,44 @@
+                 const bool small = ne01 <= 512 || ne10 <= 512;
+                 const int chunks = small ? 8 : 32;
+                 const int64_t group = chunks == 8 ? NB_COLS : 32;
++                // The marker belongs to graph_mtp's final projection only.
++                // Worker 0 runs on the decode thread. Publish this call's
++                // selection alongside its quantized input before the barrier.
++                const bool draft = ne01 == 248320 && ne10 == 2048 &&
++                    src0->type == GGML_TYPE_Q4_K && NB_COLS == 8 && INTER_SIZE == 8 &&
++                    params->wsize >= nbw1 + sizeof(uint64_t) && strcmp(dst->name, "qwen4-mtp-head") == 0;
++                if (draft && ith == 0) {
++                    const uint64_t selected = qwen_sim_active_mask();
++                    memcpy(wdata + nbw1, &selected, sizeof(selected));
++                }
+                 const int64_t units = ne01 / group;
+                 if (chunks > 8 && ith == 0) {
+                     ggml_threadpool_chunk_set(params->threadpool, 8);
+                 }
+                 ggml_barrier(params->threadpool);
++                if (draft) {
++                    uint64_t selected;
++                    memcpy(&selected, wdata + nbw1, sizeof(selected));
++                    if (selected) {
++                        float *scores = static_cast<float *>(dst->data);
++                        // 60 complete bands plus the 2560-token tail. Each
++                        // worker writes one eighth of every band, including
++                        // excluded scores. llama still receives a full row.
++                        for (int i = 0; i < 61; ++i) {
++                            const int block = i < 60 ? 512 : 320;
++                            const int begin = i * 4096 + ith * block;
++                            if ((selected >> i) & 1) {
++                                gemv<BLOC_TYPE, INTER_SIZE, NB_COLS, PARAM_TYPE>(
++                                    ne00, scores + begin, ne01,
++                                    static_cast<const char *>(src0->data) + begin * nb01,
++                                    wdata, 1, block);
++                            } else {
++                                std::fill_n(scores + begin, block, -std::numeric_limits<float>::infinity());
++                            }
++                        }
++                        return;
++                    }
++                }
+                 int task = ith;
+                 do {
+                     const int64_t begin = (units * task / chunks) * group;
+--- a/src/models/qwen4exp.cpp
++++ b/src/models/qwen4exp.cpp
+@@ -6,6 +6,9 @@
+ #include <algorithm>
+ #include <cinttypes>
+ #include <cstring>
++#if defined(__APPLE__) && defined(__aarch64__)
++#include <TargetConditionals.h>
++#endif
+ 
+ // bad metadata must be catchable: GGML_ASSERT aborts the whole process
+ static void qwen4exp_require_nonzero(const llama_model_loader & ml, llm_kv kid, uint32_t value) {
+@@ -730,6 +733,14 @@
+ 
+     cur = build_lora_mm(model.output, cur);
+     cb(cur, "result_output", -1);
++#if defined(__APPLE__) && defined(__aarch64__) && TARGET_OS_SIMULATOR
++    // The model's output weight is shared with the target; tag only this op.
++    if (cur->op == GGML_OP_MUL_MAT && cur->src[0] == model.output &&
++            model.output->type == GGML_TYPE_Q4_K && model.output->ne[0] == 2048 &&
++            model.output->ne[1] == 248320) {
++        ggml_set_name(cur, "qwen4-mtp-head");
++    }
++#endif
+     res->t_logits = cur;
+ }
+ 

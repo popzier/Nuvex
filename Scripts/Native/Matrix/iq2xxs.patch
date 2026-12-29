@@ -1,0 +1,149 @@
+--- a/IQ2Shared.h
++++ b/IQ2Shared.h
+@@ -73,31 +73,36 @@
+         dst[full] = qwen_iq2_xs_dot(nb, x + full * nb, y);
+ }
+ 
+-// Two activations share a single expert. On I8MM combine two output rows
+-// into one 2x2 product, ordered [a0/r0, a0/r1, a1/r0, a1/r1]. Preserve
+-// FP32 block order and the exact factor 1/2 at SCVTF. Every integer
+-// accumulation fits in int32_t (256 * 43 * 128 * 31 < INT32_MAX).
+-
+-static inline __attribute__((always_inline)) void
+-qwen_iq2_xxs_shared_impl(int nb, int nr, float *__restrict dst0, float *__restrict dst1,
+-                         const block_iq2_xxs *__restrict x, const block_q8_K *__restrict y0,
+-                         const block_q8_K *__restrict y1) {
+-    int r = 0;
++// Pair consecutive output rows. Each signed 8-value grid serves one or
++// two I8MM products. A 3-input tile repeats only the third activation in
++// the unused fourth lane pair. No fourth output or activation is accessed.
++// Per-block integer accumulation fits (256 * 43 * 128 * 31 < INT32_MAX).
+ #if defined(__ARM_FEATURE_MATMUL_INT8)
+-    if (nr <= 0)
+-        return;
+-    // Both call sites specialize nb to 2 or 8. Interleave the two
+-    // activations once, then reuse them across pairs of output rows.
+-    int8x16_t in[8][32];
+-    for (int i = 0; i < nb; ++i)
++static inline __attribute__((always_inline)) void
++qwen_iq2_zip(int nb, int8x16_t in[][32], const block_q8_K *a, const block_q8_K *b) {
++    for (int i = 0; i < nb; ++i) {
+         for (int j = 0; j < 32; j += 2) {
+-            const int64x2_t a = vreinterpretq_s64_s8(vld1q_s8(y0[i].qs + j * 8));
+-            const int64x2_t b = vreinterpretq_s64_s8(vld1q_s8(y1[i].qs + j * 8));
+-            in[i][j] = vreinterpretq_s8_s64(vzip1q_s64(a, b));
+-            in[i][j + 1] = vreinterpretq_s8_s64(vzip2q_s64(a, b));
++            const int64x2_t lo = vreinterpretq_s64_s8(vld1q_s8(a[i].qs + j * 8));
++            const int64x2_t hi = vreinterpretq_s64_s8(vld1q_s8(b[i].qs + j * 8));
++            in[i][j] = vreinterpretq_s8_s64(vzip1q_s64(lo, hi));
++            in[i][j + 1] = vreinterpretq_s8_s64(vzip2q_s64(lo, hi));
+         }
+-    for (; r < (nr & ~1); r += 2) {
+-        float32x4_t sum = vdupq_n_f32(0);
++    }
++}
++
++// Callers specialize nb to 2/8 and pairs to 1/2, and supply even nr.
++// Lane order per pair [a0/r0, a0/r1, a1/r0, a1/r1].
++static inline __attribute__((always_inline)) void
++qwen_iq2_tile(int nb, int nr, int pairs, int inputs, float *const *dst,
++              const block_iq2_xxs *__restrict x, const void *const *vy) {
++    const block_q8_K *y0 = (const block_q8_K *)vy[0], *y1 = (const block_q8_K *)vy[1];
++    const block_q8_K *y2 = pairs == 2 ? (const block_q8_K *)vy[2] : NULL;
++    const block_q8_K *y3 = inputs == 4 ? (const block_q8_K *)vy[3] : y2;
++    int8x16_t in[8][32], in2[8][32];
++    qwen_iq2_zip(nb, in, y0, y1);
++    if (pairs == 2) qwen_iq2_zip(nb, in2, y2, y3);
++    for (int r = 0; r < nr; r += 2) {
++        float32x4_t sum = vdupq_n_f32(0), sum2 = vdupq_n_f32(0);
+ #pragma clang loop unroll_count(2)
+         for (int i = 0; i < nb; ++i) {
+             const block_iq2_xxs *w = x + r * nb + i;
+@@ -105,31 +110,60 @@
+             memcpy(q0, w->qs, sizeof q0);
+             memcpy(q1, (w + nb)->qs, sizeof q1);
+             // Each 32-weight group has an independent odd scale.
+-            int32x4_t total = vdupq_n_s32(0);
++            int32x4_t total = vdupq_n_s32(0), total2 = vdupq_n_s32(0);
+ #pragma clang loop unroll(full)
+             for (int j = 0; j < 8; ++j) {
+                 const uint64_t a = q0[j], b = q1[j];
+-                int32x4_t acc = vdupq_n_s32(0);
++                int32x4_t acc = vdupq_n_s32(0), acc2 = vdupq_n_s32(0);
+ #pragma clang loop unroll(full)
+                 for (int t = 0; t < 4; ++t) {
+                     const int8x16_t mag = vcombine_s8(vcreate_s8(iq2xxs_grid[(uint8_t)(a >> (8 * t))]),
+                                                       vcreate_s8(iq2xxs_grid[(uint8_t)(b >> (8 * t))]));
+                     const int8x16_t pm = vcombine_s8(vcreate_s8(qwen_iq2_pm[(a >> (32 + 7 * t)) & 127]),
+                                                      vcreate_s8(qwen_iq2_pm[(b >> (32 + 7 * t)) & 127]));
+-                    acc = vmmlaq_s32(acc, in[i][j * 4 + t], vmulq_s8(mag, pm));
++                    const int8x16_t grid = vmulq_s8(mag, pm);
++                    acc = vmmlaq_s32(acc, in[i][j * 4 + t], grid);
++                    if (pairs == 2) acc2 = vmmlaq_s32(acc2, in2[i][j * 4 + t], grid);
+                 }
+                 const int32x2_t k0 = vdup_n_s32((a >> 59) | 1), k1 = vdup_n_s32((b >> 59) | 1);
+-                total = vmlaq_s32(total, acc, vzip1q_s32(vcombine_s32(k0, k0), vcombine_s32(k1, k1)));
++                const int32x4_t factor = vzip1q_s32(vcombine_s32(k0, k0), vcombine_s32(k1, k1));
++                total = vmlaq_s32(total, acc, factor);
++                if (pairs == 2) total2 = vmlaq_s32(total2, acc2, factor);
+             }
+             const float32x4_t sc = {qwen_iq2_row_scale(w, y0 + i), qwen_iq2_row_scale(w + nb, y0 + i),
+                                     qwen_iq2_row_scale(w, y1 + i), qwen_iq2_row_scale(w + nb, y1 + i)};
+             sum = vfmaq_f32(sum, sc, vcvtq_n_f32_s32(total, 1));
++            if (pairs == 2) {
++                const float32x4_t sc2 = {qwen_iq2_row_scale(w, y2 + i), qwen_iq2_row_scale(w + nb, y2 + i),
++                                         qwen_iq2_row_scale(w, y3 + i), qwen_iq2_row_scale(w + nb, y3 + i)};
++                sum2 = vfmaq_f32(sum2, sc2, vcvtq_n_f32_s32(total2, 1));
++            }
+         }
+         sum = vmulq_n_f32(sum, 0.25f);
+-        vst1_f32(dst0 + r, vget_low_f32(sum));
+-        vst1_f32(dst1 + r, vget_high_f32(sum));
++        vst1_f32(dst[0] + r, vget_low_f32(sum));
++        vst1_f32(dst[1] + r, vget_high_f32(sum));
++        if (pairs == 2) {
++            sum2 = vmulq_n_f32(sum2, 0.25f);
++            vst1_f32(dst[2] + r, vget_low_f32(sum2));
++            if (inputs == 4) vst1_f32(dst[3] + r, vget_high_f32(sum2));
++        }
+     }
++}
+ #endif
++
++static inline __attribute__((always_inline)) void
++qwen_iq2_xxs_shared_impl(int nb, int nr, float *__restrict dst0, float *__restrict dst1,
++                         const block_iq2_xxs *__restrict x, const block_q8_K *__restrict y0,
++                         const block_q8_K *__restrict y1) {
++    int r = 0;
++#if defined(__ARM_FEATURE_MATMUL_INT8)
++    if (nr <= 0)
++        return;
++    float *dst[] = {dst0, dst1};
++    const void *vy[] = {y0, y1};
++    r = nr & ~1;
++    qwen_iq2_tile(nb, r, 1, 2, dst, x, vy);
++#endif
+     // Keep the original SDOT implementation for tails and older CPUs.
+     for (; r < nr; ++r) {
+         float32x2_t sum = vdup_n_f32(0);
+--- a/IQ2Multi.h
++++ b/IQ2Multi.h
+@@ -46,6 +46,18 @@
+ void qwen_iq2_xxs_multi(int nb, int nr, int inputs, float *const *dst, const void *vx, const void *const *vy);
+ void qwen_iq2_xxs_multi(int nb, int nr, int inputs, float *const *dst, const void *vx, const void *const *vy) {
+     const block_iq2_xxs *x = (const block_iq2_xxs *)vx;
++#if defined(__ARM_FEATURE_MATMUL_INT8)
++    if (nr > 0 && (nr & 1) == 0 && (inputs == 3 || inputs == 4)) {
++        if (nb == 2) {
++            qwen_iq2_tile(2, nr, 2, inputs, dst, x, vy);
++            return;
++        }
++        if (nb == 8) {
++            qwen_iq2_tile(8, nr, 2, inputs, dst, x, vy);
++            return;
++        }
++    }
++#endif
+     if (inputs == 3) {
+         qwen_iq2_xxs_multi_impl(nb, nr, 3, dst, x, vy);
+     } else if (inputs == 4) {

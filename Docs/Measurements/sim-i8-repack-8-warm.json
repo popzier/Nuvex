@@ -1,0 +1,80 @@
+[
+  {
+    "resources": {
+      "thermal": 0,
+      "peakFootprint": 1693560784,
+      "resident": 4836343808,
+      "residentPeak": 4837507072,
+      "footprint": 1690709992,
+      "available": 0
+    },
+    "model": "Qwen4-35B-A3B",
+    "question": "请只用一个数字回答，2 加 3 等于几？",
+    "answer": "5",
+    "id": "A27D3832-56E9-4C6C-A279-D183F911B8B3",
+    "note": "CPU + 权重重排 · 8 线程 · 输入 38 · 输出 1",
+    "usage": {
+      "cached": 0,
+      "input": 38,
+      "setupSeconds": 0.9546994166666991,
+      "user": 15,
+      "prefillSeconds": 1.7095231666680775,
+      "output": 1,
+      "firstTokenSeconds": 2.6645669166682637,
+      "totalSeconds": 2.716950416666805,
+      "decodeSeconds": 0
+    }
+  },
+  {
+    "answer": "晨雾未散，湖面如一面被遗忘的镜子，薄薄地铺在水面上。远处的山影只余一抹淡墨，近处的芦苇微微泛白，像谁用软笔轻轻点过。水波极轻，偶尔一条鱼跃出，划开一道细痕，又迅速",
+    "question": "请用中文描写清晨的湖面，写一段约两百字的散文。",
+    "resources": {
+      "residentPeak": 5984976896,
+      "footprint": 1690562560,
+      "available": 0,
+      "resident": 5984813056,
+      "thermal": 0,
+      "peakFootprint": 1693560784
+    },
+    "usage": {
+      "user": 14,
+      "firstTokenSeconds": 0.7732782916646102,
+      "totalSeconds": 3.417222166666761,
+      "input": 37,
+      "setupSeconds": 0.027171083333087154,
+      "cached": 0,
+      "decodeSeconds": 2.6439068333347677,
+      "prefillSeconds": 0.7457366666676535,
+      "output": 64
+    },
+    "note": "CPU + 权重重排 · 8 线程 · 输入 37 · 输出 64 · 23.8 tok/s · 达到回复上限",
+    "id": "C83A7895-78A0-47B1-953A-33929E48AB87",
+    "model": "Qwen4-35B-A3B"
+  },
+  {
+    "id": "E8B53BC8-94CC-45F9-965F-0EA34DE9894B",
+    "question": "周末，小林准备和两位朋友去郊区徒步。他们计划周六早上七点在地铁站集合，乘车前往山脚，九点开始登山，下午三点原路返回。路线全长十二公里，路上没有商店，需要自带午饭和饮用水。天气预报显示中午可能下雨，山顶比市区低五度。小林已经下载了离线地图，朋友会带充电宝、急救包和备用手电。出发前他们会再次确认天气，遇到雷雨就推迟行程。\n请根据上面的计划列出出发前需要做的准备。",
+    "note": "CPU + 权重重排 · 8 线程 · 输入 130 · 输出 64 · 25.9 tok/s · 达到回复上限",
+    "model": "Qwen4-35B-A3B",
+    "resources": {
+      "available": 0,
+      "footprint": 1694117912,
+      "resident": 7393525760,
+      "residentPeak": 7394033664,
+      "thermal": 0,
+      "peakFootprint": 1697574936
+    },
+    "usage": {
+      "output": 64,
+      "firstTokenSeconds": 2.435268625002209,
+      "decodeSeconds": 2.433793666667043,
+      "prefillSeconds": 2.4050397083337884,
+      "setupSeconds": 0.029873416668124264,
+      "cached": 0,
+      "input": 130,
+      "user": 107,
+      "totalSeconds": 4.869098541668791
+    },
+    "answer": "# 出发前准备清单\n\n## 一、物资准备\n\n**食物与饮水**\n- 自备午饭（建议高热量、不易变质的食物，如三明治、能量棒、坚果）\n- 饮用水（路线全长12公里，中途无补给，需带足量水）"
+  }
+]

@@ -1,0 +1,13 @@
+{
+  "librarySHA256": "9d06f632785f6d79f1eb6263a4bf8f82a185675ee786d1c611f4c523f8640597",
+  "installedBuild": "standard Debug",
+  "nativePlatform": "IOS arm64",
+  "minimumOS": "17.0",
+  "threads": 4,
+  "defaultMTP": false,
+  "defaultMaxDraft": 3,
+  "mathRegression": "PASSED",
+  "automatedTests": 101,
+  "debugBuild": "passed",
+  "releaseBuild": "passed"
+}

@@ -1,0 +1,99 @@
+[
+  {
+    "id": "qwen4",
+    "title": "Qwen4-35B-A3B",
+    "quant": "IQ1_S + Q1_0",
+    "files": [
+      {
+        "name": "Qwen4-35B-A3B-IQ1_S-PLE1-00001-of-00002.gguf",
+        "url": "https://modelscope.cn/models/unsloth/Qwen4-35B-A3B-GGUF/resolve/294ca79bf6aa31757eff9dd25b8598100f86d8a9/UD-IQ1_S/Qwen4-35B-A3B-UD-IQ1_S-00001-of-00002.gguf",
+        "bytes": 9752076384,
+        "sha256": "4356054864a5999aabbf931e13198f0c05bc3e9a65f95ab625caa412a2ce25ee"
+      },
+      {
+        "name": "Qwen4-35B-A3B-IQ1_S-PLE1-00002-of-00002.gguf",
+        "url": "https://huggingface.co/qmint-ai/Qwen4-35B-A3B-GGUF/resolve/7acd7297d85b72626b40b06462dd290f5ade15d2/QM-IQ3_S-1bitPLE/Qwen4-35B-A3B-QM-IQ3_S-1bitPLE-00002-of-00002.gguf",
+        "bytes": 2880064704,
+        "sha256": "7a6c7e6af0144161432a4b368edf4d366f5991f8ed586af75895af66e928f17e"
+      }
+    ]
+  },
+  {
+    "id": "qwen25",
+    "title": "Qwen2.5-0.5B-Instruct",
+    "quant": "Q4_K_M",
+    "files": [
+      {
+        "name": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
+        "url": "https://modelscope.cn/models/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/2e50b77b0eee3083842019e257b74854323d880a/qwen2.5-0.5b-instruct-q4_k_m.gguf",
+        "bytes": 491400032,
+        "sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db"
+      }
+    ]
+  },
+  {
+    "id": "coder15",
+    "title": "Qwen2.5-Coder-1.5B-Instruct",
+    "quant": "Q4_K_M",
+    "files": [
+      {
+        "name": "qwen2.5-coder-1.5b-instruct-q4_k_m.gguf",
+        "url": "https://modelscope.cn/models/Qwen/Qwen2.5-Coder-1.5B-Instruct-GGUF/resolve/bdc21ef90a38455f2099bbb6f47714d5f242268a/qwen2.5-coder-1.5b-instruct-q4_k_m.gguf",
+        "bytes": 1117320768,
+        "sha256": "cc324af070c2ecbfd324a30884d2f951a7ff756aba85cb811a6ec436933bb046"
+      }
+    ]
+  },
+  {
+    "id": "qwen3508",
+    "title": "Qwen3.5-0.8B",
+    "quant": "Q4_K_M",
+    "files": [
+      {
+        "name": "Qwen3.5-0.8B-Q4_K_M.gguf",
+        "url": "https://modelscope.cn/models/unsloth/Qwen3.5-0.8B-GGUF/resolve/88467eb7c8e3b6e7894c794f373050d4dbc6ae8a/Qwen3.5-0.8B-Q4_K_M.gguf",
+        "bytes": 532517120,
+        "sha256": "bd258782e35f7f458f8aced1adc053e6e92e89bc735ba3be89d38a06121dc517"
+      }
+    ]
+  },
+  {
+    "id": "qwen352",
+    "title": "Qwen3.5-2B",
+    "quant": "Q4_K_M",
+    "files": [
+      {
+        "name": "Qwen3.5-2B-Q4_K_M.gguf",
+        "url": "https://modelscope.cn/models/unsloth/Qwen3.5-2B-GGUF/resolve/90057e31161eb95cc0bc1413c4f53b44de9b49c8/Qwen3.5-2B-Q4_K_M.gguf",
+        "bytes": 1280835840,
+        "sha256": "aaf42c8b7c3cab2bf3d69c355048d4a0ee9973d48f16c731c0520ee914699223"
+      }
+    ]
+  },
+  {
+    "id": "qwen317",
+    "title": "Qwen3-1.7B",
+    "quant": "IQ4_XS",
+    "files": [
+      {
+        "name": "Qwen3-1.7B-IQ4_XS.gguf",
+        "url": "https://modelscope.cn/models/unsloth/Qwen3-1.7B-GGUF/resolve/1e3f49488e445e2148d2e065ea0612c320da65c3/Qwen3-1.7B-IQ4_XS.gguf",
+        "bytes": 1010383424,
+        "sha256": "a02e41d3208e97a7cb224297e8d3abb22e5bb8d664362c6be4f48948a3797eec"
+      }
+    ]
+  },
+  {
+    "id": "coder3",
+    "title": "Qwen2.5-Coder-3B-Instruct",
+    "quant": "Q4_K_M",
+    "files": [
+      {
+        "name": "qwen2.5-coder-3b-instruct-q4_k_m.gguf",
+        "url": "https://modelscope.cn/models/Qwen/Qwen2.5-Coder-3B-Instruct-GGUF/resolve/b5b8dd396403d0e3d9683fd9144f30a831a33565/qwen2.5-coder-3b-instruct-q4_k_m.gguf",
+        "bytes": 2104932800,
+        "sha256": "724fb256bec1ff062b2f65e4569e871ad2e95ab2a3989723d1769c54294730b7"
+      }
+    ]
+  }
+]

@@ -1,0 +1,37 @@
+runtime=Version 17.2 (Build 21C62)
+simulator=iPhone 15 Pro
+simulatorModel=iPhone16,1
+processorCount=12 activeProcessorCount=12
+physicalMemoryBytes=34359738368
+MTLDevice.name=Apple iOS simulator GPU
+MTLDevice.registryID=4294968290
+MTLDevice.hasUnifiedMemory=false
+MTLDevice.maxBufferLength=268435456
+MTLDevice.recommendedMaxWorkingSetSize=0
+MTLDevice.currentAllocatedSize=0
+MTLDevice.maxThreadgroupMemoryLength=16384
+MTLDevice.maxThreadsPerThreadgroup=512x512x512
+MTLDevice.supportsDynamicLibraries=false
+MTLDevice.supportsFunctionPointers=false
+MTLDevice.supportsFamily.Apple1=true
+MTLDevice.supportsFamily.Apple2=true
+MTLDevice.supportsFamily.Apple3=false
+MTLDevice.supportsFamily.Apple4=false
+MTLDevice.supportsFamily.Apple5=false
+MTLDevice.supportsFamily.Apple6=false
+MTLDevice.supportsFamily.Apple7=false
+MTLDevice.supportsFamily.Apple8=false
+MTLDevice.supportsFamily.Apple9=false
+MTLDevice.supportsFamily.Common1=true
+MTLDevice.supportsFamily.Common2=false
+MTLDevice.supportsFamily.Common3=false
+MTLDevice.supportsFamily.Mac2=false
+MTLDevice.supportsFamily.Metal3=false
+MLComputeDevice.allComputeDevices.count=2
+MLComputeDevice.allComputeDevices[0]=GPU name=Apple iOS simulator GPU registryID=4294968290
+MLComputeDevice.allComputeDevices[1]=CPU
+MLComputeDevice.allComputeDevices.neuralEngineCount=0
+MLModel.availableComputeDevices.count=2
+MLModel.availableComputeDevices[0]=GPU name=Apple iOS simulator GPU registryID=4294968290
+MLModel.availableComputeDevices[1]=CPU
+MLModel.availableComputeDevices.neuralEngineCount=0

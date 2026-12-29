@@ -1,0 +1,82 @@
+--- a/IQ2Rows.h
++++ b/IQ2Rows.h
+@@ -2,6 +2,7 @@
+ // Include once from ggml-cpu/arch/arm/quants.c under QWEN_SIM_EXPERT_DOT.
+ // One expert, contiguous weight rows, one shared Q8_K activation vector.
+ #include "IQ2.h"
++#include <dispatch/dispatch.h>
+ 
+ void qwen_iq2_rows(int nb, int nr, float *dst, const void *vx, const void *vy);
+ 
+@@ -59,6 +60,34 @@
+ }
+ 
+ 
++// Two adjacent seven-bit sign codes index one 8-byte entry. The low and
++// high signed nibbles each carry a factor +/-1, including the parity sign.
++// This 128 KiB table is shared by all threads, independent of model size.
++static dispatch_once_t qwen_iq2_pairs_once;
++static int8x8_t qwen_iq2_pairs[1 << 14];
++static void qwen_iq2_pairs_init(void *unused) {
++    (void)unused;
++    for (int i = 0; i < (1 << 14); ++i) {
++        const int8x8_t a = vcreate_s8(qwen_iq2_pm[i & 127]);
++        const int8x8_t b = vcreate_s8(qwen_iq2_pm[i >> 7]);
++        qwen_iq2_pairs[i] = vsli_n_s8(a, b, 4);
++    }
++}
++
++// Reorder grids and activations from 0,1,2,3 to 0,2,1,3 only within
++// a common 32-element scale. The integer dot fits even for INT8_MIN.
++static inline int32x4_t qwen_iq2_paired32(uint64_t x, const int8_t *y) {
++    const int8x16_t p = vcombine_s8(qwen_iq2_pairs[(x >> 32) & 16383], qwen_iq2_pairs[(x >> 46) & 16383]);
++    const int8x16_t s0 = vshrq_n_s8(vshlq_n_s8(p, 4), 4);
++    const int8x16_t s1 = vshrq_n_s8(p, 4);
++    const int8x16_t g0 = vcombine_s8(vcreate_s8(iq2xxs_grid[(uint8_t)x]),
++                                     vcreate_s8(iq2xxs_grid[(uint8_t)(x >> 16)]));
++    const int8x16_t g1 = vcombine_s8(vcreate_s8(iq2xxs_grid[(uint8_t)(x >> 8)]),
++                                     vcreate_s8(iq2xxs_grid[(uint8_t)(x >> 24)]));
++    const int32x4_t acc = vdotq_s32(vdupq_n_s32(0), vmulq_s8(g0, s0), vld1q_s8(y));
++    return vdotq_s32(acc, vmulq_s8(g1, s1), vld1q_s8(y + 16));
++}
++
+ // Load each 32-element group as one 64-bit word. Extract the grid,
+ // signs and scale directly from it, keeping four independent dot pairs.
+ static inline __attribute__((always_inline)) int32x4_t qwen_iq2_rows_partial(const block_iq2_xxs *x,
+@@ -70,7 +99,7 @@
+ #pragma clang loop unroll(full)
+     for (int j = 0; j < 4; ++j) {
+         const uint64_t a = q[2*j], b = q[2*j + 1];
+-        d[j] = vpaddq_s32(qwen_iq2_rows32(a, y->qs + 64*j), qwen_iq2_rows32(b, y->qs + 64*j + 32));
++        d[j] = vpaddq_s32(qwen_iq2_paired32(a, y->qs + 64*j), qwen_iq2_paired32(b, y->qs + 64*j + 32));
+         scale[2*j] = (a >> 59) | 1;
+         scale[2*j + 1] = (b >> 59) | 1;
+     }
+@@ -113,11 +142,25 @@
+ void qwen_iq2_rows(int nb, int nr, float *dst, const void *vx, const void *vy) {
+     const block_iq2_xxs *x = (const block_iq2_xxs *)vx;
+     const block_q8_K *y = (const block_q8_K *)vy;
++    if (nr <= 0) return;
+     int full = nr & ~3;
++    block_q8_K pack[8];
++    if (full && (nb == 2 || nb == 8)) {
++        dispatch_once_f(&qwen_iq2_pairs_once, NULL, qwen_iq2_pairs_init);
++        for (int i = 0; i < nb; ++i) {
++            pack[i].d = y[i].d;
++            for (int j = 0; j < 256; j += 32) {
++                const int64x2_t a = vreinterpretq_s64_s8(vld1q_s8(y[i].qs + j));
++                const int64x2_t b = vreinterpretq_s64_s8(vld1q_s8(y[i].qs + j + 16));
++                vst1q_s8(pack[i].qs + j, vreinterpretq_s8_s64(vuzp1q_s64(a, b)));
++                vst1q_s8(pack[i].qs + j + 16, vreinterpretq_s8_s64(vuzp2q_s64(a, b)));
++            }
++        }
++    }
+     if (nb == 2)
+-        qwen_iq2_four_rows(2, full, dst, x, y);
++        qwen_iq2_four_rows(2, full, dst, x, pack);
+     else if (nb == 8)
+-        qwen_iq2_four_rows(8, full, dst, x, y);
++        qwen_iq2_four_rows(8, full, dst, x, pack);
+     else
+         full = 0;
+     for (int r = full; r < nr; ++r) dst[r] = qwen_iq2_xxs_dot(nb, x + r * nb, y);

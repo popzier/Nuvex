@@ -1,0 +1,80 @@
+[
+  {
+    "resources": {
+      "resident": 5746556928,
+      "footprint": 1637969776,
+      "peakFootprint": 1641492336,
+      "residentPeak": 5746622464,
+      "available": 0,
+      "thermal": 0
+    },
+    "usage": {
+      "cached": 0,
+      "output": 1,
+      "prefillSeconds": 0.8094528750007157,
+      "input": 38,
+      "setupSeconds": 0.8217295833346725,
+      "decodeSeconds": 0,
+      "user": 15,
+      "totalSeconds": 1.6751234583352925,
+      "firstTokenSeconds": 1.6315724166670407
+    },
+    "model": "Qwen4-35B-A3B",
+    "question": "请只用一个数字回答，2 加 3 等于几？",
+    "answer": "5",
+    "note": "CPU + 权重重排 · 8 线程 · 输入 38 · 输出 1",
+    "id": "6511E75F-3B18-4CC6-8D57-9C96D877B56D"
+  },
+  {
+    "question": "请用中文描写清晨的湖面，写一段约两百字的散文。",
+    "answer": "晨雾未散，湖面如一面被遗忘的镜子，薄薄地铺在水面上。远处的山影只余一抹淡墨，近处的芦苇微微泛白，像谁用软笔轻轻点过。水波极轻，偶尔一条鱼跃出，划开一道细痕，又迅速",
+    "model": "Qwen4-35B-A3B",
+    "resources": {
+      "residentPeak": 6912786432,
+      "peakFootprint": 1654271880,
+      "footprint": 1651060592,
+      "resident": 6912458752,
+      "available": 0,
+      "thermal": 0
+    },
+    "note": "CPU + 权重重排 · 8 线程 · 输入 37 · 输出 64 · 25.7 tok/s · 达到回复上限",
+    "id": "1C09712E-0CB1-4256-B6C2-49FC91AE5644",
+    "usage": {
+      "output": 64,
+      "totalSeconds": 3.1954562083337805,
+      "setupSeconds": 0.025357750000694068,
+      "firstTokenSeconds": 0.7455081250009243,
+      "decodeSeconds": 2.449916416666383,
+      "prefillSeconds": 0.7197373749986582,
+      "cached": 0,
+      "user": 14,
+      "input": 37
+    }
+  },
+  {
+    "resources": {
+      "footprint": 1648390072,
+      "resident": 8332804096,
+      "available": 0,
+      "peakFootprint": 1656074096,
+      "residentPeak": 8333426688,
+      "thermal": 0
+    },
+    "id": "FE51C908-B033-4879-8D4C-2B89C8542E60",
+    "note": "CPU + 权重重排 · 8 线程 · 输入 130 · 输出 64 · 26.0 tok/s · 达到回复上限",
+    "question": "周末，小林准备和两位朋友去郊区徒步。他们计划周六早上七点在地铁站集合，乘车前往山脚，九点开始登山，下午三点原路返回。路线全长十二公里，路上没有商店，需要自带午饭和饮用水。天气预报显示中午可能下雨，山顶比市区低五度。小林已经下载了离线地图，朋友会带充电宝、急救包和备用手电。出发前他们会再次确认天气，遇到雷雨就推迟行程。\n请根据上面的计划列出出发前需要做的准备。",
+    "model": "Qwen4-35B-A3B",
+    "answer": "# 出发前准备清单\n\n## 一、物资准备\n\n**食物与饮水**\n- 自备午饭（建议高热量、不易变质的食物，如三明治、能量棒、坚果）\n- 饮用水（路线全长12公里，中途无补给，需带足量水）",
+    "usage": {
+      "output": 64,
+      "cached": 0,
+      "firstTokenSeconds": 2.3815771250010584,
+      "prefillSeconds": 2.3575311249987863,
+      "user": 107,
+      "input": 130,
+      "decodeSeconds": 2.426123416666087,
+      "totalSeconds": 4.807746250000491,
+      "setupSeconds": 0.02368120833489229
+    }
+  }
+]

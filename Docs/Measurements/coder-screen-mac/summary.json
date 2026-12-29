@@ -1,0 +1,67 @@
+[
+  {
+    "id": "coder15",
+    "platform": "MacBook Pro / Apple M2 Pro / 32GB / macOS 26.7.1 / Metal",
+    "rounds": 3,
+    "weightedDecodeTokensPerSecond": 108.93575475632329,
+    "taskPasses": [
+      1,
+      1,
+      1
+    ],
+    "distinctTasks": 5,
+    "codeFirstTokenMedianSeconds": 0.12537179166974965
+  },
+  {
+    "id": "qwen3508",
+    "platform": "MacBook Pro / Apple M2 Pro / 32GB / macOS 26.7.1 / Metal",
+    "rounds": 3,
+    "weightedDecodeTokensPerSecond": 157.1940155151247,
+    "taskPasses": [
+      1,
+      1,
+      1
+    ],
+    "distinctTasks": 5,
+    "codeFirstTokenMedianSeconds": 0.07758949999697506
+  },
+  {
+    "id": "qwen352",
+    "platform": "MacBook Pro / Apple M2 Pro / 32GB / macOS 26.7.1 / Metal",
+    "rounds": 3,
+    "weightedDecodeTokensPerSecond": 86.8686187619864,
+    "taskPasses": [
+      2,
+      2,
+      2
+    ],
+    "distinctTasks": 5,
+    "codeFirstTokenMedianSeconds": 0.12600058333191555
+  },
+  {
+    "id": "qwen317",
+    "platform": "MacBook Pro / Apple M2 Pro / 32GB / macOS 26.7.1 / Metal",
+    "rounds": 3,
+    "weightedDecodeTokensPerSecond": 107.94302357135862,
+    "taskPasses": [
+      2,
+      2,
+      2
+    ],
+    "distinctTasks": 5,
+    "codeFirstTokenMedianSeconds": 0.1478273749962682
+  },
+  {
+    "id": "coder3",
+    "platform": "MacBook Pro / Apple M2 Pro / 32GB / macOS 26.7.1 / Metal",
+    "rounds": 3,
+    "weightedDecodeTokensPerSecond": 60.478322591319376,
+    "taskPasses": [
+      3,
+      3,
+      3
+    ],
+    "distinctTasks": 5,
+    "codeFirstTokenMedianSeconds": 0.21074712500558235
+  }
+]

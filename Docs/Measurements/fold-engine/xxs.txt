@@ -1,0 +1,24 @@
+XXS m=1 nb=2 nr=256 4.12 MiB 13 trials, median ns/block
+base         16.206  1.000x (13.936-18.433)
+new          16.213  1.000x (13.981-19.915)
+XXS m=2 nb=2 nr=256 4.12 MiB 13 trials, median ns/block
+base         14.520  1.000x (13.888-15.404)
+new          12.784  1.136x (12.224-13.472)
+XXS m=1 nb=8 nr=64 4.12 MiB 13 trials, median ns/block
+base         10.430  1.000x (10.050-10.791)
+new          10.397  1.003x (10.055-10.844)
+XXS m=2 nb=8 nr=64 4.12 MiB 13 trials, median ns/block
+base         14.136  1.000x (14.092-14.207)
+new          12.058  1.172x (12.053-12.227)
+XXS m=1 nb=2 nr=2048 4.12 MiB 9 trials, median ns/block
+base         10.509  1.000x (10.500-10.595)
+new          10.507  1.000x (10.498-10.560)
+XXS m=2 nb=2 nr=2048 4.12 MiB 9 trials, median ns/block
+base         12.280  1.000x (12.230-12.499)
+new          10.736  1.144x (10.723-10.824)
+XXS m=1 nb=8 nr=512 4.12 MiB 9 trials, median ns/block
+base          9.909  1.000x (9.902-10.064)
+new           9.908  1.000x (9.902-9.995)
+XXS m=2 nb=8 nr=512 4.12 MiB 9 trials, median ns/block
+base         14.136  1.000x (14.088-14.210)
+new          11.969  1.181x (11.953-12.079)

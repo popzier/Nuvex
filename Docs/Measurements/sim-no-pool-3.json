@@ -1,0 +1,80 @@
+[
+  {
+    "answer": "5",
+    "model": "Qwen4-35B-A3B",
+    "id": "82EC4FC4-DF60-40DF-A882-79EF9BFC170C",
+    "note": "CPU + 权重重排 · 8 线程 · 输入 38 · 输出 1",
+    "resources": {
+      "thermal": 0,
+      "residentPeak": 5741592576,
+      "peakFootprint": 1638362992,
+      "available": 0,
+      "resident": 5741510656,
+      "footprint": 1637691248
+    },
+    "usage": {
+      "decodeSeconds": 0,
+      "firstTokenSeconds": 1.4599268333331565,
+      "output": 1,
+      "totalSeconds": 1.4993356249979115,
+      "user": 15,
+      "input": 38,
+      "cached": 0,
+      "prefillSeconds": 0.6410602500000095,
+      "setupSeconds": 0.8184856249972654
+    },
+    "question": "请只用一个数字回答，2 加 3 等于几？"
+  },
+  {
+    "note": "CPU + 权重重排 · 8 线程 · 输入 37 · 输出 64 · 26.7 tok/s · 达到回复上限",
+    "id": "0B27BFE5-9AF7-46DC-A12C-14A14ECBC64F",
+    "usage": {
+      "totalSeconds": 2.9592009166663047,
+      "setupSeconds": 0.028355916667351266,
+      "prefillSeconds": 0.5740282499973546,
+      "firstTokenSeconds": 0.6027719166668248,
+      "output": 64,
+      "input": 37,
+      "cached": 0,
+      "user": 14,
+      "decodeSeconds": 2.356389249998756
+    },
+    "question": "请用中文描写清晨的湖面，写一段约两百字的散文。",
+    "answer": "晨雾未散，湖面如一面被遗忘的镜子，薄薄地铺在水面上。远处的山影只余一抹淡墨，近处的芦苇微微泛白，像谁用软笔轻轻点过。水波极轻，偶尔一条鱼跃出，划开一道细痕，又迅速",
+    "model": "Qwen4-35B-A3B",
+    "resources": {
+      "resident": 6906544128,
+      "peakFootprint": 1641115504,
+      "residentPeak": 6906806272,
+      "thermal": 0,
+      "available": 0,
+      "footprint": 1635348336
+    }
+  },
+  {
+    "answer": "# 出发前准备清单\n\n## 一、物资准备\n\n**食物与饮水**\n- 自备午饭（建议高热量、不易变质的食物，如三明治、能量棒、坚果）\n- 饮用水（路线全长12公里，中途无补给，需带足量水）",
+    "id": "BAAFD925-13AE-4C52-9A40-D5305A95559D",
+    "note": "CPU + 权重重排 · 8 线程 · 输入 130 · 输出 64 · 22.5 tok/s · 达到回复上限",
+    "question": "周末，小林准备和两位朋友去郊区徒步。他们计划周六早上七点在地铁站集合，乘车前往山脚，九点开始登山，下午三点原路返回。路线全长十二公里，路上没有商店，需要自带午饭和饮用水。天气预报显示中午可能下雨，山顶比市区低五度。小林已经下载了离线地图，朋友会带充电宝、急救包和备用手电。出发前他们会再次确认天气，遇到雷雨就推迟行程。\n请根据上面的计划列出出发前需要做的准备。",
+    "resources": {
+      "peakFootprint": 1641918368,
+      "available": 0,
+      "residentPeak": 8334245888,
+      "thermal": 0,
+      "resident": 8333508608,
+      "footprint": 1641443232
+    },
+    "usage": {
+      "firstTokenSeconds": 1.9158262083365116,
+      "output": 64,
+      "user": 107,
+      "input": 130,
+      "prefillSeconds": 1.8883791666667094,
+      "cached": 0,
+      "setupSeconds": 0.027089666669780854,
+      "decodeSeconds": 2.8006430833302147,
+      "totalSeconds": 4.716520791669609
+    },
+    "model": "Qwen4-35B-A3B"
+  }
+]

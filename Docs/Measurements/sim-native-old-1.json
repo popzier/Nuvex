@@ -1,0 +1,80 @@
+[
+  {
+    "answer": "5",
+    "model": "Qwen4-35B-A3B",
+    "note": "CPU + 权重重排 · 8 线程 · 输入 38 · 输出 1",
+    "usage": {
+      "setupSeconds": 0.8513959999982035,
+      "cached": 0,
+      "decodeSeconds": 0,
+      "firstTokenSeconds": 1.673171458332945,
+      "output": 1,
+      "input": 38,
+      "user": 15,
+      "totalSeconds": 1.71896520833252,
+      "prefillSeconds": 0.8213401666689606
+    },
+    "resources": {
+      "thermal": 0,
+      "residentPeak": 5738102784,
+      "resident": 5738037248,
+      "footprint": 1633103704,
+      "peakFootprint": 1636708184,
+      "available": 0
+    },
+    "question": "请只用一个数字回答，2 加 3 等于几？",
+    "id": "C493B8C3-32D4-44C8-8AD2-553EC9ADD047"
+  },
+  {
+    "usage": {
+      "setupSeconds": 0.02817170833077398,
+      "output": 64,
+      "input": 37,
+      "decodeSeconds": 2.768759083333862,
+      "totalSeconds": 3.5437917499984906,
+      "user": 14,
+      "prefillSeconds": 0.7464012500022363,
+      "cached": 0,
+      "firstTokenSeconds": 0.775001958332723
+    },
+    "model": "Qwen4-35B-A3B",
+    "note": "CPU + 权重重排 · 8 线程 · 输入 37 · 输出 64 · 22.8 tok/s · 达到回复上限",
+    "id": "865F0160-9454-45FA-96D8-D5D13B25BBC4",
+    "resources": {
+      "footprint": 1646489480,
+      "resident": 6900973568,
+      "available": 0,
+      "thermal": 0,
+      "peakFootprint": 1646931848,
+      "residentPeak": 6901121024
+    },
+    "question": "请用中文描写清晨的湖面，写一段约两百字的散文。",
+    "answer": "晨雾未散，湖面如一面被遗忘的镜子，薄薄地铺在水面上。远处的山影只余一抹淡墨，近处的芦苇微微泛白，像谁用软笔轻轻点过。水波极轻，偶尔一条鱼跃出，划开一道细痕，又迅速"
+  },
+  {
+    "usage": {
+      "input": 130,
+      "setupSeconds": 0.028393541666446254,
+      "user": 107,
+      "prefillSeconds": 2.689300624999305,
+      "output": 64,
+      "firstTokenSeconds": 2.7181475833313016,
+      "totalSeconds": 5.798831916665222,
+      "cached": 0,
+      "decodeSeconds": 3.080648375002056
+    },
+    "model": "Qwen4-35B-A3B",
+    "resources": {
+      "peakFootprint": 1652371360,
+      "footprint": 1648193464,
+      "residentPeak": 8327168000,
+      "available": 0,
+      "resident": 8326496256,
+      "thermal": 0
+    },
+    "id": "59044049-CFDA-4664-BDDD-484C00F9996B",
+    "note": "CPU + 权重重排 · 8 线程 · 输入 130 · 输出 64 · 20.5 tok/s · 达到回复上限",
+    "answer": "# 出发前准备清单\n\n## 一、物资准备\n\n**食物与饮水**\n- 自备午饭（建议高热量、不易变质的食物，如三明治、能量棒、坚果）\n- 饮用水（路线全长12公里，中途无补给，需带足量水）",
+    "question": "周末，小林准备和两位朋友去郊区徒步。他们计划周六早上七点在地铁站集合，乘车前往山脚，九点开始登山，下午三点原路返回。路线全长十二公里，路上没有商店，需要自带午饭和饮用水。天气预报显示中午可能下雨，山顶比市区低五度。小林已经下载了离线地图，朋友会带充电宝、急救包和备用手电。出发前他们会再次确认天气，遇到雷雨就推迟行程。\n请根据上面的计划列出出发前需要做的准备。"
+  }
+]

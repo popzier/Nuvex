@@ -1,0 +1,44 @@
+[
+  {
+    "threads": 4,
+    "temperature": 0,
+    "backend": "cpu",
+    "context": 4096,
+    "usage": {
+      "output": 156,
+      "input": 1192,
+      "decodeSeconds": 5.161388833337696,
+      "firstTokenSeconds": 27.203200249990914,
+      "cached": 0,
+      "user": 1173,
+      "setupSeconds": 0.11527287500211969,
+      "prefillSeconds": 27.087723416654626,
+      "totalSeconds": 32.39840116666164
+    },
+    "cutShort": false,
+    "answer": "```js\n// @icon star.fill aqua\n\nconst celsius = State(\"celsius\", \"\");\nconst fahrenheit = State(\"fahrenheit\", \"\");\n\nfunction render() {\n  return VStack({spacing: 12, children: [\n    TextField(\"摄氏温度\", {value: celsius.value, onChange: v => celsius.value = v}),\n    Text(fahrenheit.value, {font: 'title', fontSize: 26, bold: true, color: 'blue'}),\n    Button(\"转换\", {onTap: () => {\n      const c = parseFloat(celsius.value);\n      if (!isNaN(c)) {\n        fahrenheit.value = (c * 9 / 5) + 32;\n      }\n    }})\n  ]});\n}\n```",
+    "file": "qwen2.5-coder-3b-instruct-q4_k_m.gguf",
+    "model": "Qwen2.5-Coder-3B-Instruct"
+  },
+  {
+    "backend": "cpu",
+    "context": 4096,
+    "cutShort": false,
+    "usage": {
+      "decodeSeconds": 6.165075041673845,
+      "output": 177,
+      "user": 1393,
+      "prefillSeconds": 27.950593999994453,
+      "cached": 0,
+      "setupSeconds": 0.024024041660595685,
+      "totalSeconds": 34.17676529166056,
+      "firstTokenSeconds": 27.9748665416555,
+      "input": 1412
+    },
+    "answer": "```js\n// @icon SF.Symbol:temperature.celsius PALETTE:blue\n\nconst celsius = State(\"celsius\", \"\");\nconst fahrenheit = State(\"fahrenheit\", \"\");\n\nfunction render() {\n  return VStack({spacing: 12, children: [\n    TextField(\"摄氏温度\", {value: celsius.value, onChange: v => {\n      celsius.value = v;\n      calculateFahrenheit();\n    }}),\n    Text(fahrenheit.value, {font: 'title', fontSize: 26, bold: true, color: 'blue'}),\n    Button(\"转换\", {onTap: calculateFahrenheit})\n  ]});\n}\n\nfunction calculateFahrenheit() {\n  const c = parseFloat(celsius.value);\n  if (!isNaN(c)) {\n    fahrenheit.value = (c * 9 / 5) + 32;\n  }\n}\n```",
+    "temperature": 0,
+    "file": "qwen2.5-coder-3b-instruct-q4_k_m.gguf",
+    "threads": 4,
+    "model": "Qwen2.5-Coder-3B-Instruct"
+  }
+]

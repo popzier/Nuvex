@@ -1,0 +1,78 @@
+--- a/IQ1Rows.h
++++ b/IQ1Rows.h
+@@ -5,6 +5,25 @@
+ // by 256 * 128 * 9 * 15 < 2^24, so converting with a factor of 1/8 is exact.
+ #include "IQ1S.h"
+ 
++// Each 16-bit lane holds 8 low index bits, 3 high bits and the sign.
++// The four remaining bits are sign extension. Mask them during scalar
++// extraction (UBFX) so the vector sign needs no separate AND.
++static inline int32x4_t qwen_iq1_s_masked32(uint64_t ix, const int8_t *y) {
++    const uint64_t mask = 2 * NGRID_IQ1S - 1;
++    const int32x4_t lo = qwen_iq1m_dot16((uint16_t)(ix & mask), (uint16_t)((ix >> 16) & mask), y);
++    const int8x16_t w = vcombine_s8(qwen_iq1m_grid[(ix >> 32) & mask], qwen_iq1m_grid[(ix >> 48) & mask]);
++    return vdotq_s32(lo, w, vld1q_s8(y + 16));
++}
++
++static inline int32x4_t qwen_iq1_s_masked64(uint8x16_t ix, const int8_t *y) {
++    uint64_t a = vgetq_lane_u64(vreinterpretq_u64_u8(ix), 0);
++    uint64_t b = vgetq_lane_u64(vreinterpretq_u64_u8(ix), 1);
++    // Keep each group of four indices in an independently schedulable GPR.
++    __asm__("" : "+r"(a));
++    __asm__("" : "+r"(b));
++    return vpaddq_s32(qwen_iq1_s_masked32(a, y), qwen_iq1_s_masked32(b, y + 32));
++}
++
+ void qwen_iq1_s_rows(int nr, float *dst, const void *vx, const void *vy);
+ void qwen_iq1_s_shared(int nr, float *dst0, float *dst1, const void *vx, const void *vy0, const void *vy1);
+ void qwen_iq1_m_rows(int nr, float *dst, const void *vx, const void *vy);
+@@ -14,8 +33,7 @@
+                                                                           const block_q8_K *y,
+                                                                           float16_t *scale) {
+     const uint16x8_t h = vld1q_u16(x->qh);
+-    const uint16x8_t sign =
+-        vandq_u16(vreinterpretq_u16_s16(vshrq_n_s16(vreinterpretq_s16_u16(h), 15)), vdupq_n_u16(0x0808));
++    const uint16x8_t sign = vreinterpretq_u16_s16(vshrq_n_s16(vreinterpretq_s16_u16(h), 15));
+     // Each word stores four 3-bit high fields and one shared sign.
+     // Place the first pair in bits 0..2 and 8..10, then repeat for the second.
+     const uint16x8_t h2 = vshrq_n_u16(h, 6);
+@@ -25,10 +43,10 @@
+     const uint8x16x2_t q0 = vzipq_u8(vld1q_u8(x->qs), vreinterpretq_u8_u16(high.val[0]));
+     const uint8x16x2_t q1 = vzipq_u8(vld1q_u8(x->qs + 16), vreinterpretq_u8_u16(high.val[1]));
+     const int8_t *v = y->qs;
+-    const int32x4_t p0 = qwen_iq1s_dot64(q0.val[0], v);
+-    const int32x4_t p1 = qwen_iq1s_dot64(q0.val[1], v + 64);
+-    const int32x4_t p2 = qwen_iq1s_dot64(q1.val[0], v + 128);
+-    const int32x4_t p3 = qwen_iq1s_dot64(q1.val[1], v + 192);
++    const int32x4_t p0 = qwen_iq1_s_masked64(q0.val[0], v);
++    const int32x4_t p1 = qwen_iq1_s_masked64(q0.val[1], v + 64);
++    const int32x4_t p2 = qwen_iq1_s_masked64(q1.val[0], v + 128);
++    const int32x4_t p3 = qwen_iq1_s_masked64(q1.val[1], v + 192);
+     const int16x8_t sc =
+         vreinterpretq_s16_u16(vorrq_u16(vandq_u16(vshrq_n_u16(h, 11), vdupq_n_u16(14)), vdupq_n_u16(1)));
+     // 32 * 9 * 128 exceeds INT16_MAX. Retain 32 bits through scaling.
+--- a/IQ1Multi.h
++++ b/IQ1Multi.h
+@@ -20,8 +20,8 @@
+             const block_iq1_s *w = x + r * 8 + i;
+             float16_t scale;
+             const uint16x8_t h = vld1q_u16(w->qh);
+-            const uint16x8_t sign =
+-                vandq_u16(vreinterpretq_u16_s16(vshrq_n_s16(vreinterpretq_s16_u16(h), 15)), vdupq_n_u16(0x0808));
++            const uint16x8_t extension = vreinterpretq_u16_s16(vshrq_n_s16(vreinterpretq_s16_u16(h), 15));
++            const uint16x8_t sign = count == 3 ? extension : vandq_u16(extension, vdupq_n_u16(0x0808));
+             // Each word stores four 3-bit high fields and one shared sign.
+             // Place the first pair in bits 0..2 and 8..10, then repeat for the second.
+             const uint16x8_t h2 = vshrq_n_u16(h, 6);
+@@ -42,7 +42,10 @@
+ #pragma clang loop unroll(full)
+             for (int k=0; k<4; ++k) {
+ #pragma clang loop unroll(full)
+-                for (int t=0; t<count; ++t) p[k][t] = qwen_iq1s_dot64(indices[k], in[t]+64*k);
++                for (int t=0; t<count; ++t) {
++                    p[k][t] = count == 3 ? qwen_iq1_s_masked64(indices[k], in[t]+64*k)
++                                         : qwen_iq1s_dot64(indices[k], in[t]+64*k);
++                }
+             }
+             int32x4_t reduced[4];
+ #pragma clang loop unroll(full)

@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Nuvex app.json v1",
+  "type": "object",
+  "required": [
+    "id",
+    "name",
+    "icon",
+    "entry",
+    "updated"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "name": {
+      "type": "string"
+    },
+    "icon": {
+      "type": "string"
+    },
+    "entry": {
+      "type": "string"
+    },
+    "updated": {
+      "type": "number"
+    },
+    "customIcon": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "summary": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "suggestedIcon": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": [
+            "symbol",
+            "palette"
+          ],
+          "properties": {
+            "symbol": {
+              "type": "string"
+            },
+            "palette": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  }
+}

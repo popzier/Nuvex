@@ -1,0 +1,36 @@
+--- a/repack.cpp
++++ b/repack.cpp
+@@ -29,6 +29,7 @@
+ #include "PackedQ8.h"
+ #include "Depth.h"
+ #include "Team.h"
++#include "Eight.h"
+ #ifdef QWEN_TEST_PAIR
+ extern "C" void qwen_test_pair(int type);
+ #endif
+@@ -4621,6 +4622,15 @@
+             case GGML_OP_MUL_MAT:
+                 {
+                     size = ggml_row_size(PARAM_TYPE, ggml_nelements(op->src[1]));
++#if defined(QWEN_SIM_PAIR)
++                    if constexpr (std::is_same_v<BLOC_TYPE, block_q4_K> ||
++                                  std::is_same_v<BLOC_TYPE, block_q5_K> ||
++                                  std::is_same_v<BLOC_TYPE, block_q8_0>) {
++                        const auto *x = op->src[1];
++                        if (x->ne[0] <= 8192 && x->ne[1] == 8)
++                            size = std::max(size, qwen_eight::scratch<BLOC_TYPE>(x->ne[0]));
++                    }
++#endif
+                     return true;
+                 }
+             case GGML_OP_MUL_MAT_ID:
+@@ -4784,6 +4794,9 @@
+ #ifdef QWEN_TEST_PAIR
+                 if (ith == 0) qwen_test_pair(src0->type);
+ #endif
++                if (ne11 == 8 && ne01 >= 260 && qwen_eight::run<BLOC_TYPE>(params, from_float,
++                        ne10, ne01, nb01, static_cast<const float *>(src1->data),
++                        static_cast<const char *>(src0->data), static_cast<float *>(dst->data))) return;
+                 constexpr int64_t bs = kpair ? QK_K : QK8_0;
+                 constexpr size_t bytes = kpair ? sizeof(block_q8_K) : sizeof(block_q8_0);
+                 const int64_t blocks = ne10 / bs * ne11;

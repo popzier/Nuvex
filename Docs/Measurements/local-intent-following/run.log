@@ -1,0 +1,21 @@
+launch verified converter com.example.Nuvex: 733
+converter input 1192 output 156
+converter input 1412 output 177
+converter PASS 
+launch verified converter_alt com.example.Nuvex: 1914
+converter_alt input 1187 output 147
+converter_alt input 1444 output 166
+converter_alt PASS 
+launch verified note com.example.Nuvex: 2841
+note input 1171 output 147
+note PASS 
+launch verified split com.example.Nuvex: 3320
+split input 1192 output 116
+split input 1415 output 122
+split PASS 
+launch verified textstats com.example.Nuvex: 4265
+textstats input 1190 output 177
+textstats PASS 
+launch verified settings com.example.Nuvex: 4856
+settings input 1141 output 200
+settings PASS 

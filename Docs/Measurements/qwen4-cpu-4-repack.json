@@ -1,0 +1,80 @@
+[
+  {
+    "resources": {
+      "resident": 3634413568,
+      "peakFootprint": 1702389512,
+      "residentPeak": 3668983808,
+      "footprint": 1686121136,
+      "available": 1853871440,
+      "thermal": 0
+    },
+    "question": "请只用一个数字回答，2 加 3 等于几？",
+    "answer": "5",
+    "id": "BBC4B480-F2EE-4848-9883-1E93EAD7C556",
+    "model": "Qwen4-35B-A3B",
+    "note": "CPU · 4 线程 · 输入 38 · 输出 1",
+    "usage": {
+      "decodeSeconds": 0,
+      "totalSeconds": 10.285899583337596,
+      "prefillSeconds": 7.568094875023235,
+      "cached": 0,
+      "user": 15,
+      "setupSeconds": 2.5111655416549183,
+      "output": 1,
+      "firstTokenSeconds": 10.079595458344556,
+      "input": 38
+    }
+  },
+  {
+    "resources": {
+      "resident": 3666477056,
+      "peakFootprint": 1723558576,
+      "residentPeak": 3818733568,
+      "footprint": 1687972552,
+      "available": 1852020024,
+      "thermal": 0
+    },
+    "question": "请用中文描写清晨的湖面，写一段约两百字的散文。",
+    "answer": "晨雾未散，湖面如一面被遗忘的镜子，薄薄地铺在水面上。远处的山影只余一抹淡青，近处的芦苇微微晃动，却不见水鸟的踪迹。空气里有一种凉而干净的气息，混着水草与泥土的味道，吸一口便觉胸腔清透",
+    "id": "7A8A68D3-A796-4CE3-A4F1-EF319D8B52B4",
+    "model": "Qwen4-35B-A3B",
+    "note": "CPU · 4 线程 · 输入 37 · 输出 64 · 8.2 tok/s · 达到回复上限",
+    "usage": {
+      "decodeSeconds": 7.658650166646112,
+      "totalSeconds": 14.632239750004373,
+      "prefillSeconds": 6.944617749977624,
+      "cached": 0,
+      "user": 14,
+      "setupSeconds": 0.02811854166793637,
+      "output": 64,
+      "firstTokenSeconds": 6.9735515833308455,
+      "input": 37
+    }
+  },
+  {
+    "resources": {
+      "resident": 3821109248,
+      "peakFootprint": 1723558576,
+      "residentPeak": 3866886144,
+      "footprint": 1689725664,
+      "available": 1850266912,
+      "thermal": 1
+    },
+    "question": "周末，小林准备和两位朋友去郊区徒步。他们计划周六早上七点在地铁站集合，乘车前往山脚，九点开始登山，下午三点原路返回。路线全长十二公里，路上没有商店，需要自带午饭和饮用水。天气预报显示中午可能下雨，山顶比市区低五度。小林已经下载了离线地图，朋友会带充电宝、急救包和备用手电。出发前他们会再次确认天气，遇到雷雨就推迟行程。\n请根据上面的计划列出出发前需要做的准备。",
+    "answer": "# 小林周末徒步出发前准备清单\n\n## 一、食物与饮水\n\n- **午饭**：准备足够三人份的干粮（三明治、能量棒、坚果等），无需加热、方便携带\n- **饮用水**：路线全长12公里且沿途无商店，需自带充足饮用水",
+    "id": "10D8153C-9A27-4D7C-B23B-A912BD44FD6C",
+    "model": "Qwen4-35B-A3B",
+    "note": "CPU · 4 线程 · 输入 130 · 输出 64 · 6.5 tok/s · 达到回复上限",
+    "usage": {
+      "decodeSeconds": 9.709151874994859,
+      "totalSeconds": 26.937771166674793,
+      "prefillSeconds": 17.192259625007864,
+      "cached": 0,
+      "user": 107,
+      "setupSeconds": 0.03564570832531899,
+      "output": 64,
+      "firstTokenSeconds": 17.228568291669944,
+      "input": 130
+    }
+  }
+]

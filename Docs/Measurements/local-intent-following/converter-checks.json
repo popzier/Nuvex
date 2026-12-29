@@ -1,0 +1,12 @@
+[
+  {
+    "error": "实时行为未通过：输入已从 3 改为 12.5，显示结果仍未更新。不得等待点击转换按钮。保留输入 State，在 render() 内根据输入直接计算结果，或在 onChange 内同步更新结果。",
+    "outcome": "rejected",
+    "code": "const celsius = State(\"celsius\", \"\");\nconst fahrenheit = State(\"fahrenheit\", \"\");\n\nfunction render() {\n  return VStack({spacing: 12, children: [\n    TextField(\"摄氏温度\", {value: celsius.value, onChange: v => celsius.value = v}),\n    Text(fahrenheit.value, {font: 'title', fontSize: 26, bold: true, color: 'blue'}),\n    Button(\"转换\", {onTap: () => {\n      const c = parseFloat(celsius.value);\n      if (!isNaN(c)) {\n        fahrenheit.value = (c * 9 / 5) + 32;\n      }\n    }})\n  ]});\n}"
+  },
+  {
+    "outcome": "accepted",
+    "error": "",
+    "code": "const celsius = State(\"celsius\", \"\");\nconst fahrenheit = State(\"fahrenheit\", \"\");\n\nfunction render() {\n  return VStack({spacing: 12, children: [\n    TextField(\"摄氏温度\", {value: celsius.value, onChange: v => {\n      celsius.value = v;\n      calculateFahrenheit();\n    }}),\n    Text(fahrenheit.value, {font: 'title', fontSize: 26, bold: true, color: 'blue'}),\n    Button(\"转换\", {onTap: calculateFahrenheit})\n  ]});\n}\n\nfunction calculateFahrenheit() {\n  const c = parseFloat(celsius.value);\n  if (!isNaN(c)) {\n    fahrenheit.value = (c * 9 / 5) + 32;\n  }\n}"
+  }
+]

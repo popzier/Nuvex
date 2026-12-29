@@ -1,0 +1,80 @@
+[
+  {
+    "usage": {
+      "user": 15,
+      "setupSeconds": 0.8474510833329987,
+      "prefillSeconds": 0.725069624997559,
+      "firstTokenSeconds": 1.5728634999977658,
+      "decodeSeconds": 0,
+      "cached": 0,
+      "input": 38,
+      "totalSeconds": 1.6201118333301565,
+      "output": 1
+    },
+    "model": "Qwen4-35B-A3B",
+    "answer": "5",
+    "id": "136AF890-BEF3-4A39-BDEE-CA9768692FC7",
+    "note": "CPU + 权重重排 · 8 线程 · 输入 38 · 输出 1",
+    "resources": {
+      "residentPeak": 5755240448,
+      "available": 0,
+      "thermal": 0,
+      "resident": 5755174912,
+      "footprint": 1639542616,
+      "peakFootprint": 1642262504
+    },
+    "question": "请只用一个数字回答，2 加 3 等于几？"
+  },
+  {
+    "id": "20DE8B1C-FBAF-4005-9546-E57680C9DFD5",
+    "resources": {
+      "footprint": 1649373016,
+      "peakFootprint": 1649815384,
+      "thermal": 0,
+      "resident": 6915276800,
+      "residentPeak": 6915424256,
+      "available": 0
+    },
+    "usage": {
+      "totalSeconds": 3.3737707499967655,
+      "user": 14,
+      "firstTokenSeconds": 0.7690555833323742,
+      "output": 64,
+      "setupSeconds": 0.028649874999246094,
+      "cached": 0,
+      "input": 37,
+      "decodeSeconds": 2.604671958331892,
+      "prefillSeconds": 0.7399423333336017
+    },
+    "question": "请用中文描写清晨的湖面，写一段约两百字的散文。",
+    "model": "Qwen4-35B-A3B",
+    "answer": "晨雾未散，湖面如一面被遗忘的镜子，薄薄地铺在水面上。远处的山影只余一抹淡墨，近处的芦苇微微泛白，像谁用软笔轻轻点过。水波极轻，偶尔一条鱼跃出，划开一道细痕，又迅速",
+    "note": "CPU + 权重重排 · 8 线程 · 输入 37 · 输出 64 · 24.2 tok/s · 达到回复上限"
+  },
+  {
+    "id": "90E55B02-4BF2-45E0-B01B-42AC18E60FDD",
+    "model": "Qwen4-35B-A3B",
+    "usage": {
+      "totalSeconds": 4.548232166667731,
+      "output": 64,
+      "decodeSeconds": 2.541357333331689,
+      "setupSeconds": 0.03216641666585929,
+      "input": 130,
+      "cached": 0,
+      "prefillSeconds": 1.9742470000019239,
+      "firstTokenSeconds": 2.0068352916678123,
+      "user": 107
+    },
+    "question": "周末，小林准备和两位朋友去郊区徒步。他们计划周六早上七点在地铁站集合，乘车前往山脚，九点开始登山，下午三点原路返回。路线全长十二公里，路上没有商店，需要自带午饭和饮用水。天气预报显示中午可能下雨，山顶比市区低五度。小林已经下载了离线地图，朋友会带充电宝、急救包和备用手电。出发前他们会再次确认天气，遇到雷雨就推迟行程。\n请根据上面的计划列出出发前需要做的准备。",
+    "resources": {
+      "peakFootprint": 1652486048,
+      "available": 0,
+      "residentPeak": 8337801216,
+      "thermal": 0,
+      "resident": 8337014784,
+      "footprint": 1648734112
+    },
+    "note": "CPU + 权重重排 · 8 线程 · 输入 130 · 输出 64 · 24.8 tok/s · 达到回复上限",
+    "answer": "# 出发前准备清单\n\n## 一、物资准备\n\n**食物与饮水**\n- 自备午饭（建议高热量、不易变质的食物，如三明治、能量棒、坚果）\n- 饮用水（路线全长12公里，中途无补给，需带足量水）"
+  }
+]

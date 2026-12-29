@@ -1,0 +1,16 @@
+{
+  "repository": "unsloth/Qwen3-1.7B-GGUF",
+  "revision": "d7f544eead698dbd1f15126ef60b45a1e1933222",
+  "files": [
+    {
+      "rfilename": "Qwen3-1.7B-IQ4_XS.gguf",
+      "blobId": "07581bb4d5c6d11032078a42f9cad233e43bd8e3",
+      "size": 1010383424,
+      "lfs": {
+        "sha256": "a02e41d3208e97a7cb224297e8d3abb22e5bb8d664362c6be4f48948a3797eec",
+        "size": 1010383424,
+        "pointerSize": 135
+      }
+    }
+  ]
+}

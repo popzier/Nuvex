@@ -1,0 +1,80 @@
+[
+  {
+    "answer": "5",
+    "resources": {
+      "residentPeak": 2554462208,
+      "resident": 2470428672,
+      "footprint": 1128506472,
+      "available": 2411486104,
+      "thermal": 0,
+      "peakFootprint": 1202212688
+    },
+    "model": "Qwen4-35B-A3B",
+    "question": "请只用一个数字回答，2 加 3 等于几？",
+    "note": "Metal + 专家缓存 · 4 线程 · 输入 38 · 输出 1",
+    "usage": {
+      "setupSeconds": 0.2586988749972079,
+      "firstTokenSeconds": 7.948908291669795,
+      "decodeSeconds": 0,
+      "user": 15,
+      "cached": 0,
+      "input": 38,
+      "totalSeconds": 8.193642541678855,
+      "prefillSeconds": 7.688796666683629,
+      "output": 1
+    },
+    "id": "907B1FE3-8C05-4ABB-B6D9-6FC27F696684"
+  },
+  {
+    "answer": "晨雾未散，湖面如一面被遗忘的镜子，薄薄地铺在水面上。远处的山影只余一抹淡青，近处的芦苇微微俯身，仿佛在向湖心行最轻的礼。水波不兴，偶有露珠从荷叶尖滑落，点出极细的",
+    "resources": {
+      "residentPeak": 2593325056,
+      "resident": 2434564096,
+      "footprint": 1113072768,
+      "available": 2426919808,
+      "thermal": 0,
+      "peakFootprint": 1210573952
+    },
+    "model": "Qwen4-35B-A3B",
+    "question": "请用中文描写清晨的湖面，写一段约两百字的散文。",
+    "note": "Metal + 专家缓存 · 4 线程 · 输入 37 · 输出 64 · 5.2 tok/s · 达到回复上限",
+    "usage": {
+      "setupSeconds": 0.09677262499462813,
+      "firstTokenSeconds": 7.092309666652,
+      "decodeSeconds": 12.00438629166456,
+      "user": 14,
+      "cached": 0,
+      "input": 37,
+      "totalSeconds": 19.096772624994628,
+      "prefillSeconds": 6.995227666659048,
+      "output": 64
+    },
+    "id": "75566418-6B83-4B69-839A-6B73D67F76EA"
+  },
+  {
+    "answer": "# 出发前准备清单\n\n## 一、物资准备\n\n**食物与饮水**\n- 自备午饭（三明治、能量棒等不易变质的食物）\n- 每人至少1.5升饮用水（12公里徒步出汗量大）\n- 可带少量高热量零食备用",
+    "resources": {
+      "residentPeak": 2593325056,
+      "resident": 2489942016,
+      "footprint": 1117234304,
+      "available": 2422758272,
+      "thermal": 0,
+      "peakFootprint": 1210573952
+    },
+    "model": "Qwen4-35B-A3B",
+    "question": "周末，小林准备和两位朋友去郊区徒步。他们计划周六早上七点在地铁站集合，乘车前往山脚，九点开始登山，下午三点原路返回。路线全长十二公里，路上没有商店，需要自带午饭和饮用水。天气预报显示中午可能下雨，山顶比市区低五度。小林已经下载了离线地图，朋友会带充电宝、急救包和备用手电。出发前他们会再次确认天气，遇到雷雨就推迟行程。\n请根据上面的计划列出出发前需要做的准备。",
+    "note": "Metal + 专家缓存 · 4 线程 · 输入 130 · 输出 64 · 4.3 tok/s · 达到回复上限",
+    "usage": {
+      "setupSeconds": 0.13088120834436268,
+      "firstTokenSeconds": 20.200505333341425,
+      "decodeSeconds": 14.647389458317775,
+      "user": 107,
+      "cached": 0,
+      "input": 130,
+      "totalSeconds": 34.84792249999009,
+      "prefillSeconds": 20.06814149999991,
+      "output": 64
+    },
+    "id": "D3A68358-B274-40C6-B44F-7CC950D6D405"
+  }
+]

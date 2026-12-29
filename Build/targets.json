@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "targets": {
+    "ios": {
+      "sources": ["Core/Inference/Sources/NuvexInference/*.swift", "Core/Apple/*.swift", "Backends/LlamaCpp/Apple/*.swift", "Apps/iOS/*.swift"]
+    },
+    "macos": {
+      "sources": ["Core/Inference/Sources/NuvexInference/*.swift", "Core/Apple/ModelAPI.swift", "Core/Apple/ModelFiles.swift", "Core/Apple/ModelDownload.swift", "Core/Apple/GGUFInspector.swift", "Core/Apple/MacProtocol.swift", "Backends/LlamaCpp/Apple/*.swift", "Apps/macOS/*.swift"]
+    },
+    "macos-tests": {
+      "sources": ["Core/Inference/Sources/NuvexInference/*.swift", "Core/Apple/ModelAPI.swift", "Core/Apple/ModelFiles.swift", "Core/Apple/ModelDownload.swift", "Core/Apple/GGUFInspector.swift", "Core/Apple/MacProtocol.swift", "Core/Apple/MacClient.swift", "Backends/LlamaCpp/Apple/*.swift", "Apps/macOS/Host.swift", "Apps/macOS/Transport.swift", "Apps/macOS/InferenceWorker.swift", "Apps/macOS/CloudRelay.swift", "Apps/macOS/CodexDiscovery.swift"]
+    }
+  }
+}

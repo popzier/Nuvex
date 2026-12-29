@@ -1,0 +1,12 @@
+[
+  {
+    "code": "const amount = State(\"amount\", \"\");\nconst people = State(\"people\", \"\");\n\nfunction render() {\n  return VStack({spacing: 12, children: [\n    TextField(\"金额\", {value: amount.value, onChange: v => amount.value = v}),\n    TextField(\"人数\", {value: people.value, onChange: v => people.value = v}),\n    people.value > 0 ? Text(`${amount.value / people.value.toFixed(2)}`) : Text(\"请输入有效人数\")\n  ]});\n}",
+    "error": "TypeError: people.value.toFixed is not a function. (In 'people.value.toFixed(2)', 'people.value.toFixed' is undefined)",
+    "outcome": "rejected"
+  },
+  {
+    "outcome": "accepted",
+    "error": "",
+    "code": "const amount = State(\"amount\", \"\");\nconst people = State(\"people\", \"\");\n\nfunction render() {\n  return VStack({spacing: 12, children: [\n    TextField(\"金额\", {value: amount.value, onChange: v => amount.value = v}),\n    TextField(\"人数\", {value: people.value, onChange: v => people.value = v}),\n    people.value > 0 ? Text(`${(Number(amount.value) / Number(people.value)).toFixed(2)}`) : Text(\"请输入有效人数\")\n  ]});\n}"
+  }
+]

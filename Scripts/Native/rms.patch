@@ -1,0 +1,81 @@
+--- a/ggml/src/ggml-cpu/ops.cpp
++++ b/ggml/src/ggml-cpu/ops.cpp
+@@ -11,6 +11,13 @@
+ #include <algorithm>
+ #include <cfloat>
+ #include <cmath>
++
++#if defined(__APPLE__) && defined(__aarch64__)
++#include <TargetConditionals.h>
++#if TARGET_OS_SIMULATOR && !defined(__FAST_MATH__)
++#define QWEN_SIM_RMS_ROWS 1
++#endif
++#endif
+ 
+ // ggml_compute_forward_dup
+ 
+@@ -4280,16 +4287,58 @@
+     memcpy(&eps, dst_rms_norm->op_params, sizeof(float));
+     GGML_ASSERT(eps >= 0.0f);
+ 
+-    // TODO: optimize
++    int64_t first_token = 0, end_token = ne02, first_stream = ith, token_step = 1;
++#if defined(QWEN_SIM_RMS_ROWS)
++    // Flatten up to four HC tokens over eight workers. A worker with two
++    // streams computes the two independent ordered sums together.
++    ggml_float row_sum[2] = {};
++    bool two_streams = false;
++    if (!params->use_ref && nth == 8 && ne00 == 2048 && ne01 == 4 && ne02 >= 2 && ne02 <= 4 && ne03 == 1 &&
++            dst->type == GGML_TYPE_F32 && ggml_is_contiguous(src0) && ggml_is_contiguous(dst)) {
++        const size_t output_bytes = 2048 * 4 * ne02 * sizeof(float);
++        const uintptr_t output = reinterpret_cast<uintptr_t>(dst->data);
++        const auto separate = [output, output_bytes](const ggml_tensor * t, size_t bytes) {
++            const uintptr_t input = reinterpret_cast<uintptr_t>(t->data);
++            return input < output ? output - input >= bytes : input - output >= output_bytes;
++        };
++        // Refuse partial overlaps as well as exact aliases, particularly
++        // weights broadcast from a row which an earlier worker could overwrite.
++        if (separate(src0, output_bytes) &&
++                (!src1 || (src1->type == GGML_TYPE_F32 && ne10 == 2048 && ne11 == 4 &&
++                 (ne12 == 1 || ne12 == ne02) && ne13 == 1 && ggml_is_contiguous(src1) &&
++                 separate(src1, 2048 * 4 * ne12 * sizeof(float))))) {
++            first_token  = ith / 4;
++            first_stream = ith % 4;
++            two_streams = first_token + 2 < ne02;
++            token_step = 2;
++            if (two_streams) {
++                const float *a = static_cast<const float *>(src0->data) + 2048 * ith;
++                const float *b = a + 2048 * 8;
++                // Never split a reduction. Each product rounds to FP32
++                // before promotion to the original double accumulator.
++                for (int j = 0; j < 2048; ++j) {
++                    row_sum[0] += (ggml_float)(a[j] * a[j]);
++                    row_sum[1] += (ggml_float)(b[j] * b[j]);
++                }
++            }
++        }
++    }
++#endif
+     for (int64_t i03 = 0; i03 < ne03; i03++) {
+-        for (int64_t i02 = 0; i02 < ne02; i02++) {
+-            for (int64_t i01 = ith; i01 < ne01; i01 += nth) {
++        for (int64_t i02 = first_token; i02 < end_token; i02 += token_step) {
++            for (int64_t i01 = first_stream; i01 < ne01; i01 += nth) {
+                 const float * x = (float *) ((char *) src0->data + i01*nb01 + i02*nb02 + i03*nb03);
+ 
+                 ggml_float sum = 0.0;
+-                // worth switching to explicit SIMD?
+-                for (int64_t i00 = 0; i00 < ne00; i00++) {
+-                    sum += (ggml_float)(x[i00] * x[i00]);
++#if defined(QWEN_SIM_RMS_ROWS)
++                if (two_streams) {
++                    sum = row_sum[i02 / 2];
++                } else
++#endif
++                {
++                    for (int64_t i00 = 0; i00 < ne00; i00++) {
++                        sum += (ggml_float)(x[i00] * x[i00]);
++                    }
+                 }
+ 
+                 const float mean  = sum/ne00;

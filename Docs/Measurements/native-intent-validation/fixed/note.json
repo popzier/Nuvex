@@ -1,0 +1,12 @@
+{
+  "source": "local",
+  "id": "49717D66-68CC-4429-A65F-0F3CF7563162",
+  "restoredText": "你好Nuvex\n保存时间\n12/28/2026, 12:26:12 PM",
+  "provider": "Qwen2.5-Coder-3B-Instruct",
+  "code": "const field = State(\"message\", \"\");\nconst b = State(\"show\", false);\n\nfunction render() {\n  return VStack({spacing: 12, children: [\n    TextField(\"留言\", {value: field.value, onChange: v => field.value = v}),\n    Button(\"保存\", {onTap: save}),\n    b.value ? Card({children: [\n      Text(field.value, {font: 'title', fontSize: 26, bold: true, color: 'blue'}),\n      Divider(),\n      Text(\"保存时间\", {font: 'body', fontSize: 16, color: 'gray'}),\n      Text(new Date().toLocaleString(), {font: 'body', fontSize: 16, color: 'gray'})\n    ]}) : null\n  ]});\n}\n\nfunction save() {\n  b.value = true;\n}",
+  "case": "note",
+  "question": "创建留言板小程序。提供一个留言输入框和保存按钮，点击保存后下方显示保存的留言，重新打开应用仍能看到。页面标题为留言板。",
+  "passed": true,
+  "note": "SwiftUI · main.js",
+  "initialText": ""
+}

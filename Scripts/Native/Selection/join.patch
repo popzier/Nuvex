@@ -1,0 +1,31 @@
+--- a/src/models/qwen4exp.cpp
++++ b/src/models/qwen4exp.cpp
+@@ -790,6 +790,11 @@
+ 
+ #if defined(__APPLE__) && defined(__aarch64__) && TARGET_OS_SIMULATOR && !defined(QWEN_QSA_REFERENCE)
+ #define QWEN_SIM_SHARE_QSA 1
+ #endif
++
++#if defined(__APPLE__) && defined(__aarch64__) && TARGET_OS_SIMULATOR && !defined(__FAST_MATH__)
++#define QWEN_SIM_JOIN_EXPERT 1
++#include "SharedExpert.h"
++#endif
+ 
+ // QSA k-pool inputs, shared by the QSA layers: blocks of compress_ratio cells in sequence order, see llama_memory_hybrid_idx
+@@ -1643,6 +1648,16 @@
+         shared_gate = ggml_sigmoid(ctx0, shared_gate);
+         cb(shared_gate, "shared_expert_gate_sigmoid", il);
+ 
++#if defined(QWEN_SIM_JOIN_EXPERT)
++        if (!cparams.cb_eval && ubatch.n_tokens <= 8 && sched && backend_cpu &&
++                ggml_backend_sched_get_n_backends(sched) == 1 &&
++                ggml_backend_sched_get_backend(sched, 0) == backend_cpu) {
++            if (ggml_tensor * joined = qwen_shared_expert::build(ctx0, moe_out, ffn_shexp, shared_gate)) {
++                cb(joined, "ffn_out", il);
++                return joined;
++            }
++        }
++#endif
+         ffn_shexp = ggml_mul(ctx0, ffn_shexp, shared_gate);
+         cb(ffn_shexp, "ffn_shexp_gated", il);
+ 

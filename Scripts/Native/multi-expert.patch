@@ -1,0 +1,21 @@
+--- a/ggml/src/ggml-cpu/arch/arm/quants.c
++++ b/ggml/src/ggml-cpu/arch/arm/quants.c
+@@ -23,6 +23,8 @@
+ #include "IQ2Shared.h"
+ #include "IQ2Rows.h"
+ #include "IQ1Rows.h"
++#include "IQ1Multi.h"
++#include "IQ2Multi.h"
+ #define QWEN_SIM_EXPERT_DOT 1
+ #endif
+ #endif
+--- a/ggml/src/ggml-cpu/ggml-cpu.c
++++ b/ggml/src/ggml-cpu/ggml-cpu.c
+@@ -1736,6 +1736,7 @@
+ #define QWEN_SIM_IQ2_SHARED 1
+ #define QWEN_SIM_IQ2_ROWS 1
+ #define QWEN_SIM_IQ1_ROWS 1
++#define QWEN_SIM_MULTI_EXPERT 1
+ #include "BatchExperts.h"
+ #define QWEN_SIM_MOE_BATCH 1
+ #endif

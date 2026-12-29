@@ -1,0 +1,27 @@
+name: Checks
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  unit:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Public release checks
+        run: python3 Scripts/check-public-release.py
+      - name: Screenshot privacy rules
+        run: swift Scripts/check-screenshots.swift
+      - name: Unit tests
+        run: bash Scripts/check-unit.sh
+      - name: Agent source syntax
+        run: |
+          node --check Core/AgentRuntime/index.js
+          node --check Core/AgentRuntime/pi-ai-local.js
+          node --check Core/AgentRuntime/build.mjs
+      - name: Shell syntax
+        run: |
+          while IFS= read -r -d '' script; do
+            bash -n "$script"
+          done < <(find Scripts -name '*.sh' -print0)

@@ -1,0 +1,22 @@
+code  验证 174 批，547 行，510 个输出间隔，批内去重 34.20%，每间隔 163.18 MB
+ 768 MiB  global_lru      命中 53.50%  未命中  75.87 MB/间隔  200 token/s 对应 15.17 GB/s
+ 768 MiB  layer_lru       命中 56.78%  未命中  70.53 MB/间隔  200 token/s 对应 14.11 GB/s
+ 768 MiB  layer_hybrid    命中 59.61%  未命中  65.92 MB/间隔  200 token/s 对应 13.18 GB/s
+ 768 MiB  layer_admit     命中 59.37%  未命中  66.29 MB/间隔  200 token/s 对应 13.26 GB/s
+ 768 MiB  layer_belady    命中 73.07%  未命中  43.94 MB/间隔  200 token/s 对应 8.79 GB/s
+2048 MiB  global_lru      命中 81.60%  未命中  30.02 MB/间隔  200 token/s 对应 6.00 GB/s
+2048 MiB  layer_lru       命中 80.67%  未命中  31.54 MB/间隔  200 token/s 对应 6.31 GB/s
+2048 MiB  layer_hybrid    命中 81.79%  未命中  29.72 MB/间隔  200 token/s 对应 5.94 GB/s
+2048 MiB  layer_admit     命中 82.14%  未命中  29.15 MB/间隔  200 token/s 对应 5.83 GB/s
+2048 MiB  layer_belady    命中 87.53%  未命中  20.35 MB/间隔  200 token/s 对应 4.07 GB/s
+chat  验证 254 批，515 行，412 个输出间隔，批内去重 26.20%，每间隔 213.28 MB
+ 768 MiB  global_lru      命中 72.59%  未命中  58.47 MB/间隔  200 token/s 对应 11.69 GB/s
+ 768 MiB  layer_lru       命中 72.15%  未命中  59.39 MB/间隔  200 token/s 对应 11.88 GB/s
+ 768 MiB  layer_hybrid    命中 75.42%  未命中  52.42 MB/间隔  200 token/s 对应 10.48 GB/s
+ 768 MiB  layer_admit     命中 74.28%  未命中  54.85 MB/间隔  200 token/s 对应 10.97 GB/s
+ 768 MiB  layer_belady    命中 83.74%  未命中  34.67 MB/间隔  200 token/s 对应 6.93 GB/s
+2048 MiB  global_lru      命中 91.47%  未命中  18.19 MB/间隔  200 token/s 对应 3.64 GB/s
+2048 MiB  layer_lru       命中 90.49%  未命中  20.27 MB/间隔  200 token/s 对应 4.05 GB/s
+2048 MiB  layer_hybrid    命中 90.71%  未命中  19.82 MB/间隔  200 token/s 对应 3.96 GB/s
+2048 MiB  layer_admit     命中 91.04%  未命中  19.11 MB/间隔  200 token/s 对应 3.82 GB/s
+2048 MiB  layer_belady    命中 92.91%  未命中  15.13 MB/间隔  200 token/s 对应 3.03 GB/s

@@ -1,0 +1,24 @@
+--- a/ggml/src/ggml-cpu/vec.cpp
++++ b/ggml/src/ggml-cpu/vec.cpp
+@@ -1,4 +1,8 @@
+ #include "vec.h"
++#include <TargetConditionals.h>
++#if TARGET_OS_SIMULATOR && defined(__aarch64__)
++#include "BF16Dot.h"
++#endif
+ 
+ #include <cassert>
+ 
+@@ -135,6 +139,12 @@
+ }
+ 
+ void ggml_vec_dot_bf16(int n, float * GGML_RESTRICT s, size_t bs, ggml_bf16_t * GGML_RESTRICT x, size_t bx, ggml_bf16_t * GGML_RESTRICT y, size_t by, int nrc) {
++#if TARGET_OS_SIMULATOR && defined(__aarch64__)
++    if (nrc == 1 && n >= 8) {
++        *s = (float) qwen_bf16_dot(n, x, y);
++        return;
++    }
++#endif
+     assert(nrc == 1);
+     GGML_UNUSED(nrc);
+     GGML_UNUSED(bx);

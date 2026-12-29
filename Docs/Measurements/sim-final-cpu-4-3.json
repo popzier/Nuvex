@@ -1,0 +1,80 @@
+[
+  {
+    "id": "55DE0280-C921-44B2-B838-E3912CB04635",
+    "resources": {
+      "resident": 4327587840,
+      "residentPeak": 4327653376,
+      "available": 0,
+      "footprint": 231091072,
+      "thermal": 0,
+      "peakFootprint": 233876376
+    },
+    "model": "Qwen4-35B-A3B",
+    "answer": "5",
+    "note": "CPU · 4 线程 · 输入 38 · 输出 1",
+    "question": "请只用一个数字回答，2 加 3 等于几？",
+    "usage": {
+      "output": 1,
+      "user": 15,
+      "decodeSeconds": 0,
+      "cached": 0,
+      "prefillSeconds": 1.6262100833337172,
+      "firstTokenSeconds": 1.8053248333344527,
+      "input": 38,
+      "totalSeconds": 1.8643809166678693,
+      "setupSeconds": 0.17876125000111642
+    }
+  },
+  {
+    "question": "请用中文描写清晨的湖面，写一段约两百字的散文。",
+    "id": "4A39B620-D7A6-4316-889A-9F875E72026D",
+    "resources": {
+      "footprint": 237284248,
+      "resident": 5492473856,
+      "residentPeak": 5492588544,
+      "peakFootprint": 237448088,
+      "available": 0,
+      "thermal": 0
+    },
+    "note": "CPU · 4 线程 · 输入 37 · 输出 64 · 17.9 tok/s · 达到回复上限",
+    "model": "Qwen4-35B-A3B",
+    "usage": {
+      "decodeSeconds": 3.5170396666690067,
+      "output": 64,
+      "prefillSeconds": 1.4981674999980896,
+      "input": 37,
+      "user": 14,
+      "firstTokenSeconds": 1.5230664583323232,
+      "setupSeconds": 0.02467258333490463,
+      "cached": 0,
+      "totalSeconds": 5.040135750001355
+    },
+    "answer": "晨雾未散，湖面如一面被遗忘的镜子，薄薄地铺在水面上。远处的山影只余一抹淡墨，近处的涟漪几乎看不见，只有偶尔一尾小鱼翻身，才在静默中划出几道细痕。\n\n天光从东方缓缓浸入，水色"
+  },
+  {
+    "id": "C2A5692A-336D-42FB-8235-023AC7627D1A",
+    "model": "Qwen4-35B-A3B",
+    "note": "CPU · 4 线程 · 输入 130 · 输出 64 · 18.1 tok/s · 达到回复上限",
+    "resources": {
+      "footprint": 239561648,
+      "thermal": 0,
+      "peakFootprint": 242625456,
+      "resident": 6951682048,
+      "residentPeak": 6951813120,
+      "available": 0
+    },
+    "question": "周末，小林准备和两位朋友去郊区徒步。他们计划周六早上七点在地铁站集合，乘车前往山脚，九点开始登山，下午三点原路返回。路线全长十二公里，路上没有商店，需要自带午饭和饮用水。天气预报显示中午可能下雨，山顶比市区低五度。小林已经下载了离线地图，朋友会带充电宝、急救包和备用手电。出发前他们会再次确认天气，遇到雷雨就推迟行程。\n请根据上面的计划列出出发前需要做的准备。",
+    "answer": "# 小林周末徒步出发前准备清单\n\n## 一、物资准备\n\n### 食物与饮水\n- 自备午饭（三人份，建议高热量、不易变质的食物）\n- 饮用水（路线全长12公里，无商店补给，需估算每人至少1.5–2",
+    "usage": {
+      "setupSeconds": 0.025440583332965616,
+      "output": 64,
+      "prefillSeconds": 5.1518012916676525,
+      "firstTokenSeconds": 5.177548166666384,
+      "decodeSeconds": 3.4861412916689005,
+      "user": 107,
+      "totalSeconds": 8.663717708335753,
+      "input": 130,
+      "cached": 0
+    }
+  }
+]

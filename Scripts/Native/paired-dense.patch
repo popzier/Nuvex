@@ -1,0 +1,67 @@
+--- a/ggml/src/ggml-cpu/repack.cpp
++++ b/ggml/src/ggml-cpu/repack.cpp
+@@ -23,6 +23,10 @@
+ #include <type_traits>
+ #include "PairQ4.h"
+ #include "PairQ5.h"
++#include "PairQ8.h"
++#ifdef QWEN_TEST_PAIR
++extern "C" void qwen_test_pair(int type);
++#endif
+ #define QWEN_SIM_PAIR 1
+ #ifdef QWEN_DFLASH_PAIR
+ extern "C" bool qwen_dflash_verifying();
+@@ -4744,6 +4748,53 @@
+ 
+         const ggml_from_float_t from_float = ggml_get_type_traits_cpu(PARAM_TYPE)->from_float;
+ 
++#if defined(QWEN_SIM_PAIR)
++        // Two rows are a common verification batch. Each thread quantizes
++        // complete Q8 blocks, then computes both rows with the same weights.
++        constexpr bool q8pair = std::is_same_v<BLOC_TYPE, block_q8_0> &&
++            NB_COLS == 4 && INTER_SIZE == 8 && PARAM_TYPE == GGML_TYPE_Q8_0;
++        constexpr bool kpair = (std::is_same_v<BLOC_TYPE, block_q4_K> ||
++            std::is_same_v<BLOC_TYPE, block_q5_K>) &&
++            NB_COLS == 8 && INTER_SIZE == 8 && PARAM_TYPE == GGML_TYPE_Q8_K;
++        if constexpr (q8pair || kpair) {
++            if (!params->use_ref && nth == 8 && ne11 == 2 && ne12 == 1 && ne02 == 1 &&
++                    ne00 == ne10 && src1->type == GGML_TYPE_F32 && ggml_is_contiguous(src1) &&
++                    dst->type == GGML_TYPE_F32 && ggml_is_contiguous(dst) &&
++                    ne10 % 256 == 0 && ne10 >= 256 && ne10 <= 8192 && ne01 % NB_COLS == 0 &&
++                    (ne01 == 64 || ne01 == 260 || (ne01 >= 512 && ne01 % 256 == 0))) {
++#ifdef QWEN_TEST_PAIR
++                if (ith == 0) qwen_test_pair(src0->type);
++#endif
++                constexpr int64_t bs = kpair ? QK_K : QK8_0;
++                constexpr size_t bytes = kpair ? sizeof(block_q8_K) : sizeof(block_q8_0);
++                const int64_t blocks = ne10 / bs * 2;
++                const int64_t lo = (blocks * ith + 7) / 8;
++                const int64_t hi = (blocks * (ith + 1) + 7) / 8;
++                if (lo < hi) {
++                    from_float(static_cast<const float *>(src1->data) + lo * bs,
++                               wdata + lo * bytes, (hi - lo) * bs);
++                }
++                constexpr auto multiply = q8pair ? qwen_pair8::multiply :
++                    (std::is_same_v<BLOC_TYPE, block_q4_K> ? qwen_pair::multiply : qwen_pair5::multiply);
++                const int chunks = ne01 <= 512 || ne10 <= 512 ? 8 : 32;
++                const int64_t group = chunks == 8 ? NB_COLS : 32;
++                const int64_t units = ne01 / group;
++                if (chunks > 8 && ith == 0) ggml_threadpool_chunk_set(params->threadpool, 8);
++                ggml_barrier(params->threadpool);
++                int task = ith;
++                do {
++                    const int64_t begin = (units * task / chunks) * group;
++                    const int64_t end = (units * (task + 1) / chunks) * group;
++                    multiply(ne00, static_cast<float *>(dst->data) + begin, ne01,
++                             static_cast<const char *>(src0->data) + begin * nb01, wdata, end - begin);
++                    if (chunks == 8) break;
++                    task = ggml_threadpool_chunk_add(params->threadpool, 1);
++                } while (task < chunks);
++                return;
++            }
++        }
++#endif
++
+         // INFO: Quantization is done in planes to avoid extra complexity in chunking.
+         // Flattening dimensions not multiple of INTER_SIZE would require extra handling depending on how
+         // the planes are broadcast.

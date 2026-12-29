@@ -1,0 +1,23 @@
+[
+  {
+    "context": 4096,
+    "file": "qwen2.5-coder-3b-instruct-q4_k_m.gguf",
+    "temperature": 0,
+    "usage": {
+      "cached": 0,
+      "output": 147,
+      "input": 1171,
+      "firstTokenSeconds": 22.862167124985717,
+      "prefillSeconds": 22.74590733333025,
+      "user": 1152,
+      "decodeSeconds": 4.952132625010563,
+      "setupSeconds": 0.11600358333089389,
+      "totalSeconds": 27.848831958312076
+    },
+    "cutShort": false,
+    "answer": "```js\n// @icon star.fill aqua\n\nconst draft = State(\"draft\", \"\");\nconst saved = State(\"saved\", \"\");\n\nfunction render() {\n  return VStack({spacing: 12, children: [\n    TextField(\"草稿\", {value: draft.value, onChange: v => draft.value = v}),\n    Button(\"保存\", {onTap: () => {\n      saved.value = draft.value;\n      draft.value = \"\";\n    }}),\n    Text(\"已保存内容\", {font: 'title', fontSize: 26, bold: true, color: 'blue'}),\n    Text(saved.value, {font: 'body', fontSize: 18, color: 'black'})\n  ]});\n}\n```",
+    "backend": "cpu",
+    "threads": 4,
+    "model": "Qwen2.5-Coder-3B-Instruct"
+  }
+]

@@ -1,0 +1,336 @@
+--- a/Scripts/Native/rms.patch
++++ b/Scripts/Native/rms.patch
+@@ -14,22 +14,21 @@
+  
+  // ggml_compute_forward_dup
+  
+-@@ -4280,16 +4287,58 @@
++@@ -4280,10 +4287,34 @@
+      memcpy(&eps, dst_rms_norm->op_params, sizeof(float));
+      GGML_ASSERT(eps >= 0.0f);
+  
+ -    // TODO: optimize
+-+    int64_t first_token = 0, end_token = ne02, first_stream = ith, token_step = 1;
+++    int64_t first_token = 0, end_token = ne02, first_stream = ith;
+ +#if defined(QWEN_SIM_RMS_ROWS)
+-+    // Flatten up to four HC tokens over eight workers. A worker with two
+-+    // streams computes the two independent ordered sums together.
+-+    ggml_float row_sum[2] = {};
+-+    bool two_streams = false;
+-+    if (!params->use_ref && nth == 8 && ne00 == 2048 && ne01 == 4 && ne02 >= 2 && ne02 <= 4 && ne03 == 1 &&
+++    // In a verification pair the usual loop leaves half the workers idle.
+++    // Give each worker one whole HC stream. The row arithmetic, including
+++    // the FP32 square followed by ordered double accumulation, stays intact.
+++    if (!params->use_ref && nth == 8 && ne00 == 2048 && ne01 == 4 && ne02 == 2 && ne03 == 1 &&
+ +            dst->type == GGML_TYPE_F32 && ggml_is_contiguous(src0) && ggml_is_contiguous(dst)) {
+-+        const size_t output_bytes = 2048 * 4 * ne02 * sizeof(float);
+++        constexpr size_t output_bytes = 2048 * 4 * 2 * sizeof(float);
+ +        const uintptr_t output = reinterpret_cast<uintptr_t>(dst->data);
+-+        const auto separate = [output, output_bytes](const ggml_tensor * t, size_t bytes) {
+++        const auto separate = [output](const ggml_tensor * t, size_t bytes) {
+ +            const uintptr_t input = reinterpret_cast<uintptr_t>(t->data);
+ +            return input < output ? output - input >= bytes : input - output >= output_bytes;
+ +        };
+@@ -37,45 +36,19 @@
+ +        // weights broadcast from a row which an earlier worker could overwrite.
+ +        if (separate(src0, output_bytes) &&
+ +                (!src1 || (src1->type == GGML_TYPE_F32 && ne10 == 2048 && ne11 == 4 &&
+-+                 (ne12 == 1 || ne12 == ne02) && ne13 == 1 && ggml_is_contiguous(src1) &&
+++                 (ne12 == 1 || ne12 == 2) && ne13 == 1 && ggml_is_contiguous(src1) &&
+ +                 separate(src1, 2048 * 4 * ne12 * sizeof(float))))) {
+ +            first_token  = ith / 4;
+++            end_token    = first_token + 1;
+ +            first_stream = ith % 4;
+-+            two_streams = first_token + 2 < ne02;
+-+            token_step = 2;
+-+            if (two_streams) {
+-+                const float *a = static_cast<const float *>(src0->data) + 2048 * ith;
+-+                const float *b = a + 2048 * 8;
+-+                // Never split a reduction. Each product rounds to FP32
+-+                // before promotion to the original double accumulator.
+-+                for (int j = 0; j < 2048; ++j) {
+-+                    row_sum[0] += (ggml_float)(a[j] * a[j]);
+-+                    row_sum[1] += (ggml_float)(b[j] * b[j]);
+-+                }
+-+            }
+ +        }
+ +    }
+ +#endif
+      for (int64_t i03 = 0; i03 < ne03; i03++) {
+ -        for (int64_t i02 = 0; i02 < ne02; i02++) {
+ -            for (int64_t i01 = ith; i01 < ne01; i01 += nth) {
+-+        for (int64_t i02 = first_token; i02 < end_token; i02 += token_step) {
+++        for (int64_t i02 = first_token; i02 < end_token; i02++) {
+ +            for (int64_t i01 = first_stream; i01 < ne01; i01 += nth) {
+                  const float * x = (float *) ((char *) src0->data + i01*nb01 + i02*nb02 + i03*nb03);
+  
+                  ggml_float sum = 0.0;
+--                // worth switching to explicit SIMD?
+--                for (int64_t i00 = 0; i00 < ne00; i00++) {
+--                    sum += (ggml_float)(x[i00] * x[i00]);
+-+#if defined(QWEN_SIM_RMS_ROWS)
+-+                if (two_streams) {
+-+                    sum = row_sum[i02 / 2];
+-+                } else
+-+#endif
+-+                {
+-+                    for (int64_t i00 = 0; i00 < ne00; i00++) {
+-+                        sum += (ggml_float)(x[i00] * x[i00]);
+-+                    }
+-                 }
+- 
+-                 const float mean  = sum/ne00;
+--- a/Scripts/Native/IQ2Rows.h
++++ b/Scripts/Native/IQ2Rows.h
+@@ -5,77 +5,21 @@
+ 
+ void qwen_iq2_rows(int nb, int nr, float *dst, const void *vx, const void *vy);
+ 
+-// b13721 ksigns64 expanded from 0/-1 masks to +1/-1 multipliers. The
+-// eighth sign enforces even parity. This 1 KiB constant replaces two
+-// sign instructions per vector with MUL, including for INT8_MIN inputs.
+-#define QWEN_PM_BYTE(x, j) (((x) >> (j) & 1 ? 255ULL : 1ULL) << (8 * (j)))
+-#define QWEN_PM(x) (QWEN_PM_BYTE(x, 0) | QWEN_PM_BYTE(x, 1) | QWEN_PM_BYTE(x, 2) | QWEN_PM_BYTE(x, 3) | \
+-                    QWEN_PM_BYTE(x, 4) | QWEN_PM_BYTE(x, 5) | QWEN_PM_BYTE(x, 6) | \
+-                    QWEN_PM_BYTE(__builtin_parity(x), 0) << 56)
+-#define QWEN_PM8(i) QWEN_PM(i), QWEN_PM(i+1), QWEN_PM(i+2), QWEN_PM(i+3), \
+-                    QWEN_PM(i+4), QWEN_PM(i+5), QWEN_PM(i+6), QWEN_PM(i+7)
+-static const uint64_t qwen_iq2_pm[128] = {
+-    QWEN_PM8(0), QWEN_PM8(8), QWEN_PM8(16), QWEN_PM8(24), QWEN_PM8(32), QWEN_PM8(40), QWEN_PM8(48), QWEN_PM8(56),
+-    QWEN_PM8(64), QWEN_PM8(72), QWEN_PM8(80), QWEN_PM8(88), QWEN_PM8(96), QWEN_PM8(104), QWEN_PM8(112), QWEN_PM8(120)
+-};
+-#undef QWEN_PM8
+-#undef QWEN_PM
+-#undef QWEN_PM_BYTE
+-
+-static inline int32x4_t qwen_iq2_rows32(uint64_t ids, const int8_t *y) {
+-    const int8x16_t a = vcombine_s8(vcreate_s8(iq2xxs_grid[(uint8_t)ids]),
+-                                     vcreate_s8(iq2xxs_grid[(uint8_t)(ids >> 8)]));
+-    const int8x16_t b = vcombine_s8(vcreate_s8(iq2xxs_grid[(uint8_t)(ids >> 16)]),
+-                                     vcreate_s8(iq2xxs_grid[(uint8_t)(ids >> 24)]));
+-    const int8x16_t sa = vcombine_s8(vcreate_s8(qwen_iq2_pm[(ids >> 32) & 127]),
+-                                      vcreate_s8(qwen_iq2_pm[(ids >> 39) & 127]));
+-    const int8x16_t sb = vcombine_s8(vcreate_s8(qwen_iq2_pm[(ids >> 46) & 127]),
+-                                      vcreate_s8(qwen_iq2_pm[(ids >> 53) & 127]));
+-    const int32x4_t lo = vdotq_s32(vdupq_n_s32(0), vmulq_s8(a, sa), vld1q_s8(y));
+-    return vdotq_s32(lo, vmulq_s8(b, sb), vld1q_s8(y + 16));
+-}
+-
+-static inline int32x4_t qwen_iq2_rows64(uint8x16_t x, const int8_t *y) {
+-    const uint64_t a = vgetq_lane_u64(vreinterpretq_u64_u8(x), 0);
+-    const uint64_t b = vgetq_lane_u64(vreinterpretq_u64_u8(x), 1);
+-    return vpaddq_s32(qwen_iq2_rows32(a, y), qwen_iq2_rows32(b, y + 32));
+-}
+-
+ static inline __attribute__((always_inline)) int32x4_t qwen_iq2_row_partial(const block_iq2_xxs *x,
+                                                                             const block_q8_K *y) {
+     const uint8x16_t q0 = vreinterpretq_u8_u16(vld1q_u16(x->qs));
+     const uint8x16_t q1 = vreinterpretq_u8_u16(vld1q_u16(x->qs + 8));
+     const uint8x16_t q2 = vreinterpretq_u8_u16(vld1q_u16(x->qs + 16));
+     const uint8x16_t q3 = vreinterpretq_u8_u16(vld1q_u16(x->qs + 24));
+-    const int32x4_t a = qwen_iq2_rows64(q0, y->qs);
+-    const int32x4_t b = qwen_iq2_rows64(q1, y->qs + 64);
+-    const int32x4_t c = qwen_iq2_rows64(q2, y->qs + 128);
+-    const int32x4_t d = qwen_iq2_rows64(q3, y->qs + 192);
++    const int32x4_t a = qwen_iq2_xxs64(q0, y->qs);
++    const int32x4_t b = qwen_iq2_xxs64(q1, y->qs + 64);
++    const int32x4_t c = qwen_iq2_xxs64(q2, y->qs + 128);
++    const int32x4_t d = qwen_iq2_xxs64(q3, y->qs + 192);
+     const uint32x4_t ab = vuzp2q_u32(vreinterpretq_u32_u8(q0), vreinterpretq_u32_u8(q1));
+     const uint32x4_t cd = vuzp2q_u32(vreinterpretq_u32_u8(q2), vreinterpretq_u32_u8(q3));
+     const int32x4_t s0 = vreinterpretq_s32_u32(vorrq_u32(vshrq_n_u32(ab, 27), vdupq_n_u32(1)));
+     const int32x4_t s1 = vreinterpretq_s32_u32(vorrq_u32(vshrq_n_u32(cd, 27), vdupq_n_u32(1)));
+     return vmlaq_s32(vmulq_s32(vpaddq_s32(a, b), s0), vpaddq_s32(c, d), s1);
+-}
+-
+-
+-// Load each 32-element group as one 64-bit word. Extract the grid,
+-// signs and scale directly from it, keeping four independent dot pairs.
+-static inline __attribute__((always_inline)) int32x4_t qwen_iq2_rows_partial(const block_iq2_xxs *x,
+-                                                                              const block_q8_K *y) {
+-    uint64_t q[8];
+-    memcpy(q, x->qs, sizeof q);
+-    int32x4_t d[4];
+-    int32_t scale[8];
+-#pragma clang loop unroll(full)
+-    for (int j = 0; j < 4; ++j) {
+-        const uint64_t a = q[2*j], b = q[2*j + 1];
+-        d[j] = vpaddq_s32(qwen_iq2_rows32(a, y->qs + 64*j), qwen_iq2_rows32(b, y->qs + 64*j + 32));
+-        scale[2*j] = (a >> 59) | 1;
+-        scale[2*j + 1] = (b >> 59) | 1;
+-    }
+-    return vmlaq_s32(vmulq_s32(vpaddq_s32(d[0], d[1]), vld1q_s32(scale)),
+-                     vpaddq_s32(d[2], d[3]), vld1q_s32(scale + 4));
+ }
+ 
+ static inline float qwen_iq2_row_scale(const block_iq2_xxs *x, const block_q8_K *y) {
+@@ -96,10 +40,10 @@
+         for (int i = 0; i < nb; ++i) {
+             const block_iq2_xxs *w = x + r * nb + i;
+             const block_q8_K *v = y + i;
+-            const int32x4_t a = qwen_iq2_rows_partial(w, v);
+-            const int32x4_t b = qwen_iq2_rows_partial(w + nb, v);
+-            const int32x4_t c = qwen_iq2_rows_partial(w + 2 * nb, v);
+-            const int32x4_t d = qwen_iq2_rows_partial(w + 3 * nb, v);
++            const int32x4_t a = qwen_iq2_row_partial(w, v);
++            const int32x4_t b = qwen_iq2_row_partial(w + nb, v);
++            const int32x4_t c = qwen_iq2_row_partial(w + 2 * nb, v);
++            const int32x4_t d = qwen_iq2_row_partial(w + 3 * nb, v);
+             const int32x4_t dots = vpaddq_s32(vpaddq_s32(a, b), vpaddq_s32(c, d));
+             const float32x4_t scales = {qwen_iq2_row_scale(w, v), qwen_iq2_row_scale(w + nb, v),
+                                         qwen_iq2_row_scale(w + 2 * nb, v), qwen_iq2_row_scale(w + 3 * nb, v)};
+--- a/Scripts/Native/IQ2Shared.h
++++ b/Scripts/Native/IQ2Shared.h
+@@ -3,26 +3,6 @@
+ // activation pointers may coincide, but output buffers must be disjoint.
+ // Each input has nb blocks of 256 elements. Expert rows are contiguous.
+ #include "IQ2Rows.h"
+-
+-static inline int8x16_t qwen_iq2_xs_rows16(uint32_t q) {
+-    const int8x16_t x = vcombine_s8(vcreate_s8(iq2xs_grid[q & 511]),
+-                                     vcreate_s8(iq2xs_grid[(q >> 16) & 511]));
+-    const int8x16_t signs = vcombine_s8(vcreate_s8(qwen_iq2_pm[(q >> 9) & 127]),
+-                                         vcreate_s8(qwen_iq2_pm[q >> 25]));
+-    return vmulq_s8(x, signs);
+-}
+-
+-// One 32-bit load per pair of grid indices. Each SDOT has its own scale.
+-static inline int32x4_t qwen_iq2_xs_rows64(const uint16_t *x, const int8_t *y) {
+-    uint32_t v[4];
+-    memcpy(v, x, sizeof v);
+-    const int32x4_t z = vdupq_n_s32(0);
+-    const int32x4_t a = vdotq_s32(z, qwen_iq2_xs_rows16(v[0]), vld1q_s8(y));
+-    const int32x4_t b = vdotq_s32(z, qwen_iq2_xs_rows16(v[1]), vld1q_s8(y + 16));
+-    const int32x4_t c = vdotq_s32(z, qwen_iq2_xs_rows16(v[2]), vld1q_s8(y + 32));
+-    const int32x4_t d = vdotq_s32(z, qwen_iq2_xs_rows16(v[3]), vld1q_s8(y + 48));
+-    return vpaddq_s32(vpaddq_s32(a, b), vpaddq_s32(c, d));
+-}
+ 
+ static inline __attribute__((always_inline)) int32x4_t qwen_iq2_xs_partial(const block_iq2_xs *x,
+                                                                            const block_q8_K *y) {
+@@ -31,10 +11,10 @@
+     const uint8x16_t sc = vorrq_u8(vshlq_n_u8(vcombine_u8(parts.val[0], parts.val[1]), 1), vdupq_n_u8(1));
+     const int16x8_t sc0 = vreinterpretq_s16_u16(vmovl_u8(vget_low_u8(sc)));
+     const int16x8_t sc1 = vreinterpretq_s16_u16(vmovl_high_u8(sc));
+-    const int32x4_t a = qwen_iq2_xs_rows64(x->qs, y->qs);
+-    const int32x4_t b = qwen_iq2_xs_rows64(x->qs + 8, y->qs + 64);
+-    const int32x4_t c = qwen_iq2_xs_rows64(x->qs + 16, y->qs + 128);
+-    const int32x4_t d = qwen_iq2_xs_rows64(x->qs + 24, y->qs + 192);
++    const int32x4_t a = qwen_iq2_xs64(x->qs, y->qs);
++    const int32x4_t b = qwen_iq2_xs64(x->qs + 8, y->qs + 64);
++    const int32x4_t c = qwen_iq2_xs64(x->qs + 16, y->qs + 128);
++    const int32x4_t d = qwen_iq2_xs64(x->qs + 24, y->qs + 192);
+     const int32x4_t lo = vmlaq_s32(vmulq_s32(a, vmovl_s16(vget_low_s16(sc0))), b, vmovl_high_s16(sc0));
+     const int32x4_t hi = vmlaq_s32(vmulq_s32(c, vmovl_s16(vget_low_s16(sc1))), d, vmovl_high_s16(sc1));
+     return vaddq_s32(lo, hi);
+--- a/Scripts/Native/SmallOps.h
++++ b/Scripts/Native/SmallOps.h
+@@ -133,7 +133,7 @@
+ static bool qwen_cont_conv(struct ggml_tensor *z, const struct ggml_compute_params *p) {
+     const struct ggml_tensor *x = z->src[0];
+     const int64_t n = z->ne[0];
+-    if (((n < 4 || n > 7) && (n < 10 || n > 13)) ||
++    if ((n != 4 && n != 5 && n != 10 && n != 11) ||
+         !qwen_compact(z, (int)n, 8192, 1) || !x || x->op != GGML_OP_TRANSPOSE ||
+         x->type != GGML_TYPE_F32 || !ggml_are_same_shape(x,z) ||
+         x->nb[1] != sizeof(float) || x->nb[0] % sizeof(float) || x->nb[0] < 8192*sizeof(float) ||
+@@ -156,12 +156,8 @@
+     switch (n) {
+         QWEN_CONT_COLUMNS(4);
+         QWEN_CONT_COLUMNS(5);
+-        QWEN_CONT_COLUMNS(6);
+-        QWEN_CONT_COLUMNS(7);
+         QWEN_CONT_COLUMNS(10);
+         QWEN_CONT_COLUMNS(11);
+-        QWEN_CONT_COLUMNS(12);
+-        QWEN_CONT_COLUMNS(13);
+     }
+ #undef QWEN_CONT_COLUMNS
+     return true;
+--- a/Tests/IQ2Shared.cpp
++++ b/Tests/IQ2Shared.cpp
+@@ -88,12 +88,6 @@
+ }
+ 
+ int main() {
+-    for (int i = 0; i < 128; ++i) {
+-        if (qwen_iq2_pm[i] != (ksigns64[i] | 0x0101010101010101ULL)) {
+-            std::fprintf(stderr, "Incorrect IQ2 signs for mask %d\n", i);
+-            return 1;
+-        }
+-    }
+     return check<block_iq2_xxs>("IQ2_XXS", 2) || check<block_iq2_xxs>("IQ2_XXS", 8) ||
+            check<block_iq2_xs>("IQ2_XS", 2) || check<block_iq2_xs>("IQ2_XS", 3) ||
+            check<block_iq2_xxs>("IQ2_XXS", 3);
+--- a/Tests/SmallOps.cpp
++++ b/Tests/SmallOps.cpp
+@@ -216,7 +216,7 @@
+                 routing(t, threads, kind, optimized);
+         }
+         floating(2, threads, 513, 3);
+-        for (int columns : {3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14}) {
++        for (int columns : {3, 4, 5, 6, 10, 11, 12}) {
+             conv_rows(threads, columns, 8192, 0);
+             conv_rows(threads, columns, 8192, 13);
+         }
+--- a/Tests/RMSRows.cpp
++++ b/Tests/RMSRows.cpp
+@@ -78,7 +78,7 @@
+     for (int i=c.workers-1; i>=0; --i) {
+         invoke(y, i, c.ref);
+         for (int row=0; row<rows; ++row) {
+-            int owner = expect_pair ? row % 8 : (row % c.channels) % c.workers;
++            int owner = expect_pair ? row : (row % c.channels) % c.workers;
+             if (owner != i) continue;
+             size_t pos = guard + pitch * row;
+             std::copy_n(expected.data() + pos, c.width, initial.data() + pos);
+@@ -92,16 +92,16 @@
+     if (expect_pair) ++distributed; else ++fallback;
+ }
+ 
+-void alias_case(bool overlap_weight, int shift, int tokens) {
++void alias_case(bool overlap_weight, int shift) {
+     // In the original traversal worker 4 is idle. Exercise only that
+     // worker to avoid asking the unmodified code to execute unsafe copies.
+-    Storage backing(2048 * 48), extra(2048 * 16);
++    Storage backing(2048 * 32), extra(2048 * 8);
+     generate(backing); generate(extra);
+     auto before = backing;
+     auto *output = backing.data() + 2048 * 12;
+-    auto input = make_tensor(overlap_weight ? extra.data() : output + shift, 2048, 4, tokens);
++    auto input = make_tensor(overlap_weight ? extra.data() : output + shift, 2048, 4, 2);
+     auto weight = make_tensor(overlap_weight ? output + shift : extra.data(), 2048, 4, 1);
+-    auto rms = make_tensor(output, 2048, 4, tokens), mul = rms;
++    auto rms = make_tensor(output, 2048, 4, 2), mul = rms;
+     rms.src[0] = &input; mul.src[0] = &rms; mul.src[1] = &weight;
+     ggml_compute_params p = {};
+     p.ith = 4; p.nth = 8;
+@@ -123,18 +123,8 @@
+         if (reverse && weights != 2) continue;
+         Case c; c.weight_tokens = weights; c.reverse = reverse;
+         for (float eps : {1e-4f, 1e-6f, 1e-7f, 1e-12f}) run(c, optimized, eps);
+-        for (int n : {3,4}) {
+-            auto d = c; d.tokens = n;
+-            if (weights == 2) d.weight_tokens = n;
+-            for (float eps : {1e-4f, 1e-6f, 1e-7f, 1e-12f}) run(d, optimized, eps);
+-            auto bad = d; bad.pad_x = 1; run(bad, false, 1e-5f);
+-            bad = d; bad.pad_y = 1; run(bad, false, 1e-5f);
+-            bad = d; bad.ref = true; run(bad, false, 1e-5f);
+-            bad = d; bad.workers = 4; run(bad, false, 1e-5f);
+-            if (weights) { bad = d; bad.pad_w = 1; run(bad, false, 1e-5f); }
+-        }
+         for (int n : {1,3,4,7,9}) { auto d=c; d.workers=n; run(d,false,1e-6f); }
+-        for (int n : {1,5}) { auto d=c; d.tokens=n; d.weight_tokens=weights ? 1 : 0; d.reverse=false; run(d,false,1e-5f); }
++        for (int n : {1,3}) { auto d=c; d.tokens=n; d.weight_tokens=weights ? 1 : 0; d.reverse=false; run(d,false,1e-5f); }
+         auto d=c; d.width=128; run(d,false,1e-6f);
+         d=c; d.channels=3; run(d,false,1e-6f);
+         d=c; d.pad_x=7; run(d,false,1e-6f);
+@@ -143,7 +133,7 @@
+         d=c; d.ref=true; run(d,false,1e-6f);
+     }
+     for (bool w : {false,true}) for (int delta : {0,1,-1,2048,-2048,16383})
+-        for (int t : {2,3,4}) alias_case(w,delta,t);
++        alias_case(w,delta);
+     std::fprintf(stderr, "RMS rows: %zu distributed, %zu fallback, %zu alias checks, %zu FP32 results\n",
+                  distributed, fallback, aliases, values);
+ }

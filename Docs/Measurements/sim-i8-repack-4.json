@@ -1,0 +1,80 @@
+[
+  {
+    "question": "请只用一个数字回答，2 加 3 等于几？",
+    "id": "A887F9BA-B1F3-4CC9-8FC8-3B0AA846FE77",
+    "answer": "5",
+    "model": "Qwen4-35B-A3B",
+    "note": "CPU + 权重重排 · 4 线程 · 输入 38 · 输出 1",
+    "resources": {
+      "footprint": 1683337168,
+      "available": 0,
+      "peakFootprint": 1686138832,
+      "thermal": 0,
+      "resident": 5745590272,
+      "residentPeak": 5745655808
+    },
+    "usage": {
+      "user": 15,
+      "prefillSeconds": 1.6999344583309721,
+      "cached": 0,
+      "output": 1,
+      "firstTokenSeconds": 2.596823374999076,
+      "decodeSeconds": 0,
+      "input": 38,
+      "totalSeconds": 2.6580926249989716,
+      "setupSeconds": 0.8965305416677438
+    }
+  },
+  {
+    "id": "17E9BE7C-3267-4481-A3DE-66F4E554ABDA",
+    "usage": {
+      "input": 37,
+      "output": 64,
+      "prefillSeconds": 1.3007010416658886,
+      "totalSeconds": 4.6044300833345915,
+      "user": 14,
+      "setupSeconds": 0.029769875000056345,
+      "decodeSeconds": 3.273597333332873,
+      "cached": 0,
+      "firstTokenSeconds": 1.3307832083337416
+    },
+    "resources": {
+      "available": 0,
+      "resident": 6912884736,
+      "residentPeak": 6913130496,
+      "peakFootprint": 1686433792,
+      "thermal": 0,
+      "footprint": 1685991424
+    },
+    "answer": "晨雾未散，湖面如一面被遗忘的镜子，薄薄地铺在水面上。远处的山影只余一抹淡墨，近处的芦苇微微泛白，像谁用软笔轻轻点过。水波极轻，偶尔一条鱼跃出，划开一道细痕，又迅速",
+    "model": "Qwen4-35B-A3B",
+    "question": "请用中文描写清晨的湖面，写一段约两百字的散文。",
+    "note": "CPU + 权重重排 · 4 线程 · 输入 37 · 输出 64 · 19.2 tok/s · 达到回复上限"
+  },
+  {
+    "question": "周末，小林准备和两位朋友去郊区徒步。他们计划周六早上七点在地铁站集合，乘车前往山脚，九点开始登山，下午三点原路返回。路线全长十二公里，路上没有商店，需要自带午饭和饮用水。天气预报显示中午可能下雨，山顶比市区低五度。小林已经下载了离线地图，朋友会带充电宝、急救包和备用手电。出发前他们会再次确认天气，遇到雷雨就推迟行程。\n请根据上面的计划列出出发前需要做的准备。",
+    "answer": "# 出发前准备清单\n\n## 一、物资准备\n\n**食物与饮水**\n- 自备午饭（建议高热量、不易变质的食物，如三明治、能量棒、坚果）\n- 饮用水（路线全长12公里，中途无补给，需带足量水）",
+    "model": "Qwen4-35B-A3B",
+    "id": "86523ED8-BB10-4202-9C6D-F619D8047879",
+    "resources": {
+      "footprint": 1660137496,
+      "thermal": 0,
+      "residentPeak": 8316076032,
+      "peakFootprint": 1687318528,
+      "resident": 8315404288,
+      "available": 0
+    },
+    "usage": {
+      "prefillSeconds": 4.391094916667498,
+      "cached": 0,
+      "firstTokenSeconds": 4.4231819583328615,
+      "output": 64,
+      "totalSeconds": 7.7691096249982365,
+      "input": 130,
+      "setupSeconds": 0.03170916666567791,
+      "user": 107,
+      "decodeSeconds": 3.345889583331882
+    },
+    "note": "CPU + 权重重排 · 4 线程 · 输入 130 · 输出 64 · 18.8 tok/s · 达到回复上限"
+  }
+]

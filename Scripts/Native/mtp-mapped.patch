@@ -1,0 +1,18 @@
+--- a/ggml/src/ggml-cpu/repack.cpp
++++ b/ggml/src/ggml-cpu/repack.cpp
+@@ -5100,3 +5100,15 @@
+ static const ggml::cpu::tensor_traits * ggml_repack_get_optimal_repack_type(const struct ggml_tensor * cur) {
++    // Qwen4 35B IQ1_S + Q4_K NextN, arm64 simulator.
++    // Leave the three routed projections in their file-backed layout.
++    // Dense weights, including the shared FFN, still use CPU_REPACK.
++    if (cur->type == GGML_TYPE_Q4_K && cur->ne[2] == 256 && cur->ne[3] == 1 &&
++            ((cur->ne[0] == 2048 && cur->ne[1] == 512) ||
++             (cur->ne[0] == 512 && cur->ne[1] == 2048)) &&
++            (std::strcmp(cur->name, "blk.40.ffn_gate_exps.weight") == 0 ||
++             std::strcmp(cur->name, "blk.40.ffn_up_exps.weight") == 0 ||
++             std::strcmp(cur->name, "blk.40.ffn_down_exps.weight") == 0)) {
++        return nullptr;
++    }
++
+     // instance for Q1_0
+     static const ggml::cpu::repack::tensor_traits<block_q1_0, 4, 4, GGML_TYPE_Q8_0> q1_0_4x4_q8_0;

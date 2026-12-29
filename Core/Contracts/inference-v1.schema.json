@@ -1,0 +1,211 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Nuvex inference v1",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/request"
+    },
+    {
+      "$ref": "#/$defs/result"
+    }
+  ],
+  "$defs": {
+    "request": {
+      "type": "object",
+      "required": [
+        "model",
+        "history",
+        "prompt",
+        "parameters",
+        "backendOptions"
+      ],
+      "properties": {
+        "model": {
+          "type": "object",
+          "required": [
+            "id",
+            "format"
+          ],
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "format": {
+              "type": "string"
+            },
+            "location": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uri"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "architecture": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        },
+        "history": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "question",
+              "answer"
+            ],
+            "properties": {
+              "question": {
+                "type": "string"
+              },
+              "answer": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "prompt": {
+          "type": "string"
+        },
+        "parameters": {
+          "type": "object",
+          "required": [
+            "contextTokens",
+            "maxOutputTokens",
+            "temperature"
+          ],
+          "properties": {
+            "contextTokens": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "maxOutputTokens": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "temperature": {
+              "type": "number",
+              "minimum": 0
+            },
+            "seed": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 4294967295
+            }
+          }
+        },
+        "backendOptions": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": {
+              "type": [
+                "boolean",
+                "integer",
+                "number",
+                "string"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "result": {
+      "type": "object",
+      "required": [
+        "text",
+        "usage",
+        "finishReason",
+        "omittedTurns",
+        "diagnostics"
+      ],
+      "properties": {
+        "text": {
+          "type": "string"
+        },
+        "usage": {
+          "type": "object",
+          "required": [
+            "userTokens",
+            "inputTokens",
+            "cachedTokens",
+            "outputTokens",
+            "setupSeconds",
+            "prefillSeconds",
+            "firstTokenSeconds",
+            "decodeSeconds",
+            "totalSeconds"
+          ],
+          "properties": {
+            "userTokens": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "inputTokens": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "cachedTokens": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "outputTokens": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "setupSeconds": {
+              "type": "number",
+              "minimum": 0
+            },
+            "prefillSeconds": {
+              "type": "number",
+              "minimum": 0
+            },
+            "firstTokenSeconds": {
+              "type": "number",
+              "minimum": 0
+            },
+            "decodeSeconds": {
+              "type": "number",
+              "minimum": 0
+            },
+            "totalSeconds": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        },
+        "finishReason": {
+          "enum": [
+            "stop",
+            "length"
+          ]
+        },
+        "omittedTurns": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "diagnostics": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "contentEncoding": "base64"
+          }
+        }
+      }
+    }
+  }
+}

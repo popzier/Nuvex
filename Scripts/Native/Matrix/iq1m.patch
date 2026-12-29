@@ -1,0 +1,37 @@
+--- a/IQ1Rows.h
++++ b/IQ1Rows.h
+@@ -161,6 +161,15 @@
+     for (int r = full; r < nr; ++r) dst[r] = qwen_iq1_m_dot(8, x + r * 8, y);
+ }
+ 
++#if defined(__ARM_FEATURE_MATMUL_INT8)
++#include "IQ1Matrix.h"
++void qwen_iq1_m_shared(int nr, float *dst0, float *dst1, const void *vx, const void *vy0, const void *vy1) {
++    dispatch_once_f(&qwen_iq1m_once, NULL, qwen_iq1m_init);
++    const void *in[2] = {vy0, vy1};
++    float *dst[2] = {dst0, dst1};
++    qwen_iq1_m_matrix(nr, 2, dst, (const block_iq1_m *)vx, in);
++}
++#else
+ // Two tokens selected this expert. Inlining both calls with the same weight
+ // pointer lets Clang reuse the grid lookup and scale extraction across SDOTs.
+ void qwen_iq1_m_shared(int nr, float *dst0, float *dst1, const void *vx, const void *vy0, const void *vy1) {
+@@ -186,3 +195,4 @@
+         dst1[r] = vget_lane_f32(sum, 1);
+     }
+ }
++#endif
+--- a/IQ1Multi.h
++++ b/IQ1Multi.h
+@@ -130,6 +130,11 @@
+ 
+ void qwen_iq1_m_multi(int nr, int count, float *const dst[], const void *vx, const void *const vy[]) {
+     dispatch_once_f(&qwen_iq1m_once, NULL, qwen_iq1m_init);
++#if defined(__ARM_FEATURE_MATMUL_INT8)
++    if (count == 3) qwen_iq1_m_matrix(nr, 3, dst, (const block_iq1_m *)vx, vy);
++    if (count == 4) qwen_iq1_m_matrix(nr, 4, dst, (const block_iq1_m *)vx, vy);
++#else
+     if (count == 3) qwen_iq1_m_same(nr, 3, dst, vx, vy);
+     if (count == 4) qwen_iq1_m_same(nr, 4, dst, vx, vy);
++#endif
+ }

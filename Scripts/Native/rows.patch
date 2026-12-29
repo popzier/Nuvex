@@ -1,0 +1,98 @@
+--- a/ggml/src/ggml-cpu/ggml-cpu.c
++++ b/ggml/src/ggml-cpu/ggml-cpu.c
+@@ -1733,6 +1733,7 @@
+ #if defined(__APPLE__) && defined(__aarch64__)
+ #include <TargetConditionals.h>
+ #if TARGET_OS_SIMULATOR
++#define QWEN_SIM_IQ2_ROWS 1
+ #include "BatchExperts.h"
+ #define QWEN_SIM_MOE_BATCH 1
+ #endif
+@@ -3283,6 +3284,7 @@
+ #if TARGET_OS_SIMULATOR
+ #include "GateUp.h"
+ #include "DeltaState.h"
++#include "SmallOps.h"
+ #define QWEN_SIM_GATE_UP 1
+ #endif
+ #endif
+@@ -3305,6 +3307,9 @@
+     }
+ #endif
+ #if defined(QWEN_SIM_GATE_UP)
++    if (node->op == GGML_OP_ARGSORT && qwen_router_top8(cgraph, node_n, params)) {
++        return 1;
++    }
+     if (node->op == GGML_OP_GATED_DELTA_NET && qwen_delta_state(cgraph, node_n, params)) {
+         return 3;
+     }
+@@ -3366,6 +3371,11 @@
+     for (int node_n = 0; node_n < cgraph->n_nodes && atomic_load_explicit(&tp->abort, memory_order_relaxed) != node_n; node_n++) {
+         struct ggml_tensor * node = cgraph->nodes[node_n];
+ 
++#if defined(QWEN_SIM_GATE_UP)
++        // Empty outputs already return immediately in ggml_compute_forward.
++        // Preserve polling frequency when the caller supplied an abort hook.
++        if (!cplan->use_ref && !cplan->abort_callback && ggml_is_empty(node)) continue;
++#endif
+         if (ggml_op_is_empty(node->op)) {
+             // skip NOPs
+             continue;
+@@ -3380,6 +3390,10 @@
+         const int n_fused = ggml_cpu_try_fuse_ops(cgraph, node_n, &params, cplan);
+         if (n_fused > 0) {
+             node_n += n_fused;
++#if defined(QWEN_SIM_GATE_UP)
++        } else if (!cplan->use_ref && qwen_small_forward(node, &params)) {
++            // Computed a single node, keep the normal poll and barrier.
++#endif
+         } else {
+             ggml_compute_forward(&params, node);
+         }
+--- a/ggml/src/ggml-cpu/arch/arm/quants.c
++++ b/ggml/src/ggml-cpu/arch/arm/quants.c
+@@ -20,7 +20,7 @@
+ #if TARGET_OS_SIMULATOR
+ #include "ExpertDot.h"
+ #include "IQ1S.h"
+-#include "IQ2.h"
++#include "IQ2Rows.h"
+ #define QWEN_SIM_EXPERT_DOT 1
+ #endif
+ #endif
+--- a/src/llama-graph.cpp
++++ b/src/llama-graph.cpp
+@@ -2840,12 +2840,12 @@
+     const uint32_t n_expert_used_il = hparams.n_expert_used(il);
+ #if defined(QWEN_SIM_MOE_SUM)
+     // Keep the weighted expert tensor intact. Collapse just the seven ADDs
+-    // into a single CPU node on the one-token Qwen4 graph.
+-    if (arch == LLM_ARCH_QWEN4EXP && ubatch.n_tokens == 1 && n_tokens == 1 &&
++    // into a single CPU node on small Qwen4 batches, including cropped rows.
++    if (arch == LLM_ARCH_QWEN4EXP && ubatch.n_tokens <= 8 && n_tokens <= ubatch.n_tokens &&
+             n_expert_used_il == 8 && qwen_moe_sum::supports(experts, n_embd, n_tokens) &&
+             sched && backend_cpu && ggml_backend_sched_get_n_backends(sched) == 1 &&
+             ggml_backend_sched_get_backend(sched, 0) == backend_cpu) {
+-        ggml_tensor * sum = ggml_custom_4d(ctx0, GGML_TYPE_F32, n_embd, 1, 1, 1,
++        ggml_tensor * sum = ggml_custom_4d(ctx0, GGML_TYPE_F32, n_embd, n_tokens, 1, 1,
+                 &experts, 1, qwen_moe_sum::compute, GGML_N_TASKS_MAX, nullptr);
+         ggml_build_forward_expand(gf, sum);
+         cb(sum, "ffn_moe_out", il);
+--- a/ggml/src/ggml-cpu/repack.cpp
++++ b/ggml/src/ggml-cpu/repack.cpp
+@@ -53,4 +53,5 @@
+ #if defined(__APPLE__) && defined(__aarch64__) && defined(__ARM_FEATURE_DOTPROD)
+ #include <TargetConditionals.h>
+ #if TARGET_OS_SIMULATOR
++#include "SingleQ8.h"
+ #include "SingleQ4.h"
+@@ -4465,3 +4466,9 @@
+ template <> void gemv<block_q8_0, 8, 4, GGML_TYPE_Q8_0>(int n, float * s, size_t bs, const void * vx, const void * vy, int nr, int nc) {
++#if defined(QWEN_SIM_SINGLE)
++    if (nr == 1 && n % QK8_0 == 0 && nc % 4 == 0) {
++        qwen_single8::multiply(n, s, vx, vy, nc);
++        return;
++    }
++#endif
+     ggml_gemv_q8_0_4x8_q8_0(n, s, bs, vx, vy, nr, nc);
+ }

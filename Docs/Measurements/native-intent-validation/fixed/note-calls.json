@@ -1,0 +1,44 @@
+[
+  {
+    "usage": {
+      "setupSeconds": 0.1191497916879598,
+      "cached": 0,
+      "user": 1110,
+      "input": 1129,
+      "decodeSeconds": 5.34999754166347,
+      "firstTokenSeconds": 21.911121666664258,
+      "totalSeconds": 27.294779666670365,
+      "output": 157,
+      "prefillSeconds": 21.79171354166465
+    },
+    "cutShort": false,
+    "backend": "cpu",
+    "file": "qwen2.5-coder-3b-instruct-q4_k_m.gguf",
+    "context": 4096,
+    "answer": "```js\n// @icon star.fill aqua\n\nconst message = State(\"message\", \"\");\nconst savedMessages = State(\"savedMessages\", []);\n\nfunction render() {\n  return VStack({spacing: 12, children: [\n    TextField(\"留言\", {value: message.value, onChange: v => message.value = v}),\n    Button(\"保存\", {onTap: () => {\n      savedMessages.value.push(message.value);\n      message.value = \"\";\n    }}),\n    List({items: savedMessages.value.map((msg, index) => ({\n      key: index,\n      children: [\n        Text(msg, {font: 'title', fontSize: 26, bold: true, color: 'blue'}),\n        Divider()\n      ])\n    }))}\n  ]});\n}\n```",
+    "model": "Qwen2.5-Coder-3B-Instruct",
+    "temperature": 0,
+    "threads": 4
+  },
+  {
+    "answer": "```js\n// @icon star.fill aqua\n\nconst field = State(\"message\", \"\");\nconst b = State(\"show\", false);\n\nfunction render() {\n  return VStack({spacing: 12, children: [\n    TextField(\"留言\", {value: field.value, onChange: v => field.value = v}),\n    Button(\"保存\", {onTap: save}),\n    b.value ? Card({children: [\n      Text(field.value, {font: 'title', fontSize: 26, bold: true, color: 'blue'}),\n      Divider(),\n      Text(\"保存时间\", {font: 'body', fontSize: 16, color: 'gray'}),\n      Text(new Date().toLocaleString(), {font: 'body', fontSize: 16, color: 'gray'})\n    ]}) : null\n  ]});\n}\n\nfunction save() {\n  b.value = true;\n}\n```",
+    "backend": "cpu",
+    "usage": {
+      "decodeSeconds": 6.494229875010205,
+      "totalSeconds": 28.94925737500307,
+      "output": 184,
+      "cached": 0,
+      "prefillSeconds": 22.395514083327726,
+      "setupSeconds": 0.022827500011771917,
+      "firstTokenSeconds": 22.418586624989985,
+      "user": 1129,
+      "input": 1148
+    },
+    "temperature": 0,
+    "context": 4096,
+    "file": "qwen2.5-coder-3b-instruct-q4_k_m.gguf",
+    "cutShort": false,
+    "model": "Qwen2.5-Coder-3B-Instruct",
+    "threads": 4
+  }
+]

@@ -1,0 +1,117 @@
+--- a/IQ1Multi.h
++++ b/IQ1Multi.h
+@@ -6,6 +6,106 @@
+ // Each FP32 lane follows the original eight serial block FMAs.
+ void qwen_iq1_s_multi(int nr, int count, float *const dst[], const void *vx, const void *const vy[]);
+ 
++#if defined(__ARM_FEATURE_MATMUL_INT8)
++static inline __attribute__((always_inline)) uint8x16x4_t qwen_iq1_s_grid_indices(const block_iq1_s *x) {
++    const uint16x8_t h = vld1q_u16(x->qh);
++    const uint16x8_t sign = vreinterpretq_u16_s16(vshrq_n_s16(vreinterpretq_s16_u16(h), 15));
++    // Each word stores four 3-bit high fields and one shared sign.
++    // Place the first pair in bits 0..2 and 8..10, then repeat for the second.
++    const uint16x8_t h2 = vshrq_n_u16(h, 6);
++    const uint16x8_t first = vbslq_u16(vdupq_n_u16(0x0707), vsliq_n_u16(h, h, 5), sign);
++    const uint16x8_t second = vbslq_u16(vdupq_n_u16(0x0707), vsliq_n_u16(h2, h2, 5), sign);
++    const uint16x8x2_t high = vzipq_u16(first, second);
++    const uint8x16x2_t q0 = vzipq_u8(vld1q_u8(x->qs), vreinterpretq_u8_u16(high.val[0]));
++    const uint8x16x2_t q1 = vzipq_u8(vld1q_u8(x->qs + 16), vreinterpretq_u8_u16(high.val[1]));
++    return (uint8x16x4_t){{q0.val[0], q0.val[1], q1.val[0], q1.val[1]}};
++}
++
++static inline __attribute__((always_inline)) void qwen_iq1_s_same(int nr, int count, float *const dst[],
++                                                                  const void *vx, const void *const vy[]) {
++    if (nr <= 0)
++        return;
++    const block_iq1_s *x = (const block_iq1_s *)vx;
++    const block_q8_K *y[4];
++    for (int t = 0; t < count; ++t)
++        y[t] = (const block_q8_K *)vy[t];
++    // There are always 3 or 4 slots. The second 8-byte input in the
++    // final pair repeats slot 2 when no fourth slot exists.
++    enum { pairs = 2 };
++    const uint64_t mask = 2 * NGRID_IQ1S - 1;
++    // Reuse 8 KiB of transposed inputs across all output channels.
++    int8x16_t packed[8][32][2];
++    float32x4_t yd[8][2];
++    for (int i = 0; i < 8; ++i)
++        for (int p = 0; p < pairs; ++p) {
++            const block_q8_K *a = y[2 * p] + i, *b = y[2 * p + 1 < count ? 2 * p + 1 : 2 * p] + i;
++            yd[i][p] = (float32x4_t){a->d, a->d, b->d, b->d};
++            for (int j = 0; j < 16; ++j) {
++                const int64x2_t l = vreinterpretq_s64_s8(vld1q_s8(a->qs + 16 * j));
++                const int64x2_t h = vreinterpretq_s64_s8(vld1q_s8(b->qs + 16 * j));
++                packed[i][2 * j][p] = vreinterpretq_s8_s64(vzip1q_s64(l, h));
++                packed[i][2 * j + 1][p] = vreinterpretq_s8_s64(vzip2q_s64(l, h));
++            }
++        }
++    int r = 0;
++    for (; r + 1 < nr; r += 2) {
++        float32x4_t sums[2] = {vdupq_n_f32(0), vdupq_n_f32(0)};
++#pragma clang loop unroll(disable)
++        for (int i = 0; i < 8; ++i) {
++            const block_iq1_s *w = x + 8 * r + i;
++            const uint8x16x4_t ia = qwen_iq1_s_grid_indices(w), ib = qwen_iq1_s_grid_indices(w + 8);
++            const uint16x8_t a = vld1q_u16(w->qh), b = vld1q_u16((w + 8)->qh);
++            const uint16x8_t sa = vorrq_u16(vandq_u16(vshrq_n_u16(a, 11), vdupq_n_u16(14)), vdupq_n_u16(1));
++            const uint16x8_t sb = vorrq_u16(vandq_u16(vshrq_n_u16(b, 11), vdupq_n_u16(14)), vdupq_n_u16(1));
++            // I8MM lanes are [y0*w0, y0*w1, y1*w0, y1*w1]. Interleave
++            // the odd integer scales in output order before duplication.
++            const uint16x8x2_t scales = vzipq_u16(sa, sb);
++            int32x4_t result[2] = {vdupq_n_s32(0), vdupq_n_s32(0)};
++#pragma clang loop unroll(full)
++            for (int k = 0; k < 8; ++k) {
++                uint64_t lo = vreinterpretq_u64_u8(ia.val[k / 2])[k % 2],
++                         hi = vreinterpretq_u64_u8(ib.val[k / 2])[k % 2];
++                __asm__("" : "+r"(lo));
++                __asm__("" : "+r"(hi));
++                int32x4_t dot[2] = {vdupq_n_s32(0), vdupq_n_s32(0)};
++#pragma clang loop unroll(full)
++                for (int j = 0; j < 4; ++j) {
++                    const int8x16_t v = vcombine_s8(qwen_iq1m_grid[(lo >> (16 * j)) & mask],
++                                                    qwen_iq1m_grid[(hi >> (16 * j)) & mask]);
++#pragma clang loop unroll(full)
++                    for (int p = 0; p < pairs; ++p)
++                        dot[p] = p == 1 && count == 3 ? vdotq_s32(dot[p], packed[i][4 * k + j][p], v)
++                                                      : vmmlaq_s32(dot[p], packed[i][4 * k + j][p], v);
++                }
++                // SDOT covers four inputs per lane. Pairwise addition
++                // joins the accumulated halves for each weight row.
++                if (count == 3)
++                    dot[1] = vpaddq_s32(dot[1], dot[1]);
++                const uint32_t pair = vreinterpretq_u32_u16(scales.val[k / 4])[k % 4];
++                const int32x4_t scale =
++                    vreinterpretq_s32_u32(vmovl_u16(vreinterpret_u16_u32(vdup_n_u32(pair))));
++#pragma clang loop unroll(full)
++                for (int p = 0; p < pairs; ++p)
++                    result[p] = vmlaq_s32(result[p], dot[p], scale);
++            }
++            // 256 * 128 * 9 * 15 fits in 24 bits. Keep the scale
++            // product and eight block FMAs in their original order.
++            const uint16x4_t h = {w[0].d, w[8].d, w[0].d, w[8].d};
++            const float32x4_t d = vcvt_f32_f16(vreinterpret_f16_u16(h));
++            for (int p = 0; p < pairs; ++p)
++                sums[p] = vfmaq_f32(sums[p], vmulq_f32(yd[i][p], d), vcvtq_n_f32_s32(result[p], 3));
++        }
++        for (int p = 0; p < pairs; ++p) {
++            vst1_f32(dst[2 * p] + r, vget_low_f32(sums[p]));
++            if (2 * p + 1 < count)
++                vst1_f32(dst[2 * p + 1] + r, vget_high_f32(sums[p]));
++        }
++    }
++    if (r < nr)
++        for (int t = 0; t < count; ++t)
++            dst[t][r] = qwen_iq1_s_dot(8, x + 8 * r, y[t]);
++}
++#else
+ static inline __attribute__((always_inline)) void qwen_iq1_s_same(
+         int nr, int count, float *const dst[], const void *vx, const void *const vy[]) {
+     const block_iq1_s *x = (const block_iq1_s *)vx;
+@@ -64,6 +164,7 @@
+         if (count == 4) dst[3][r] = vgetq_lane_f32(sum, 3);
+     }
+ }
++#endif
+ 
+ void qwen_iq1_s_multi(int nr, int count, float *const dst[], const void *vx, const void *const vy[]) {
+     dispatch_once_f(&qwen_iq1m_once, NULL, qwen_iq1m_init);

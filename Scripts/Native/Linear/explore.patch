@@ -1,0 +1,52 @@
+--- a/repack.cpp
++++ b/repack.cpp
+@@ -29,6 +29,7 @@
+ #include "PackedQ8.h"
+ #include "Depth.h"
+ #include "Team.h"
++#include "Worker.h"
+ #ifdef QWEN_TEST_PAIR
+ extern "C" void qwen_test_pair(int type);
+ #endif
+@@ -4775,6 +4776,9 @@
+             std::is_same_v<BLOC_TYPE, block_q5_K>) &&
+             NB_COLS == 8 && INTER_SIZE == 8 && PARAM_TYPE == GGML_TYPE_Q8_K;
+         if constexpr (q8pair || kpair) {
++#ifdef QWEN_LINEAR_TRIAL
++            if (!ith) ++qwen_linear::seen;
++#endif
+             if (!params->use_ref && nth == 8 && ne11 <= 4 && qwen_pair_rows(ne11, params) && ne12 == 1 && ne02 == 1 &&
+                     ne00 == ne10 && src1->type == GGML_TYPE_F32 && ggml_is_contiguous(src1) &&
+                     dst->type == GGML_TYPE_F32 && ggml_is_contiguous(dst) &&
+@@ -4794,11 +4798,30 @@
+                 }
+                 constexpr auto multiply = q8pair ? qwen_packed8::pair :
+                     (std::is_same_v<BLOC_TYPE, block_q4_K> ? qwen_multi4::pair : qwen_packed5::pair);
+-                const int chunks = ne01 <= 512 || ne10 <= 512 ? 8 : 32;
++
++                const bool linear = std::is_same_v<BLOC_TYPE,block_q4_K> &&
++                    ((ne10==2048 && (ne01==12288 || ne01==248320)) || (ne10==4096 && ne01==2048));
++#ifdef QWEN_LINEAR_TRIAL
++                if (!ith) {
++                    if (linear && qwen_linear::policy) ++qwen_linear::used;
++                }
++#endif
++                const int chunks = ne01 <= 512 || ne10 <= 512 ? 8 :
++                        #ifdef QWEN_LINEAR_CHUNKS
++                        (linear ? (qwen_linear::policy==1 ? 24 : qwen_linear::policy==2 ? 8 : qwen_linear::policy==3 ? 16 : 32) : 32);
++#else
++                        (linear && qwen_linear::policy == 3 ? 16 : 32);
++#endif
+                 const int64_t group = chunks == 8 ? NB_COLS : 32;
+                 const int64_t units = ne01 / group;
+                 if (chunks > 8 && ith == 0) ggml_threadpool_chunk_set(params->threadpool, 8);
+                 qwen_team_sync(params);
++                if (linear && qwen_linear::policy) {
++                    const auto kernel = ne11 == 2 ? qwen_linear::worker<2> :
++                                        ne11 == 3 ? qwen_linear::worker<3> : qwen_linear::worker<4>;
++                    kernel(params, ne10, ne01, src0->data, wdata, static_cast<float *>(dst->data), chunks);
++                    return;
++                }
+                 int task = ith;
+                 do {
+                     const int64_t begin = (units * task / chunks) * group;

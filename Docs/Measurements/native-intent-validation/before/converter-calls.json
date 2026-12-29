@@ -1,0 +1,44 @@
+[
+  {
+    "model": "Qwen2.5-Coder-3B-Instruct",
+    "answer": "```js\n// @icon thermometer.fill orange\n\nfunction render() {\n  return VStack({ spacing: 22, children: [\n    Icon(\"thermometer.fill\"),\n    Text(\"温度换算\", {font: \"title\"}),\n    TextField(\"摄氏温度\", {value: c.value, onChange: v => c.value = parseFloat(v)}),\n    Text(`${c.value}°C`, {fontSize: 60, bold: true}),\n    Text(`${(c.value * 9/5 + 32).toFixed(2)}°F`, {fontSize: 60, bold: true}),\n    ActionBar({children: [\n      Button(\"换算\", {onTap: () => c.value = parseFloat(c.value)}),\n      Button(\"重置\", {style: \"secondary\", onTap: () => c.value = 0})\n    ]})\n  ]})\n}\n```",
+    "context": 4096,
+    "backend": "cpu",
+    "threads": 4,
+    "cutShort": false,
+    "temperature": 0,
+    "file": "qwen2.5-coder-3b-instruct-q4_k_m.gguf",
+    "usage": {
+      "firstTokenSeconds": 25.71386237500701,
+      "prefillSeconds": 25.594375000015134,
+      "cached": 0,
+      "setupSeconds": 0.11925175000214949,
+      "decodeSeconds": 6.038839583343361,
+      "user": 1094,
+      "output": 182,
+      "totalSeconds": 31.78645937499823,
+      "input": 1113
+    }
+  },
+  {
+    "context": 4096,
+    "model": "Qwen2.5-Coder-3B-Instruct",
+    "cutShort": false,
+    "backend": "cpu",
+    "threads": 4,
+    "temperature": 0,
+    "answer": "```js\n// @icon thermometer.fill orange\n\nconst celsius = State(\"celsius\", 0)\nconst fahrenheit = State(\"fahrenheit\", 0)\n\nfunction render() {\n  return VStack({ spacing: 22, children: [\n    TextField(\"摄氏温度\", {value: celsius.value, onChange: v => celsius.value = v}),\n    Text(\"华氏温度\", {font: \"title\"}),\n    Text(fahrenheit.value, {fontSize: 60, bold: true}),\n    ActionBar({children: [\n      Button(\"转换\", {onTap: () => {\n        fahrenheit.value = celsius.value * 9/5 + 32;\n      }})\n    ]})\n  ]})\n}\n```",
+    "file": "qwen2.5-coder-3b-instruct-q4_k_m.gguf",
+    "usage": {
+      "setupSeconds": 0.023847500007832423,
+      "cached": 0,
+      "input": 1127,
+      "firstTokenSeconds": 21.83778212501784,
+      "totalSeconds": 26.951579791668337,
+      "user": 1108,
+      "output": 152,
+      "prefillSeconds": 21.813691374991322,
+      "decodeSeconds": 5.080401041661389
+    }
+  }
+]

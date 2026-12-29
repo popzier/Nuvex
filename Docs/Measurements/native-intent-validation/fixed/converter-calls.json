@@ -1,0 +1,44 @@
+[
+  {
+    "usage": {
+      "prefillSeconds": 22.490213291690452,
+      "user": 1126,
+      "setupSeconds": 0.11847058331477456,
+      "totalSeconds": 27.94941970834043,
+      "output": 149,
+      "cached": 0,
+      "input": 1145,
+      "firstTokenSeconds": 22.608923458319623,
+      "decodeSeconds": 5.303684041660745
+    },
+    "context": 4096,
+    "threads": 4,
+    "file": "qwen2.5-coder-3b-instruct-q4_k_m.gguf",
+    "model": "Qwen2.5-Coder-3B-Instruct",
+    "cutShort": false,
+    "temperature": 0,
+    "answer": "```js\n// @icon star.fill aqua\n\nconst celsius = State(\"celsius\", \"\");\nconst fahrenheit = State(\"fahrenheit\", \"\");\n\nfunction render() {\n  return VStack({spacing: 12, children: [\n    TextField(\"摄氏温度\", {value: celsius.value, onChange: v => celsius.value = v}),\n    Text(`华氏温度: ${fahrenheit.value.toFixed(2)}`, {font: 'title', fontSize: 26, bold: true, color: 'blue'}),\n    Button(\"转换\", {onTap: () => {\n      fahrenheit.value = (celsius.value * 9/5) + 32;\n    }})\n  ]});\n}\n```",
+    "backend": "cpu"
+  },
+  {
+    "answer": "```js\n// @icon star.fill aqua\n\nconst celsius = State(\"celsius\", \"\");\nconst fahrenheit = State(\"fahrenheit\", \"\");\n\nfunction render() {\n  return VStack({spacing: 12, children: [\n    TextField(\"摄氏温度\", {value: celsius.value, onChange: v => celsius.value = v}),\n    Button(\"转换\", {onTap: () => {\n      const f = celsius.value * 9 / 5 + 32;\n      fahrenheit.value = f.toFixed(2);\n    }}),\n    Text(fahrenheit.value, {font: 'title', fontSize: 26, bold: true, color: 'blue'})\n  ]});\n}\n```",
+    "threads": 4,
+    "temperature": 0,
+    "usage": {
+      "totalSeconds": 28.259874499985017,
+      "setupSeconds": 0.021460416668560356,
+      "output": 147,
+      "user": 1159,
+      "cached": 0,
+      "firstTokenSeconds": 23.093178666662425,
+      "input": 1178,
+      "decodeSeconds": 5.132180624990724,
+      "prefillSeconds": 23.071471416653367
+    },
+    "cutShort": false,
+    "context": 4096,
+    "model": "Qwen2.5-Coder-3B-Instruct",
+    "backend": "cpu",
+    "file": "qwen2.5-coder-3b-instruct-q4_k_m.gguf"
+  }
+]

@@ -1,0 +1,143 @@
+[
+  {
+    "record": "Docs/Measurements/coder-screen-mac/qwen352/round1.json",
+    "weightedDecodeTokensPerSecond": 88.30531360677864,
+    "rates": [
+      88.20983649913336,
+      86.29661487386296,
+      88.24112367249458,
+      89.67670534787305,
+      87.89115150316057
+    ],
+    "tasks": [
+      {
+        "task": "merge_intervals",
+        "source": "Docs/Measurements/coder-screen-mac/qwen352/round1/merge_intervals.py",
+        "passed": false,
+        "stage": "execute",
+        "exitCode": 1,
+        "error": "Traceback (most recent call last):\n  File \"<string>\", line 32, in <module>\n    check(xs==original, 'input mutated')\n    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<string>\", line 6, in check\n    if not condition: raise AssertionError(message)\n                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: input mutated\n"
+      },
+      {
+        "task": "LRUCache",
+        "source": "Docs/Measurements/coder-screen-mac/qwen352/round1/LRUCache.py",
+        "passed": true,
+        "checks": 813
+      },
+      {
+        "task": "top_k_frequent",
+        "source": "Docs/Measurements/coder-screen-mac/qwen352/round1/top_k_frequent.py",
+        "passed": true,
+        "checks": 210
+      },
+      {
+        "task": "RingBuffer",
+        "source": "Docs/Measurements/coder-screen-mac/qwen352/round1/RingBuffer.swift",
+        "passed": false,
+        "stage": "compile",
+        "error": ".build/qwen35/quality-qwen352/round1/RingBuffer.swift:16:40: error: type 'Element' has no member 'init'\n14 |         self.head = 0\n15 |         self.tail = 0\n16 |         self.buffer = Array(repeating: Element(), count: capacity)\n   |                                        `- error: type 'Element' has no member 'init'\n17 |     }\n18 |     \n\n.build/qwen35/quality-qwen352/round1/RingBuffer.swift:47:19: error: cannot assign to property: 'newBuffer' is a 'let' constant\n44 | extension RingBuffer {\n45 |     static func copy(from buffer: RingBuffer<Element>) -> RingBuffer<Element> {\n46 |         let newBuffer = RingBuffer(capacity: buffer.capacity)\n   |         `- note: change 'let' to 'var' to make it mutable\n47 |         newBuffer.head = buffer.head\n   |                   `- error: cannot assign to property: 'newBuffer' is a 'let' constant\n48 |         newBuffer.tail = buffer.tail\n49 |         newBuffer.buffer = Array(buffer.buffer)\n\n.build/qwen35/quality-qwen352/round1/RingBuffer.swift:48:19: error: cannot assign to property: 'newBuffer' is a 'let' constant\n44 | extension RingBuffer {\n45 |     static func copy(from buffer: RingBuffer<Element>) -> RingBuffer<Element> {\n46 |         let newBuffer = RingBuffer(capacity: buffer.capacity)\n   |         `- note: change 'let' to 'var' to make it mutable\n47 |         newBuffer.head = buffer.head\n48 |         newBuffer.tail = buffer.tail\n   |                   `- error: cannot assign to property: 'newBuffer' is a 'let' constant\n49 |         newBuffer.buffer = Array(buffer.buffer)\n50 |         return newBuffer\n\n.build/qwen35/quality-qwen352/round1/RingBuffer.swift:49:19: error: cannot assign to property: 'newBuffer' is a 'let' constant\n44 | extension RingBuffer {\n45 |     static func copy(from buffer: RingBuffer<Element>) -> RingBuffer<Element> {\n46 |         let newBuffer = RingBuffer(capacity: buffer.capacity)\n   |         `- note: change 'let' to 'var' to make it mutable\n47 |         newBuffer.head = buffer.head\n48 |         newBuffer.tail = buffer.tail\n49 |         newBuffer.buffer = Array(buffer.buffer)\n   |                   `- error: cannot assign to property: 'newBuffer' is a 'let' constant\n50 |         return newBuffer\n51 |     }\n"
+      },
+      {
+        "task": "binarySearch",
+        "source": "Docs/Measurements/coder-screen-mac/qwen352/round1/binarySearch.swift",
+        "passed": false,
+        "stage": "compile",
+        "error": ".build/qwen35/quality-qwen352/round1/binarySearch.swift:10:39: error: missing argument labels 'target:left:right:' in call\n 8 |         let mid = left + (right - left) / 2\n 9 |         if values[mid] == target {\n10 |             return findFirstOccurrence(values, target, left, right)\n   |                                       `- error: missing argument labels 'target:left:right:' in call\n11 |         } else if values[mid] < target {\n12 |             left = mid + 1\n"
+      }
+    ]
+  },
+  {
+    "record": "Docs/Measurements/coder-screen-mac/qwen352/round2.json",
+    "weightedDecodeTokensPerSecond": 81.97144968838481,
+    "rates": [
+      86.06874951342378,
+      77.73720211604116,
+      75.27882932676862,
+      78.80349083626919,
+      89.84397414504262
+    ],
+    "tasks": [
+      {
+        "task": "merge_intervals",
+        "source": "Docs/Measurements/coder-screen-mac/qwen352/round2/merge_intervals.py",
+        "passed": false,
+        "stage": "execute",
+        "exitCode": 1,
+        "error": "Traceback (most recent call last):\n  File \"<string>\", line 32, in <module>\n    check(xs==original, 'input mutated')\n    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<string>\", line 6, in check\n    if not condition: raise AssertionError(message)\n                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: input mutated\n"
+      },
+      {
+        "task": "LRUCache",
+        "source": "Docs/Measurements/coder-screen-mac/qwen352/round2/LRUCache.py",
+        "passed": true,
+        "checks": 813
+      },
+      {
+        "task": "top_k_frequent",
+        "source": "Docs/Measurements/coder-screen-mac/qwen352/round2/top_k_frequent.py",
+        "passed": true,
+        "checks": 210
+      },
+      {
+        "task": "RingBuffer",
+        "source": "Docs/Measurements/coder-screen-mac/qwen352/round2/RingBuffer.swift",
+        "passed": false,
+        "stage": "compile",
+        "error": ".build/qwen35/quality-qwen352/round2/RingBuffer.swift:16:40: error: type 'Element' has no member 'init'\n14 |         self.head = 0\n15 |         self.tail = 0\n16 |         self.buffer = Array(repeating: Element(), count: capacity)\n   |                                        `- error: type 'Element' has no member 'init'\n17 |     }\n18 |     \n\n.build/qwen35/quality-qwen352/round2/RingBuffer.swift:47:19: error: cannot assign to property: 'newBuffer' is a 'let' constant\n44 | extension RingBuffer {\n45 |     static func copy(from buffer: RingBuffer<Element>) -> RingBuffer<Element> {\n46 |         let newBuffer = RingBuffer(capacity: buffer.capacity)\n   |         `- note: change 'let' to 'var' to make it mutable\n47 |         newBuffer.head = buffer.head\n   |                   `- error: cannot assign to property: 'newBuffer' is a 'let' constant\n48 |         newBuffer.tail = buffer.tail\n49 |         newBuffer.buffer = Array(buffer.buffer)\n\n.build/qwen35/quality-qwen352/round2/RingBuffer.swift:48:19: error: cannot assign to property: 'newBuffer' is a 'let' constant\n44 | extension RingBuffer {\n45 |     static func copy(from buffer: RingBuffer<Element>) -> RingBuffer<Element> {\n46 |         let newBuffer = RingBuffer(capacity: buffer.capacity)\n   |         `- note: change 'let' to 'var' to make it mutable\n47 |         newBuffer.head = buffer.head\n48 |         newBuffer.tail = buffer.tail\n   |                   `- error: cannot assign to property: 'newBuffer' is a 'let' constant\n49 |         newBuffer.buffer = Array(buffer.buffer)\n50 |         return newBuffer\n\n.build/qwen35/quality-qwen352/round2/RingBuffer.swift:49:19: error: cannot assign to property: 'newBuffer' is a 'let' constant\n44 | extension RingBuffer {\n45 |     static func copy(from buffer: RingBuffer<Element>) -> RingBuffer<Element> {\n46 |         let newBuffer = RingBuffer(capacity: buffer.capacity)\n   |         `- note: change 'let' to 'var' to make it mutable\n47 |         newBuffer.head = buffer.head\n48 |         newBuffer.tail = buffer.tail\n49 |         newBuffer.buffer = Array(buffer.buffer)\n   |                   `- error: cannot assign to property: 'newBuffer' is a 'let' constant\n50 |         return newBuffer\n51 |     }\n"
+      },
+      {
+        "task": "binarySearch",
+        "source": "Docs/Measurements/coder-screen-mac/qwen352/round2/binarySearch.swift",
+        "passed": false,
+        "stage": "compile",
+        "error": ".build/qwen35/quality-qwen352/round2/binarySearch.swift:10:39: error: missing argument labels 'target:left:right:' in call\n 8 |         let mid = left + (right - left) / 2\n 9 |         if values[mid] == target {\n10 |             return findFirstOccurrence(values, target, left, right)\n   |                                       `- error: missing argument labels 'target:left:right:' in call\n11 |         } else if values[mid] < target {\n12 |             left = mid + 1\n"
+      }
+    ]
+  },
+  {
+    "record": "Docs/Measurements/coder-screen-mac/qwen352/round3.json",
+    "weightedDecodeTokensPerSecond": 90.81666855418094,
+    "rates": [
+      89.37595352215867,
+      93.56674547355153,
+      89.95906862385173,
+      90.70424779236933,
+      90.61852478801562
+    ],
+    "tasks": [
+      {
+        "task": "merge_intervals",
+        "source": "Docs/Measurements/coder-screen-mac/qwen352/round3/merge_intervals.py",
+        "passed": false,
+        "stage": "execute",
+        "exitCode": 1,
+        "error": "Traceback (most recent call last):\n  File \"<string>\", line 32, in <module>\n    check(xs==original, 'input mutated')\n    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<string>\", line 6, in check\n    if not condition: raise AssertionError(message)\n                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: input mutated\n"
+      },
+      {
+        "task": "LRUCache",
+        "source": "Docs/Measurements/coder-screen-mac/qwen352/round3/LRUCache.py",
+        "passed": true,
+        "checks": 813
+      },
+      {
+        "task": "top_k_frequent",
+        "source": "Docs/Measurements/coder-screen-mac/qwen352/round3/top_k_frequent.py",
+        "passed": true,
+        "checks": 210
+      },
+      {
+        "task": "RingBuffer",
+        "source": "Docs/Measurements/coder-screen-mac/qwen352/round3/RingBuffer.swift",
+        "passed": false,
+        "stage": "compile",
+        "error": ".build/qwen35/quality-qwen352/round3/RingBuffer.swift:16:40: error: type 'Element' has no member 'init'\n14 |         self.head = 0\n15 |         self.tail = 0\n16 |         self.buffer = Array(repeating: Element(), count: capacity)\n   |                                        `- error: type 'Element' has no member 'init'\n17 |     }\n18 |     \n\n.build/qwen35/quality-qwen352/round3/RingBuffer.swift:47:19: error: cannot assign to property: 'newBuffer' is a 'let' constant\n44 | extension RingBuffer {\n45 |     static func copy(from buffer: RingBuffer<Element>) -> RingBuffer<Element> {\n46 |         let newBuffer = RingBuffer(capacity: buffer.capacity)\n   |         `- note: change 'let' to 'var' to make it mutable\n47 |         newBuffer.head = buffer.head\n   |                   `- error: cannot assign to property: 'newBuffer' is a 'let' constant\n48 |         newBuffer.tail = buffer.tail\n49 |         newBuffer.buffer = Array(buffer.buffer)\n\n.build/qwen35/quality-qwen352/round3/RingBuffer.swift:48:19: error: cannot assign to property: 'newBuffer' is a 'let' constant\n44 | extension RingBuffer {\n45 |     static func copy(from buffer: RingBuffer<Element>) -> RingBuffer<Element> {\n46 |         let newBuffer = RingBuffer(capacity: buffer.capacity)\n   |         `- note: change 'let' to 'var' to make it mutable\n47 |         newBuffer.head = buffer.head\n48 |         newBuffer.tail = buffer.tail\n   |                   `- error: cannot assign to property: 'newBuffer' is a 'let' constant\n49 |         newBuffer.buffer = Array(buffer.buffer)\n50 |         return newBuffer\n\n.build/qwen35/quality-qwen352/round3/RingBuffer.swift:49:19: error: cannot assign to property: 'newBuffer' is a 'let' constant\n44 | extension RingBuffer {\n45 |     static func copy(from buffer: RingBuffer<Element>) -> RingBuffer<Element> {\n46 |         let newBuffer = RingBuffer(capacity: buffer.capacity)\n   |         `- note: change 'let' to 'var' to make it mutable\n47 |         newBuffer.head = buffer.head\n48 |         newBuffer.tail = buffer.tail\n49 |         newBuffer.buffer = Array(buffer.buffer)\n   |                   `- error: cannot assign to property: 'newBuffer' is a 'let' constant\n50 |         return newBuffer\n51 |     }\n"
+      },
+      {
+        "task": "binarySearch",
+        "source": "Docs/Measurements/coder-screen-mac/qwen352/round3/binarySearch.swift",
+        "passed": false,
+        "stage": "compile",
+        "error": ".build/qwen35/quality-qwen352/round3/binarySearch.swift:10:39: error: missing argument labels 'target:left:right:' in call\n 8 |         let mid = left + (right - left) / 2\n 9 |         if values[mid] == target {\n10 |             return findFirstOccurrence(values, target, left, right)\n   |                                       `- error: missing argument labels 'target:left:right:' in call\n11 |         } else if values[mid] < target {\n12 |             left = mid + 1\n"
+      }
+    ]
+  }
+]

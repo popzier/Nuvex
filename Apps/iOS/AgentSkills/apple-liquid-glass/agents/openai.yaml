@@ -1,0 +1,4 @@
+interface:
+  display_name: "Apple Liquid Glass"
+  short_description: "为 iPhone 原生页面规划内容层、悬浮操作和可访问的玻璃材质"
+  default_prompt: "使用 $apple-liquid-glass 设计或调整当前原生页面的操作区和内容层。"

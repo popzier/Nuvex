@@ -1,0 +1,63 @@
+--- a/ggml/src/ggml-cpu/ggml-cpu.c
++++ b/ggml/src/ggml-cpu/ggml-cpu.c
+@@ -15,6 +15,7 @@
+ #include "ggml.h"
+ #include "common.h"
+ #include "tiled/tiled.h"
++#include <TargetConditionals.h>
+ 
+ #if defined(_MSC_VER) || defined(__MINGW32__)
+ #include <malloc.h> // using malloc.h with MSC/MINGW
+@@ -1767,6 +1768,52 @@
+     // row groups
+     const int n_ids = ids->ne[0]; // n_expert_used
+     const int n_as  = ne02;       // n_expert
++#if TARGET_OS_SIMULATOR && defined(__aarch64__)
++    // On a single token, each selected expert has exactly one activation row.
++    // Share one work queue across all experts instead of scanning 256 lists.
++    if (!params->use_ref && n_ids == 8 && n_as == 256 &&
++        ids->type == GGML_TYPE_I32 && ggml_nrows(ids) == 1 &&
++        ne12 == 1 && ne13 == 1 && ne03 == 1 && ne10 == ne00 &&
++        ne0 == ne01 && ne1 == n_ids && ne2 == 1 && ne3 == 1 &&
++        ((ne00 == 2048 && ne01 == 512 && ne11 == 1) ||
++         (ne00 == 512 && ne01 == 2048 && ne11 == 8)) &&
++        (type == GGML_TYPE_IQ1_S || type == GGML_TYPE_IQ1_M ||
++         type == GGML_TYPE_IQ2_XXS || type == GGML_TYPE_IQ2_XS) &&
++        vec_dot_type == GGML_TYPE_Q8_K && src1->type == GGML_TYPE_F32 &&
++        dst->type == GGML_TYPE_F32 && dst->src[3] == NULL) {
++        const size_t stride = ggml_row_size(vec_dot_type, ne00);
++        GGML_ASSERT(params->wsize >= ne11 * stride);
++        char * quant = params->wdata;
++        for (int row = ith; row < ne11; row += nth) {
++            from_float((const float *) ((const char *) src1->data + row*nb11),
++                       quant + row*stride, ne00);
++        }
++        if (ith == 0) ggml_threadpool_chunk_set(params->threadpool, nth);
++        ggml_barrier(params->threadpool);
++        const int tiles = 4;
++        const int height = ne01/tiles;
++        const ggml_vec_dot_t dot = type_traits_cpu[type].vec_dot;
++        for (int k = ith; k < tiles*n_ids; k = ggml_threadpool_chunk_add(params->threadpool, 1)) {
++            const int id = k / tiles;
++            const int start = k % tiles * height;
++            int32_t expert;
++            memcpy(&expert, (const char *) ids->data + id*ids->nb[0], sizeof expert);
++            GGML_ASSERT(expert >= -1 && expert < n_as);
++            float * out = (float *) ((char *) dst->data + id*nb1) + start;
++            if (expert == -1) {
++                memset(out, 0, height * sizeof(float));
++                continue;
++            }
++            const char * w = (const char *) src0->data + (size_t)expert*nb02 + start*nb01;
++            const char * in = quant + (id % ne11)*stride;
++            for (int r = 0; r < height; ++r) {
++                dot(ne00, out + r, 0, w + r*nb01, 0, in, 0, 1);
++            }
++        }
++        return;
++    }
++#endif
++
+ 
+     void * wdata_cur = params->wdata;
+ 

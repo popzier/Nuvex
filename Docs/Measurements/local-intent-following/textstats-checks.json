@@ -1,0 +1,7 @@
+[
+  {
+    "outcome": "accepted",
+    "code": "const textInput = State(\"textInput\", \"\");\nconst totalCharCount = State(\"totalCharCount\", 0);\nconst nonSpaceCharCount = State(\"nonSpaceCharCount\", 0);\n\nfunction render() {\n  return VStack({ spacing: 12, children: [\n    TextField(\"输入文本\", { value: textInput.value, onChange: v => {\n      textInput.value = v;\n      updateCharCounts();\n    } }),\n    Text(`总字符数: ${totalCharCount.value}`),\n    Text(`非空格字符数: ${nonSpaceCharCount.value}`),\n  ] });\n}\n\nfunction updateCharCounts() {\n  const text = textInput.value;\n  totalCharCount.value = text.length;\n  nonSpaceCharCount.value = text.replace(/\\s+/g, '').length;\n}",
+    "error": ""
+  }
+]

@@ -1,0 +1,8 @@
+launch fixed converter com.example.Nuvex: 71883
+converter input 1145 output 149
+converter input 1178 output 147
+converter FAIL 需求行为未通过：
+launch fixed note com.example.Nuvex: 72918
+note input 1129 output 157
+note input 1148 output 184
+note PASS 

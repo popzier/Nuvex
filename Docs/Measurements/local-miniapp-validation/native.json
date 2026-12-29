@@ -1,0 +1,14 @@
+{
+  "afterEdit": "{\"count\":2}",
+  "rollback": "{\"count\":2}",
+  "modified": "const count = State(\"count\", 0)\n\nfunction render() {\n  return VStack({ spacing: 22, children: [\n    Icon(\"plus.circle.fill\"),\n    Text(\"新的计数器\", {font: \"title\"}),\n    Text(count.value, {fontSize: 60, bold: true}),\n    ActionBar({children: [\n      Button(\"再加一次\", {onTap: () => count.value += 2}),\n      Button(\"重置\", {style: \"secondary\", onTap: () => count.value = 0})\n    ]})\n  ]})\n}",
+  "id": "67E49BA0-CA88-4460-9320-EE520D77C67B",
+  "icon": "plus.circle.fill aqua",
+  "answer": "SwiftUI · main.js",
+  "code": "const count = State(\"count\", 0)\n\nfunction render() {\n  return VStack({ spacing: 22, children: [\n    Icon(\"plus.circle.fill\"),\n    Text(\"随手计数\", {font: \"title\"}),\n    Text(count.value, {fontSize: 60, bold: true}),\n    ActionBar({children: [\n      Button(\"增加\", {onTap: () => count.value += 2}),\n      Button(\"重置\", {style: \"secondary\", onTap: () => count.value = 0})\n    ]})\n  ]})\n}",
+  "actionBar": "增加,重置",
+  "source": "local",
+  "tap": "{\"count\":2}",
+  "copy": "isolated",
+  "provider": "Qwen2.5-Coder-3B-Instruct"
+}

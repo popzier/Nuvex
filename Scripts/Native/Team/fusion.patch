@@ -1,0 +1,129 @@
+--- a/ggml-cpu.c
++++ b/ggml-cpu.c
+@@ -3331,6 +3331,96 @@
+ #endif
+ #endif
+ 
++#if defined(QWEN_SIM_VERIFY)
++#ifdef QWEN_TEST_FUSION
++// 0 = SSM + SiLU, 1 = standalone SiLU, 2 = tiny CPU chain.
++void qwen_test_fusion(int worker, int path, int leaves);
++#endif
++static bool qwen_v16_host(const struct ggml_tensor *x) {
++    return x && x->data && (!x->buffer || ggml_backend_buffer_is_host(x->buffer));
++}
++static bool qwen_v16_overlap(const struct ggml_tensor *x, const struct ggml_tensor *y) {
++    return qwen_ranges_overlap(x->data, ggml_nbytes(x), y->data, ggml_nbytes(y));
++}
++// b13721 ops.cpp ggml_compute_forward_ssm_conv_t owns 8192 / 8 channels
++// across all token rows. Keep that ownership and the exact vec.cpp SiLU.
++static bool qwen_v16_silu(struct ggml_tensor *y, const struct ggml_compute_params *p, bool fuse) {
++    if (p->nth != 8 || y->op != GGML_OP_UNARY || !(y->flags & GGML_TENSOR_FLAG_COMPUTE) ||
++        y->ne[0] != 8192 || y->ne[1] < 1 || y->ne[1] > 4 || ggml_get_unary_op(y) != GGML_UNARY_OP_SILU) return false;
++    const int t = (int)y->ne[1];
++    struct ggml_tensor *z = y->src[0];
++    if (!qwen_v16_host(z) || !qwen_v16_host(y) || !qwen_compact(z,8192,t,1) ||
++        !qwen_compact(y,8192,t,1) || (z->data != y->data && qwen_v16_overlap(y,z))) return false;
++    if (fuse) {
++        const struct ggml_tensor *x = z->src[0], *w = z->src[1];
++        if (z->op != GGML_OP_SSM_CONV || !qwen_v16_host(x) || !qwen_v16_host(w) ||
++            !qwen_compact(x,t+3,8192,1) || !qwen_compact(w,4,8192,1) ||
++            qwen_v16_overlap(x,z) || qwen_v16_overlap(w,z) ||
++            qwen_v16_overlap(x,y) || qwen_v16_overlap(w,y)) return false;
++        ggml_compute_forward_ssm_conv(p,z);
++    }
++    for (int i=0;i<t;++i) {
++        int off = i*8192 + 1024*p->ith;
++        ggml_vec_silu_f32(1024,(float *)y->data+off,(const float *)z->data+off);
++    }
++#ifdef QWEN_TEST_FUSION
++    qwen_test_fusion(p->ith, fuse ? 0 : 1, fuse ? 2 : 1);
++#endif
++    return true;
++}
++
++typedef void (*qwen_v16_func)(const struct ggml_compute_params *, struct ggml_tensor *);
++// Direct b13721 CPU leaves only. No operation in this list may use an
++// internal threadpool barrier or repartition a reduction across workers.
++static qwen_v16_func qwen_v16_tiny(const struct ggml_tensor *x) {
++    if (x->type != GGML_TYPE_F32 || x->ne[0] > 32 || ggml_nelements(x) > 128 ||
++        !(x->flags & GGML_TENSOR_FLAG_COMPUTE) || ggml_is_empty(x) || !qwen_v16_host(x) ||
++        !qwen_v16_host(x->src[0]) || x->src[0]->type != GGML_TYPE_F32 || x->src[2] ||
++        (x->src[1] && (!qwen_v16_host(x->src[1]) ||
++          x->src[1]->type != (x->op == GGML_OP_GET_ROWS ? GGML_TYPE_I32 : GGML_TYPE_F32)))) return NULL;
++    switch (x->op) {
++        case GGML_OP_GET_ROWS: return ggml_compute_forward_get_rows;
++        case GGML_OP_SUM_ROWS: return x->src[0]->ne[0] == 8 ? ggml_compute_forward_sum_rows : NULL;
++        case GGML_OP_CLAMP: return ggml_compute_forward_clamp;
++        case GGML_OP_DIV: return ggml_compute_forward_div;
++        case GGML_OP_ADD: return ggml_compute_forward_add;
++        case GGML_OP_MUL: return ggml_compute_forward_mul;
++        case GGML_OP_SCALE: return ggml_compute_forward_scale;
++        case GGML_OP_SQRT: return ggml_compute_forward_sqrt;
++        case GGML_OP_UNARY: switch (ggml_get_unary_op(x)) {
++            case GGML_UNARY_OP_SIGMOID: case GGML_UNARY_OP_SOFTPLUS:
++            case GGML_UNARY_OP_ABS: case GGML_UNARY_OP_SGN: return ggml_compute_forward_unary;
++            default: return NULL;
++        }
++        default: return NULL;
++    }
++}
++// Preserve graph order and write every intermediate. Thread 0 runs all
++// tiny leaves, with the normal outer barrier publishing the final writes.
++static int qwen_v16_chain(const struct ggml_cgraph *g, int i, const struct ggml_compute_params *p) {
++    qwen_v16_func ops[8];
++    int ids[8], n = 0;
++    for (int j=i;j<g->n_nodes && j<i+10 && n<8;++j) {
++        const struct ggml_tensor *z=g->nodes[j];
++        if (z->op == GGML_OP_VIEW || z->op == GGML_OP_RESHAPE) continue;
++        qwen_v16_func f=qwen_v16_tiny(z);
++        if (!f) break;
++        ids[n]=j;
++        ops[n++]=f;
++    }
++    if (n<2) return 0;
++    if (p->ith == 0) {
++        struct ggml_compute_params one=*p;
++        one.nth=1;
++        for (int j=0;j<n;++j) ops[j](&one,g->nodes[ids[j]]);
++    }
++#ifdef QWEN_TEST_FUSION
++    qwen_test_fusion(p->ith, 2, n);
++#endif
++    return ids[n-1]-i;
++}
++#endif
++
+ static int ggml_cpu_try_fuse_ops(
+         const struct ggml_cgraph * cgraph,
+         const int node_n,
+@@ -3343,6 +3433,17 @@
+ 
+     struct ggml_tensor * node = cgraph->nodes[node_n];
+ 
++#if defined(QWEN_SIM_VERIFY)
++    if (params->nth == 8 && !cplan->abort_callback) {
++        if (node->op == GGML_OP_SSM_CONV && node_n+1 < cgraph->n_nodes &&
++            cgraph->nodes[node_n+1]->src[0] == node &&
++            qwen_v16_silu(cgraph->nodes[node_n+1],params,true)) return 1;
++        if (node->ne[0] <= 32) {
++            int n = qwen_v16_chain(cgraph,node_n,params);
++            if (n) return n;
++        }
++    }
++#endif
+ #if defined(QWEN_SIM_MOE_BATCH)
+     if (node->op == GGML_OP_MUL_MAT_ID && qwen_batch_gate(cgraph, node_n, params)) {
+         return 2;
+@@ -3433,6 +3534,11 @@
+         if (n_fused > 0) {
+             node_n += n_fused;
+ #if defined(QWEN_SIM_GATE_UP)
++#if defined(QWEN_SIM_VERIFY)
++        } else if (!cplan->use_ref && !ggml_cpu_disable_fusion && node->op == GGML_OP_UNARY &&
++                   qwen_v16_silu(node,&params,false)) {
++            // Consumer may reuse an earlier allocation. Preserve the producer barrier.
++#endif
+         } else if (!cplan->use_ref && qwen_small_forward(node, &params)) {
+             // Computed a single node, keep the normal poll and barrier.
+ #endif

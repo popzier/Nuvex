@@ -1,0 +1,149 @@
+[
+  {
+    "record": "Docs/Measurements/coder-screen-mac/qwen3508/round1.json",
+    "weightedDecodeTokensPerSecond": 155.25112613531388,
+    "rates": [
+      158.32383890857454,
+      154.18837296304082,
+      155.468882074175,
+      153.47750538118683,
+      156.1756793535775
+    ],
+    "tasks": [
+      {
+        "task": "merge_intervals",
+        "source": "Docs/Measurements/coder-screen-mac/qwen3508/round1/merge_intervals.py",
+        "passed": false,
+        "stage": "execute",
+        "exitCode": 1,
+        "error": "Traceback (most recent call last):\n  File \"<string>\", line 32, in <module>\n    check(xs==original, 'input mutated')\n    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<string>\", line 6, in check\n    if not condition: raise AssertionError(message)\n                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: input mutated\n"
+      },
+      {
+        "task": "LRUCache",
+        "source": "Docs/Measurements/coder-screen-mac/qwen3508/round1/LRUCache.py",
+        "passed": false,
+        "stage": "execute",
+        "exitCode": 1,
+        "error": "Traceback (most recent call last):\n  File \"<string>\", line 30, in <module>\n    check(cache.get(key)==expected, 'LRU value/eviction/recency')\n    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<string>\", line 6, in check\n    if not condition: raise AssertionError(message)\n                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: LRU value/eviction/recency\n"
+      },
+      {
+        "task": "top_k_frequent",
+        "source": "Docs/Measurements/coder-screen-mac/qwen3508/round1/top_k_frequent.py",
+        "passed": true,
+        "checks": 210
+      },
+      {
+        "task": "RingBuffer",
+        "source": "Docs/Measurements/coder-screen-mac/qwen3508/round1/RingBuffer.swift",
+        "passed": false,
+        "stage": "compile",
+        "error": ".build/qwen35/quality-qwen3508/round1/RingBuffer.swift:37:9: error: invalid redeclaration of 'count'\n 3 |     private var buffer: [Element]\n 4 |     private var index: Int\n 5 |     private var count: Int\n   |                 `- note: 'count' previously declared here\n 6 | \n 7 |     init(capacity: Int) {\n   :\n35 |     }\n36 | \n37 |     var count: Int {\n   |         `- error: invalid redeclaration of 'count'\n38 |         count\n39 |     }\n\n.build/qwen35/quality-qwen3508/round1/RingBuffer.swift:9:24: error: cannot convert value of type 'Int' to expected element type 'Array<Element>.ArrayLiteralElement' (aka 'Element')\n 7 |     init(capacity: Int) {\n 8 |         self.capacity = capacity\n 9 |         self.buffer = [0]\n   |                        `- error: cannot convert value of type 'Int' to expected element type 'Array<Element>.ArrayLiteralElement' (aka 'Element')\n10 |         self.index = 0\n11 |         self.count = 0\n\n.build/qwen35/quality-qwen3508/round1/RingBuffer.swift:16:20: error: no exact matches in call to instance method 'insert'\n14 |     mutating func push(_ value: Element) {\n15 |         if index < capacity {\n16 |             buffer.insert(value, index)\n   |                    `- error: no exact matches in call to instance method 'insert'\n17 |             index += 1\n18 |             count += 1\n\nSwift.Array.insert:2:33: note: incorrect labels for candidate (have: '(_:_:)', expected: '(_:at:)')\n1 | generic struct Array {\n2 | @inlinable public mutating func insert(_ newElement: __owned Element, at i: Int)}\n  |                                 `- note: incorrect labels for candidate (have: '(_:_:)', expected: '(_:at:)')\n3 | \n\nSwift.RangeReplaceableCollection.insert:2:33: note: incorrect labels for candidate (have: '(_:_:)', expected: '(_:at:)')\n1 | protocol RangeReplaceableCollection {\n2 | @inlinable public mutating func insert(_ newElement: __owned Self.Element, at i: Self.Index)}\n  |                                 `- note: incorrect labels for candidate (have: '(_:_:)', expected: '(_:at:)')\n3 | \n\n.build/qwen35/quality-qwen3508/round1/RingBuffer.swift:21:20: error: no exact matches in call to instance method 'insert'\n19 |         } else {\n20 |             // 溢出处理：覆盖最老的值\n21 |             buffer.insert(value, 0)\n   |                    `- error: no exact matches in call to instance method 'insert'\n22 |             index = 0\n23 |             count = 0\n\nSwift.Array.insert:2:33: note: incorrect labels for candidate (have: '(_:_:)', expected: '(_:at:)')\n1 | generic struct Array {\n2 | @inlinable public mutating func insert(_ newElement: __owned Element, at i: Int)}\n  |                                 `- note: incorrect labels for candidate (have: '(_:_:)', expected: '(_:at:)')\n3 | \n\nSwift.RangeReplaceableCollection.insert:2:33: note: incorrect labels for candidate (have: '(_:_:)', expected: '(_:at:)')\n1 | protocol RangeReplaceableCollection {\n2 | @inlinable public mutating func insert(_ newElement: __owned Self.Element, at i: Self.Index)}\n  |                                 `- note: incorrect labels for candidate (have: '(_:_:)', expected: '(_:at:)')\n3 | \n"
+      },
+      {
+        "task": "binarySearch",
+        "source": "Docs/Measurements/coder-screen-mac/qwen3508/round1/binarySearch.swift",
+        "passed": false,
+        "stage": "compile",
+        "error": ".build/qwen35/quality-qwen3508/round1/binarySearch.swift:22:10: error: consecutive statements on a line must be separated by ';'\n20 |             }\n21 |             right = mid - 1\n22 |         } else {\n   |          `- error: consecutive statements on a line must be separated by ';'\n23 |             left = mid + 1\n24 |         }\n\n.build/qwen35/quality-qwen3508/round1/binarySearch.swift:22:11: error: expected expression\n20 |             }\n21 |             right = mid - 1\n22 |         } else {\n   |           `- error: expected expression\n23 |             left = mid + 1\n24 |         }\n\n.build/qwen35/quality-qwen3508/round1/binarySearch.swift:21:13: error: cannot assign to value: 'right' is a 'let' constant\n 7 | \n 8 |     let left = 0\n 9 |     let right = values.count - 1\n   |     `- note: change 'let' to 'var' to make it mutable\n10 | \n11 |     while left <= right {\n   :\n19 |                 return -1\n20 |             }\n21 |             right = mid - 1\n   |             `- error: cannot assign to value: 'right' is a 'let' constant\n22 |         } else {\n23 |             left = mid + 1\n"
+      }
+    ]
+  },
+  {
+    "record": "Docs/Measurements/coder-screen-mac/qwen3508/round2.json",
+    "weightedDecodeTokensPerSecond": 159.4362315628109,
+    "rates": [
+      152.75597717151868,
+      155.07601934171566,
+      163.1014290976233,
+      159.8607140814991,
+      166.99856456965892
+    ],
+    "tasks": [
+      {
+        "task": "merge_intervals",
+        "source": "Docs/Measurements/coder-screen-mac/qwen3508/round2/merge_intervals.py",
+        "passed": false,
+        "stage": "execute",
+        "exitCode": 1,
+        "error": "Traceback (most recent call last):\n  File \"<string>\", line 32, in <module>\n    check(xs==original, 'input mutated')\n    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<string>\", line 6, in check\n    if not condition: raise AssertionError(message)\n                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: input mutated\n"
+      },
+      {
+        "task": "LRUCache",
+        "source": "Docs/Measurements/coder-screen-mac/qwen3508/round2/LRUCache.py",
+        "passed": false,
+        "stage": "execute",
+        "exitCode": 1,
+        "error": "Traceback (most recent call last):\n  File \"<string>\", line 30, in <module>\n    check(cache.get(key)==expected, 'LRU value/eviction/recency')\n    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<string>\", line 6, in check\n    if not condition: raise AssertionError(message)\n                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: LRU value/eviction/recency\n"
+      },
+      {
+        "task": "top_k_frequent",
+        "source": "Docs/Measurements/coder-screen-mac/qwen3508/round2/top_k_frequent.py",
+        "passed": true,
+        "checks": 210
+      },
+      {
+        "task": "RingBuffer",
+        "source": "Docs/Measurements/coder-screen-mac/qwen3508/round2/RingBuffer.swift",
+        "passed": false,
+        "stage": "compile",
+        "error": ".build/qwen35/quality-qwen3508/round2/RingBuffer.swift:37:9: error: invalid redeclaration of 'count'\n 3 |     private var buffer: [Element]\n 4 |     private var index: Int\n 5 |     private var count: Int\n   |                 `- note: 'count' previously declared here\n 6 | \n 7 |     init(capacity: Int) {\n   :\n35 |     }\n36 | \n37 |     var count: Int {\n   |         `- error: invalid redeclaration of 'count'\n38 |         count\n39 |     }\n\n.build/qwen35/quality-qwen3508/round2/RingBuffer.swift:9:24: error: cannot convert value of type 'Int' to expected element type 'Array<Element>.ArrayLiteralElement' (aka 'Element')\n 7 |     init(capacity: Int) {\n 8 |         self.capacity = capacity\n 9 |         self.buffer = [0]\n   |                        `- error: cannot convert value of type 'Int' to expected element type 'Array<Element>.ArrayLiteralElement' (aka 'Element')\n10 |         self.index = 0\n11 |         self.count = 0\n\n.build/qwen35/quality-qwen3508/round2/RingBuffer.swift:16:20: error: no exact matches in call to instance method 'insert'\n14 |     mutating func push(_ value: Element) {\n15 |         if index < capacity {\n16 |             buffer.insert(value, index)\n   |                    `- error: no exact matches in call to instance method 'insert'\n17 |             index += 1\n18 |             count += 1\n\nSwift.Array.insert:2:33: note: incorrect labels for candidate (have: '(_:_:)', expected: '(_:at:)')\n1 | generic struct Array {\n2 | @inlinable public mutating func insert(_ newElement: __owned Element, at i: Int)}\n  |                                 `- note: incorrect labels for candidate (have: '(_:_:)', expected: '(_:at:)')\n3 | \n\nSwift.RangeReplaceableCollection.insert:2:33: note: incorrect labels for candidate (have: '(_:_:)', expected: '(_:at:)')\n1 | protocol RangeReplaceableCollection {\n2 | @inlinable public mutating func insert(_ newElement: __owned Self.Element, at i: Self.Index)}\n  |                                 `- note: incorrect labels for candidate (have: '(_:_:)', expected: '(_:at:)')\n3 | \n\n.build/qwen35/quality-qwen3508/round2/RingBuffer.swift:21:20: error: no exact matches in call to instance method 'insert'\n19 |         } else {\n20 |             // 溢出处理：覆盖最老的值\n21 |             buffer.insert(value, 0)\n   |                    `- error: no exact matches in call to instance method 'insert'\n22 |             index = 0\n23 |             count = 0\n\nSwift.Array.insert:2:33: note: incorrect labels for candidate (have: '(_:_:)', expected: '(_:at:)')\n1 | generic struct Array {\n2 | @inlinable public mutating func insert(_ newElement: __owned Element, at i: Int)}\n  |                                 `- note: incorrect labels for candidate (have: '(_:_:)', expected: '(_:at:)')\n3 | \n\nSwift.RangeReplaceableCollection.insert:2:33: note: incorrect labels for candidate (have: '(_:_:)', expected: '(_:at:)')\n1 | protocol RangeReplaceableCollection {\n2 | @inlinable public mutating func insert(_ newElement: __owned Self.Element, at i: Self.Index)}\n  |                                 `- note: incorrect labels for candidate (have: '(_:_:)', expected: '(_:at:)')\n3 | \n"
+      },
+      {
+        "task": "binarySearch",
+        "source": "Docs/Measurements/coder-screen-mac/qwen3508/round2/binarySearch.swift",
+        "passed": false,
+        "stage": "compile",
+        "error": ".build/qwen35/quality-qwen3508/round2/binarySearch.swift:22:10: error: consecutive statements on a line must be separated by ';'\n20 |             }\n21 |             right = mid - 1\n22 |         } else {\n   |          `- error: consecutive statements on a line must be separated by ';'\n23 |             left = mid + 1\n24 |         }\n\n.build/qwen35/quality-qwen3508/round2/binarySearch.swift:22:11: error: expected expression\n20 |             }\n21 |             right = mid - 1\n22 |         } else {\n   |           `- error: expected expression\n23 |             left = mid + 1\n24 |         }\n\n.build/qwen35/quality-qwen3508/round2/binarySearch.swift:21:13: error: cannot assign to value: 'right' is a 'let' constant\n 7 | \n 8 |     let left = 0\n 9 |     let right = values.count - 1\n   |     `- note: change 'let' to 'var' to make it mutable\n10 | \n11 |     while left <= right {\n   :\n19 |                 return -1\n20 |             }\n21 |             right = mid - 1\n   |             `- error: cannot assign to value: 'right' is a 'let' constant\n22 |         } else {\n23 |             left = mid + 1\n"
+      }
+    ]
+  },
+  {
+    "record": "Docs/Measurements/coder-screen-mac/qwen3508/round3.json",
+    "weightedDecodeTokensPerSecond": 156.95091285863901,
+    "rates": [
+      167.4856590403119,
+      151.2289049857666,
+      150.78232972492663,
+      158.4959907100526,
+      156.18815878737368
+    ],
+    "tasks": [
+      {
+        "task": "merge_intervals",
+        "source": "Docs/Measurements/coder-screen-mac/qwen3508/round3/merge_intervals.py",
+        "passed": false,
+        "stage": "execute",
+        "exitCode": 1,
+        "error": "Traceback (most recent call last):\n  File \"<string>\", line 32, in <module>\n    check(xs==original, 'input mutated')\n    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<string>\", line 6, in check\n    if not condition: raise AssertionError(message)\n                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: input mutated\n"
+      },
+      {
+        "task": "LRUCache",
+        "source": "Docs/Measurements/coder-screen-mac/qwen3508/round3/LRUCache.py",
+        "passed": false,
+        "stage": "execute",
+        "exitCode": 1,
+        "error": "Traceback (most recent call last):\n  File \"<string>\", line 30, in <module>\n    check(cache.get(key)==expected, 'LRU value/eviction/recency')\n    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<string>\", line 6, in check\n    if not condition: raise AssertionError(message)\n                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: LRU value/eviction/recency\n"
+      },
+      {
+        "task": "top_k_frequent",
+        "source": "Docs/Measurements/coder-screen-mac/qwen3508/round3/top_k_frequent.py",
+        "passed": true,
+        "checks": 210
+      },
+      {
+        "task": "RingBuffer",
+        "source": "Docs/Measurements/coder-screen-mac/qwen3508/round3/RingBuffer.swift",
+        "passed": false,
+        "stage": "compile",
+        "error": ".build/qwen35/quality-qwen3508/round3/RingBuffer.swift:37:9: error: invalid redeclaration of 'count'\n 3 |     private var buffer: [Element]\n 4 |     private var index: Int\n 5 |     private var count: Int\n   |                 `- note: 'count' previously declared here\n 6 | \n 7 |     init(capacity: Int) {\n   :\n35 |     }\n36 | \n37 |     var count: Int {\n   |         `- error: invalid redeclaration of 'count'\n38 |         count\n39 |     }\n\n.build/qwen35/quality-qwen3508/round3/RingBuffer.swift:9:24: error: cannot convert value of type 'Int' to expected element type 'Array<Element>.ArrayLiteralElement' (aka 'Element')\n 7 |     init(capacity: Int) {\n 8 |         self.capacity = capacity\n 9 |         self.buffer = [0]\n   |                        `- error: cannot convert value of type 'Int' to expected element type 'Array<Element>.ArrayLiteralElement' (aka 'Element')\n10 |         self.index = 0\n11 |         self.count = 0\n\n.build/qwen35/quality-qwen3508/round3/RingBuffer.swift:16:20: error: no exact matches in call to instance method 'insert'\n14 |     mutating func push(_ value: Element) {\n15 |         if index < capacity {\n16 |             buffer.insert(value, index)\n   |                    `- error: no exact matches in call to instance method 'insert'\n17 |             index += 1\n18 |             count += 1\n\nSwift.Array.insert:2:33: note: incorrect labels for candidate (have: '(_:_:)', expected: '(_:at:)')\n1 | generic struct Array {\n2 | @inlinable public mutating func insert(_ newElement: __owned Element, at i: Int)}\n  |                                 `- note: incorrect labels for candidate (have: '(_:_:)', expected: '(_:at:)')\n3 | \n\nSwift.RangeReplaceableCollection.insert:2:33: note: incorrect labels for candidate (have: '(_:_:)', expected: '(_:at:)')\n1 | protocol RangeReplaceableCollection {\n2 | @inlinable public mutating func insert(_ newElement: __owned Self.Element, at i: Self.Index)}\n  |                                 `- note: incorrect labels for candidate (have: '(_:_:)', expected: '(_:at:)')\n3 | \n\n.build/qwen35/quality-qwen3508/round3/RingBuffer.swift:21:20: error: no exact matches in call to instance method 'insert'\n19 |         } else {\n20 |             // 溢出处理：覆盖最老的值\n21 |             buffer.insert(value, 0)\n   |                    `- error: no exact matches in call to instance method 'insert'\n22 |             index = 0\n23 |             count = 0\n\nSwift.Array.insert:2:33: note: incorrect labels for candidate (have: '(_:_:)', expected: '(_:at:)')\n1 | generic struct Array {\n2 | @inlinable public mutating func insert(_ newElement: __owned Element, at i: Int)}\n  |                                 `- note: incorrect labels for candidate (have: '(_:_:)', expected: '(_:at:)')\n3 | \n\nSwift.RangeReplaceableCollection.insert:2:33: note: incorrect labels for candidate (have: '(_:_:)', expected: '(_:at:)')\n1 | protocol RangeReplaceableCollection {\n2 | @inlinable public mutating func insert(_ newElement: __owned Self.Element, at i: Self.Index)}\n  |                                 `- note: incorrect labels for candidate (have: '(_:_:)', expected: '(_:at:)')\n3 | \n"
+      },
+      {
+        "task": "binarySearch",
+        "source": "Docs/Measurements/coder-screen-mac/qwen3508/round3/binarySearch.swift",
+        "passed": false,
+        "stage": "compile",
+        "error": ".build/qwen35/quality-qwen3508/round3/binarySearch.swift:22:10: error: consecutive statements on a line must be separated by ';'\n20 |             }\n21 |             right = mid - 1\n22 |         } else {\n   |          `- error: consecutive statements on a line must be separated by ';'\n23 |             left = mid + 1\n24 |         }\n\n.build/qwen35/quality-qwen3508/round3/binarySearch.swift:22:11: error: expected expression\n20 |             }\n21 |             right = mid - 1\n22 |         } else {\n   |           `- error: expected expression\n23 |             left = mid + 1\n24 |         }\n\n.build/qwen35/quality-qwen3508/round3/binarySearch.swift:21:13: error: cannot assign to value: 'right' is a 'let' constant\n 7 | \n 8 |     let left = 0\n 9 |     let right = values.count - 1\n   |     `- note: change 'let' to 'var' to make it mutable\n10 | \n11 |     while left <= right {\n   :\n19 |                 return -1\n20 |             }\n21 |             right = mid - 1\n   |             `- error: cannot assign to value: 'right' is a 'let' constant\n22 |         } else {\n23 |             left = mid + 1\n"
+      }
+    ]
+  }
+]

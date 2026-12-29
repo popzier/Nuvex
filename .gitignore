@@ -1,0 +1,40 @@
+.DS_Store
+.build/
+DerivedData/
+*.xcuserstate
+xcuserdata/
+Models/
+*.gguf
+*.partial
+*.ipa
+**/__pycache__/
+
+Core/AgentRuntime/node_modules/
+
+# Local configuration and signing credentials
+.env
+.env.*
+!.env.example
+*.p12
+*.p8
+*.mobileprovision
+
+# Editor and local build/signing overrides
+.vscode/
+.idea/
+*.xcconfig.local
+*.xcresult/
+*.dSYM/
+*.xcarchive/
+*.pfx
+*.key
+*.pem
+
+# JavaScript tooling output
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Swift packages
+**/.build/
+**/.swiftpm/

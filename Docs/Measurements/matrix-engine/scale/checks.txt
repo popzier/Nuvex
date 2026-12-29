@@ -1,0 +1,7 @@
+4096 byte-exact metadata round trips (in-place, out-of-place, unaligned).
+425120 multirow Q4_K values and all stride guards matched bitwise.
+Q4_K layout: 600 graph runs, 8540480 FP32 outputs
+Q4_K layout: 600 graph runs, 8540480 FP32 outputs
+All 8 packed samples differ only in the scale fields.
+Independent reference and scale graphs produced byte-identical FP32 outputs.
+CPU_REPACK passed: 648 graph runs, 5745280 FP32 outputs matched one thread bit for bit.

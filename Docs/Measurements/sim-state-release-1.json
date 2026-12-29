@@ -1,0 +1,58 @@
+{
+  "actualWaitMs" : 110.1875,
+  "after100ms" : {
+    "phys_footprint" : 21808496,
+    "resident_size" : 143212544
+  },
+  "afterRecovery" : {
+    "phys_footprint" : 189491184,
+    "resident_size" : 4233248768
+  },
+  "afterUnload" : {
+    "phys_footprint" : 21726552,
+    "resident_size" : 143065088
+  },
+  "beforeRelease" : {
+    "phys_footprint" : 1623960496,
+    "resident_size" : 5586829312
+  },
+  "context" : 1024,
+  "initialReply" : {
+    "answer" : "5",
+    "batchSize" : 32,
+    "firstTokenSeconds" : 1.3964846249982656,
+    "inputTokens" : 38,
+    "mode" : "repack",
+    "outputTokens" : 1,
+    "tokenIDsIncludingEOG" : [
+      20,
+      248046
+    ],
+    "totalSeconds" : 1.4298656666651368
+  },
+  "maxReply" : 64,
+  "memoryUnit" : "bytes",
+  "model" : "Qwen4-35B-A3B-IQ1_S-PLE1-00001-of-00002.gguf",
+  "question" : "请只用一个数字回答，2 加 3 等于几？",
+  "recoveryReply" : {
+    "answer" : "5",
+    "batchSize" : 32,
+    "firstTokenSeconds" : 0.8838173333351733,
+    "inputTokens" : 38,
+    "mode" : "cpu",
+    "outputTokens" : 1,
+    "tokenIDsIncludingEOG" : [
+      20,
+      248046
+    ],
+    "totalSeconds" : 0.9126344583346508
+  },
+  "releaseAndUnloadMs" : 69.224791,
+  "simulatedMemoryWarning" : true,
+  "temperature" : 0,
+  "threads" : 8,
+  "timedOperations" : [
+    "MemoryPolicy.release",
+    "await Engine.unload"
+  ]
+}

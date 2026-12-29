@@ -1,0 +1,149 @@
+[
+  {
+    "record": "Docs/Measurements/coder-screen-mac/qwen317/round1.json",
+    "weightedDecodeTokensPerSecond": 108.9135847943572,
+    "rates": [
+      111.86120906921882,
+      109.50987412099656,
+      112.50467696600477,
+      105.89387668627103,
+      107.39922662708048
+    ],
+    "tasks": [
+      {
+        "task": "merge_intervals",
+        "source": "Docs/Measurements/coder-screen-mac/qwen317/round1/merge_intervals.py",
+        "passed": false,
+        "stage": "execute",
+        "exitCode": 1,
+        "error": "Traceback (most recent call last):\n  File \"<string>\", line 31, in <module>\n    check(result==reference(original), 'incorrect merge')\n    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<string>\", line 6, in check\n    if not condition: raise AssertionError(message)\n                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: incorrect merge\n"
+      },
+      {
+        "task": "LRUCache",
+        "source": "Docs/Measurements/coder-screen-mac/qwen317/round1/LRUCache.py",
+        "passed": false,
+        "stage": "execute",
+        "exitCode": 1,
+        "error": "Traceback (most recent call last):\n  File \"<string>\", line 30, in <module>\n    check(cache.get(key)==expected, 'LRU value/eviction/recency')\n    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<string>\", line 6, in check\n    if not condition: raise AssertionError(message)\n                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: LRU value/eviction/recency\n"
+      },
+      {
+        "task": "top_k_frequent",
+        "source": "Docs/Measurements/coder-screen-mac/qwen317/round1/top_k_frequent.py",
+        "passed": true,
+        "checks": 210
+      },
+      {
+        "task": "RingBuffer",
+        "source": "Docs/Measurements/coder-screen-mac/qwen317/round1/RingBuffer.swift",
+        "passed": true,
+        "checks": 2029
+      },
+      {
+        "task": "binarySearch",
+        "source": "Docs/Measurements/coder-screen-mac/qwen317/round1/binarySearch.swift",
+        "passed": false,
+        "stage": "execute",
+        "exitCode": 1,
+        "error": "FAIL: first matching index\n"
+      }
+    ]
+  },
+  {
+    "record": "Docs/Measurements/coder-screen-mac/qwen317/round2.json",
+    "weightedDecodeTokensPerSecond": 106.21024784963441,
+    "rates": [
+      104.92244460171361,
+      102.8925456028702,
+      109.0084409237942,
+      110.5621961736811,
+      104.11873552699068
+    ],
+    "tasks": [
+      {
+        "task": "merge_intervals",
+        "source": "Docs/Measurements/coder-screen-mac/qwen317/round2/merge_intervals.py",
+        "passed": false,
+        "stage": "execute",
+        "exitCode": 1,
+        "error": "Traceback (most recent call last):\n  File \"<string>\", line 31, in <module>\n    check(result==reference(original), 'incorrect merge')\n    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<string>\", line 6, in check\n    if not condition: raise AssertionError(message)\n                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: incorrect merge\n"
+      },
+      {
+        "task": "LRUCache",
+        "source": "Docs/Measurements/coder-screen-mac/qwen317/round2/LRUCache.py",
+        "passed": false,
+        "stage": "execute",
+        "exitCode": 1,
+        "error": "Traceback (most recent call last):\n  File \"<string>\", line 30, in <module>\n    check(cache.get(key)==expected, 'LRU value/eviction/recency')\n    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<string>\", line 6, in check\n    if not condition: raise AssertionError(message)\n                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: LRU value/eviction/recency\n"
+      },
+      {
+        "task": "top_k_frequent",
+        "source": "Docs/Measurements/coder-screen-mac/qwen317/round2/top_k_frequent.py",
+        "passed": true,
+        "checks": 210
+      },
+      {
+        "task": "RingBuffer",
+        "source": "Docs/Measurements/coder-screen-mac/qwen317/round2/RingBuffer.swift",
+        "passed": true,
+        "checks": 2029
+      },
+      {
+        "task": "binarySearch",
+        "source": "Docs/Measurements/coder-screen-mac/qwen317/round2/binarySearch.swift",
+        "passed": false,
+        "stage": "execute",
+        "exitCode": 1,
+        "error": "FAIL: first matching index\n"
+      }
+    ]
+  },
+  {
+    "record": "Docs/Measurements/coder-screen-mac/qwen317/round3.json",
+    "weightedDecodeTokensPerSecond": 108.74811687423498,
+    "rates": [
+      111.49545967291859,
+      110.11688749607636,
+      108.43968090513958,
+      110.04088434506932,
+      103.62658671221865
+    ],
+    "tasks": [
+      {
+        "task": "merge_intervals",
+        "source": "Docs/Measurements/coder-screen-mac/qwen317/round3/merge_intervals.py",
+        "passed": false,
+        "stage": "execute",
+        "exitCode": 1,
+        "error": "Traceback (most recent call last):\n  File \"<string>\", line 31, in <module>\n    check(result==reference(original), 'incorrect merge')\n    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<string>\", line 6, in check\n    if not condition: raise AssertionError(message)\n                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: incorrect merge\n"
+      },
+      {
+        "task": "LRUCache",
+        "source": "Docs/Measurements/coder-screen-mac/qwen317/round3/LRUCache.py",
+        "passed": false,
+        "stage": "execute",
+        "exitCode": 1,
+        "error": "Traceback (most recent call last):\n  File \"<string>\", line 30, in <module>\n    check(cache.get(key)==expected, 'LRU value/eviction/recency')\n    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<string>\", line 6, in check\n    if not condition: raise AssertionError(message)\n                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: LRU value/eviction/recency\n"
+      },
+      {
+        "task": "top_k_frequent",
+        "source": "Docs/Measurements/coder-screen-mac/qwen317/round3/top_k_frequent.py",
+        "passed": true,
+        "checks": 210
+      },
+      {
+        "task": "RingBuffer",
+        "source": "Docs/Measurements/coder-screen-mac/qwen317/round3/RingBuffer.swift",
+        "passed": true,
+        "checks": 2029
+      },
+      {
+        "task": "binarySearch",
+        "source": "Docs/Measurements/coder-screen-mac/qwen317/round3/binarySearch.swift",
+        "passed": false,
+        "stage": "execute",
+        "exitCode": 1,
+        "error": "FAIL: first matching index\n"
+      }
+    ]
+  }
+]

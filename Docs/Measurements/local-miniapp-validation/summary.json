@@ -1,0 +1,14 @@
+{
+  "model": "Qwen2.5-Coder-3B-Instruct",
+  "quantization": "Q4_K_M",
+  "source": "local",
+  "remoteFallbackAllowed": false,
+  "platform": "iOS 17.2 Simulator on Apple M2 Pro",
+  "nativePassed": true,
+  "restartPassed": true,
+  "htmlPassed": false,
+  "htmlFirstFileSaved": false,
+  "calls": 4,
+  "runtimeChecks": 23,
+  "runtimeSourceSHA256": "60b170d98e2576374226110c1e7715a84a8188f6e0bf2f05b856a43f75238997"
+}
