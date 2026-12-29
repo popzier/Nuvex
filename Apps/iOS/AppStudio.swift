@@ -106,44 +106,51 @@ struct AppStudio: View {
         mode = .code
     }
 
-    var body: some View {
+    private var studioContent: some View {
+        Group {
+            if mode == .code { editor }
+            else if inConversation { StudioConversation(isNew: original.isEmpty) }
+            else { canvas.frame(maxWidth: .infinity, maxHeight: .infinity) }
+        }
+        .background(Color(uiColor: .systemGroupedBackground).ignoresSafeArea())
+        .navigationTitle(mode == .code ? "编辑代码" : (subpage ? session.page : item.name))
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    @ToolbarContentBuilder
+    private var studioToolbar: some ToolbarContent {
+        ToolbarItem(placement: .topBarLeading) {
+            Button {
+                if returningToConversation {
+                    typing = false
+                    playedFromEditor = false
+                    mode = .chat
+                } else if subpage && session.error == nil { session.send(-3) }
+                else { leave(mode == .code ? .preview : .library) }
+            } label: {
+                Image(systemName: "chevron.left").frame(minWidth: 44, minHeight: 44)
+            }.accessibilityLabel(backLabel)
+                .accessibilityIdentifier("studio.back")
+                .disabled(busy || (!returningToConversation && subpage && session.waiting && session.error == nil))
+        }
+        ToolbarItemGroup(placement: .topBarTrailing) {
+            if !running {
+                Button { typing = false; playedFromEditor = true; mode = .run; chat.releaseResources() } label: {
+                    Image(systemName: "play.fill").frame(minWidth: 44, minHeight: 44)
+                }.disabled(original.isEmpty || busy || dirty)
+                    .accessibilityLabel("运行应用").accessibilityIdentifier("studio.run")
+                moreMenu.disabled(busy || dirty)
+            }
+        }
+    }
+
+    private var studioNavigation: some View {
         NavigationStack {
-            Group {
-                if mode == .code { editor }
-                else if inConversation { StudioConversation(isNew: original.isEmpty) }
-                else { canvas.frame(maxWidth: .infinity, maxHeight: .infinity) }
-            }
-            .background(Color(uiColor: .systemGroupedBackground).ignoresSafeArea())
-            .navigationTitle(mode == .code ? "编辑代码" : (subpage ? session.page : item.name))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button {
-                        if returningToConversation {
-                            typing = false
-                            playedFromEditor = false
-                            mode = .chat
-                        } else if subpage && session.error == nil { session.send(-3) }
-                        else { leave(mode == .code ? .preview : .library) }
-                    } label: {
-                        Image(systemName: "chevron.left").frame(minWidth: 44, minHeight: 44)
-                    }.accessibilityLabel(backLabel)
-                        .accessibilityIdentifier("studio.back")
-                        .disabled(busy || (!returningToConversation && subpage && session.waiting && session.error == nil))
+            studioContent
+                .toolbar { studioToolbar }
+                .safeAreaInset(edge: .bottom, spacing: 0) {
+                    if mode == .preview && !inConversation && loaded { editingStatus }
                 }
-                ToolbarItemGroup(placement: .topBarTrailing) {
-                    if !running {
-                        Button { typing = false; playedFromEditor = true; mode = .run; chat.releaseResources() } label: {
-                            Image(systemName: "play.fill").frame(minWidth: 44, minHeight: 44)
-                        }.disabled(original.isEmpty || busy || dirty)
-                            .accessibilityLabel("运行应用").accessibilityIdentifier("studio.run")
-                        moreMenu.disabled(busy || dirty)
-                    }
-                }
-            }
-            .safeAreaInset(edge: .bottom, spacing: 0) {
-                if mode == .preview && !inConversation && loaded { editingStatus }
-            }
         }
         .tint(.nuvex)
         .onAppear {
@@ -170,55 +177,63 @@ struct AppStudio: View {
                 showingChanges = false
             }
         }
-        .sheet(isPresented:$showingServices) {
-            NavigationStack { AppServicesEditor(app:item).toolbar { Button("完成") { showingServices = false } } }
-        }
-        .sheet(isPresented: $showingChanges) {
-            NavigationStack {
-                StudioConversation(isNew: false)
-                    .navigationTitle("修改 " + item.name).navigationBarTitleDisplayMode(.inline)
-                    .toolbar { ToolbarItem(placement: .confirmationAction) {
-                        Button("完成") { showingChanges = false }
-                    } }
+    }
+
+    private var studioSheets: some View {
+        studioNavigation
+            .sheet(isPresented:$showingServices) {
+                NavigationStack { AppServicesEditor(app:item).toolbar { Button("完成") { showingServices = false } } }
             }
+            .sheet(isPresented: $showingChanges) {
+                NavigationStack {
+                    StudioConversation(isNew: false)
+                        .navigationTitle("修改 " + item.name).navigationBarTitleDisplayMode(.inline)
+                        .toolbar { ToolbarItem(placement: .confirmationAction) {
+                            Button("完成") { showingChanges = false }
+                        } }
+                }
                 .presentationDetents([.medium, .large]).presentationDragIndicator(.visible)
-        }
-        .sheet(isPresented: $showingVersions) {
-            StudioVersionsView(snapshots: snapshots) { url in
-                do { save(try String(contentsOf: url, encoding: .utf8)) }
-                catch { chat.error = error.localizedDescription }
             }
-        }
-        .sheet(item: $panel) { selected in
-            switch selected {
-            case .models: ModelSheet()
-            case .settings: SettingsSheet()
-            default: HTMLProjectSheet()
-            }
-        }
-        .alert("提示", isPresented: Binding(get: { !inConversation && panel == nil && !showingChanges && !showingVersions && chat.error != nil }, set: { if !$0 { chat.error = nil } })) {
-            Button("好") { chat.error = nil }
-        } message: { Text(chat.error ?? "") }
-        .alert("放弃未保存的修改？", isPresented: Binding(get: { pendingExit != nil }, set: { if !$0 { pendingExit = nil } }), presenting: pendingExit) { destination in
-            Button("继续编辑", role: .cancel) { pendingExit = nil }
-            Button("放弃修改", role: .destructive) { pendingExit = nil; finishExit(destination) }
-        }
-        .alert("名称与图标", isPresented: $renaming) {
-            TextField("应用名称", text: $name)
-            TextField("自定义表情，留空自动生成", text: $icon)
-            Button("取消", role: .cancel) { }
-            Button("保存") { rename() }.disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-        }
-        .alert("清空创作对话？", isPresented: $clear) {
-            Button("取消", role: .cancel) { }
-            Button("清空", role: .destructive) {
-                if let index = chat.history.firstIndex(where: { $0.id == app.id }) {
-                    chat.erase(IndexSet(integer: index))
-                    chat.openApp(item)
+            .sheet(isPresented: $showingVersions) {
+                StudioVersionsView(snapshots: snapshots) { url in
+                    do { save(try String(contentsOf: url, encoding: .utf8)) }
+                    catch { chat.error = error.localizedDescription }
                 }
             }
-        } message: { Text("源码、版本和应用数据都会保留。") }
-        .interactiveDismissDisabled(busy || dirty)
+            .sheet(item: $panel) { selected in
+                switch selected {
+                case .models: ModelSheet()
+                case .settings: SettingsSheet()
+                default: HTMLProjectSheet()
+                }
+            }
+    }
+
+    var body: some View {
+        studioSheets
+            .alert("提示", isPresented: Binding(get: { !inConversation && panel == nil && !showingChanges && !showingVersions && chat.error != nil }, set: { if !$0 { chat.error = nil } })) {
+                Button("好") { chat.error = nil }
+            } message: { Text(chat.error ?? "") }
+            .alert("放弃未保存的修改？", isPresented: Binding(get: { pendingExit != nil }, set: { if !$0 { pendingExit = nil } }), presenting: pendingExit) { destination in
+                Button("继续编辑", role: .cancel) { pendingExit = nil }
+                Button("放弃修改", role: .destructive) { pendingExit = nil; finishExit(destination) }
+            }
+            .alert("名称与图标", isPresented: $renaming) {
+                TextField("应用名称", text: $name)
+                TextField("自定义表情，留空自动生成", text: $icon)
+                Button("取消", role: .cancel) { }
+                Button("保存") { rename() }.disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            }
+            .alert("清空创作对话？", isPresented: $clear) {
+                Button("取消", role: .cancel) { }
+                Button("清空", role: .destructive) {
+                    if let index = chat.history.firstIndex(where: { $0.id == app.id }) {
+                        chat.erase(IndexSet(integer: index))
+                        chat.openApp(item)
+                    }
+                }
+            } message: { Text("源码、版本和应用数据都会保留。") }
+            .interactiveDismissDisabled(busy || dirty)
     }
 
     private var moreMenu: some View {
