@@ -90,6 +90,6 @@ npm run build
 
 离线引擎与模板位于 `Core/GameRuntime/`。依赖锁定在 package-lock.json，运行 `npm ci --prefix Core/GameRuntime --ignore-scripts` 和 `node Core/GameRuntime/build.mjs` 可重新生成随 App 打包的 Three.js 资源，MIT 许可证一同保留。使用 `bash Scripts/check-game-workspace.sh` 验证目录隔离、草稿发布、真实 WebGL、标准模块、玩法自检和 Pi 错误修复。
 
-## TestFlight 发布
+## 版本发布
 
-参见[远程归档、上传与状态查询](TestFlight.md)。
+[Mac 通用包和 GitHub Release](MacRelease.md) · [本机 TestFlight 构建和上传](TestFlight.md)

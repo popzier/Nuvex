@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Archive and upload Nuvex from a trusted Mac using an App Store Connect team key."""
+"""Archive and upload Nuvex from a trusted Mac using Xcode or a local team key."""
 import argparse
 import json
 import os
@@ -96,6 +96,8 @@ def credentials():
 
 
 def xcode_auth():
+    if not AUTH.exists():
+        return ['-allowProvisioningUpdates']
     path, key_id, issuer = credentials()
     return ['-allowProvisioningUpdates', '-authenticationKeyPath', path,
             '-authenticationKeyID', key_id, '-authenticationKeyIssuerID', issuer]
@@ -115,6 +117,41 @@ def upload(path, target):
                        env={**os.environ, 'PATH': '/usr/bin:/bin:/usr/sbin:/sbin'})
 
 
+def archive(path, target, build, version=None):
+    require(re.fullmatch(r'[1-9][0-9]*', build), 'Expected positive build number.')
+    require(path.suffix == '.xcarchive' and not path.exists(), 'Choose an unused .xcarchive path.')
+    settings = ['DEVELOPMENT_TEAM=' + target['team'], 'PRODUCT_BUNDLE_IDENTIFIER=' + target['bundle'],
+                'CURRENT_PROJECT_VERSION=' + build]
+    if version:
+        settings.append('MARKETING_VERSION=' + version)
+    subprocess.run(['xcodebuild', '-quiet', '-project', PROJECT, '-scheme', 'Nuvex',
+                    '-configuration', 'Release', '-destination', 'generic/platform=iOS',
+                    '-derivedDataPath', ROOT / '.build/testflight/DD', '-archivePath', path,
+                    *settings, *xcode_auth(), 'archive'], cwd=ROOT, check=True)
+    props = inspect_archive(path, target)
+    require(props['CFBundleVersion'] == build, 'Unexpected build number.')
+    require(not version or props['CFBundleShortVersionString'] == version, 'Unexpected release version.')
+
+
+def release(target, version, build, publish):
+    require(re.fullmatch(r'[0-9]+(?:[.][0-9]+){1,2}', version), 'Expected a version like 1.2.')
+    require(re.fullmatch(r'[1-9][0-9]*', build), 'Expected positive build number.')
+    # Reserve a persistent folder only for a real upload. Never overwrite an earlier archive.
+    name = f'Nuvex-{version}-{build}.xcarchive'
+    folder = ROOT / '.build/testflight'
+    folder.mkdir(parents=True, exist_ok=True)
+    if not publish:
+        with tempfile.TemporaryDirectory(dir=folder, prefix='preview-') as preview:
+            archive(Path(preview) / name, target, build, version)
+        print('Dry run passed. Nothing uploaded to TestFlight.')
+        return
+    path = folder / name
+    require(not path.exists(), 'Archive already exists. Check the previous upload before retrying.')
+    archive(path, target, build, version)
+    upload(path, target)
+    print(f'Uploaded v{version} build {build}. Check processing and groups in App Store Connect.')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest='command', required=True)
@@ -127,16 +164,24 @@ def main():
             cmd.add_argument('--build', required=True, help='New numeric CFBundleVersion')
         if name == 'status':
             cmd.add_argument('--wait', action='store_true')
+    cmd = commands.add_parser('release', help='Archive, verify and optionally upload from this Mac')
+    cmd.add_argument('--version', required=True, help='Marketing version, e.g. 1.2')
+    cmd.add_argument('--build', required=True, help='Positive, unused numeric build')
+    cmd.add_argument('--publish', action='store_true', help='Upload to TestFlight after verification')
     cmd = commands.add_parser('configure')
     cmd.add_argument('--issuer', required=True, help='Team key Issuer ID')
     cmd.add_argument('--key', type=Path, required=True, help='Original Apple .p8 file outside the repository')
     args = parser.parse_args()
+    require(not os.environ.get('GITHUB_ACTIONS'), 'Run TestFlight commands locally on a trusted Mac.')
     os.umask(0o077)
     HOME.mkdir(parents=True, exist_ok=True, mode=0o700)
     private_path(HOME, directory=True)
     require(not HOME.resolve().is_relative_to(ROOT), 'Do not store credentials inside this repository.')
     if args.command == 'configure':
         install_key(args.key, args.issuer)
+        return
+    if args.command == 'release':
+        release(read_config(TARGET), args.version, args.build, args.publish)
         return
     path = args.archive.expanduser().resolve()
     if args.command == 'init':
@@ -149,20 +194,16 @@ def main():
         return
     target = read_config(TARGET)
     if args.command == 'archive':
-        require(re.fullmatch(r'[1-9][0-9]*', args.build), 'Expected positive build number.')
-        require(path.suffix == '.xcarchive' and not path.exists(), 'Choose an unused .xcarchive path.')
-        subprocess.run(['xcodebuild', '-quiet', '-project', PROJECT, '-scheme', 'Nuvex',
-                        '-configuration', 'Release', '-destination', 'generic/platform=iOS',
-                        '-derivedDataPath', ROOT / '.build/testflight/DD', '-archivePath', path,
-                        'DEVELOPMENT_TEAM=' + target['team'], 'PRODUCT_BUNDLE_IDENTIFIER=' + target['bundle'],
-                        'CURRENT_PROJECT_VERSION=' + args.build, *xcode_auth(), 'archive'], cwd=ROOT, check=True)
+        archive(path, target, args.build)
+        return
     props = inspect_archive(path, target)
     if args.command == 'check':
-        credentials()
-        print('Local configuration present. Use status for an authenticated check.')
+        xcode_auth()
+        print('Local team key configured.' if AUTH.exists() else 'Using the local Xcode account.')
     elif args.command == 'upload':
         upload(path, target)
     elif args.command == 'status':
+        require(AUTH.exists(), 'Automated status checks require a local team key. Check App Store Connect instead.')
         key, key_id, issuer = credentials()
         subprocess.run(['xcrun', 'altool', '--build-status', '--apple-id', target['app'],
                         '--bundle-version', props['CFBundleVersion'], '--platform', 'ios',

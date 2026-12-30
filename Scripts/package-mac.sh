@@ -33,7 +33,10 @@ ditto -xk "$work/$zip" "$work/extracted"
 app="$work/extracted/Nuvex Mac.app"
 codesign --verify --deep --strict "$app"
 for bin in "$app/Contents/MacOS/NuvexMac" "$app/Contents/Frameworks/llama.framework/llama"; do
-    lipo "$bin" -verify_arch arm64 x86_64
+    case "$(lipo -archs "$bin")" in
+        "arm64 x86_64"|"x86_64 arm64") ;;
+        *) echo 'Missing Universal architecture.' >&2; exit 1 ;;
+    esac
 done
 python3 - "$work/$zip" "$version" "$build" "$bundle" <<'PY'
 import pathlib, plistlib, sys, zipfile

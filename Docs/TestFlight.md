@@ -1,35 +1,39 @@
-# 从远程会话发布 iOS TestFlight
+# 在 Mac 本机发布 TestFlight
 
-在受信任的 Mac 上使用已安装的 Xcode 和 App Store Connect 团队密钥。Mac 需要开机、可联网，并且运行命令的 macOS 用户需要能读取密钥和使用签名身份。API 密钥用于 Apple 服务身份验证。首次签名、新证书或受限的钥匙串仍可能要求本机操作。
+自动化只负责归档、签名校验和上传。测试组分配、Beta 审核及正式上架均由开发者在 App Store Connect 手动确认。已有测试组的自动分发设置仍然生效。
 
-## 一次性配置
+## 首次配置
 
-1. 在 [App Store Connect 的用户和访问](https://appstoreconnect.apple.com/access/integrations/api) 中打开「集成」和「App Store Connect API」。首次启用可能需要账户持有人申请访问。
-2. 在「团队密钥」里创建专用密钥，建议命名为 Nuvex TestFlight，上传构建可从 Developer 角色开始。团队密钥会覆盖团队中的所有 App。若需要云签名，在 Apple 开发者后台核对相应的签名权限。
-3. 下载 Apple 生成的原始密钥文件并记下 Issuer ID。私钥只能下载一次，保存在个人受保护的目录，不要复制进仓库、聊天或日志。脚本会从文件名读取 Key ID。
-4. 首次绑定使用自己团队签名的 Nuvex 归档和 App Store Connect 中的数字 Apple ID。已完成绑定时仅执行 configure。以下变量分别代表已有的归档路径、应用数字 ID、Issuer ID 和下载的密钥路径。
+在受信任的 Mac 上用 Xcode 登录开发者账号。用自己团队已签名的 Nuvex 归档和 App Store Connect 中的数字 Apple ID 绑定目标。脚本从归档读取 Team ID 和 Bundle ID，保存在用户目录下的 `~/Library/Application Support/Nuvex/TestFlight/`，不会把它们写入工程。
 
 ```sh
 python3 Scripts/testflight.py init "$ARCHIVE" --apple-id "$APP_ID"
-python3 Scripts/testflight.py configure --issuer "$ISSUER_ID" --key "$KEY_PATH"
 python3 Scripts/testflight.py check "$ARCHIVE"
 ```
 
-脚本把目标和密钥保存在当前用户的 `~/Library/Application Support/Nuvex/TestFlight/`。目录权限为 700，配置和密钥文件的权限为 600。导入会保留原始下载文件，请妥善备份并清理多余副本。请勿让不受信任的仓库代码或拉取请求使用此账号的密钥。密钥遗失时请在 Apple 后台撤销并更换。
+## 发布
 
-`check` 只核对本机归档和配置。请用已上传过的归档执行 `status` 验证 Apple 端授权。
-
-## 上传和查询
-
-用 `archive` 从当前工程构建 Release，版本号沿用 Xcode 的 Marketing Version，构建号由命令传入。若已有待发布的签名归档，可直接从 `check` 开始。
+在已检查的源码根目录执行。示例版本号和构建号需要按实际情况调整。
 
 ```sh
-python3 Scripts/testflight.py archive "$NEW_ARCHIVE" --build "$BUILD_NUMBER"
-python3 Scripts/testflight.py check "$NEW_ARCHIVE"
-python3 Scripts/testflight.py upload "$NEW_ARCHIVE"
-python3 Scripts/testflight.py status "$NEW_ARCHIVE" --wait
+# 试运行会签名并校验临时归档，随后清理，不上传
+python3 Scripts/testflight.py release --version 1.2 --build 4
+
+# 正式执行会保留 .build/testflight/ 下的归档并上传到 TestFlight
+python3 Scripts/testflight.py release --version 1.2 --build 4 --publish
 ```
 
-上传不会自动更改构建编号。若上传中断，先查询 Apple 处理状态，确认没有重复上传后再重试。脚本不会修改测试组、提交 Beta 审核或提交 App Store 正式审核。已有测试组的自动分发设置仍然适用。
+脚本核对签名、应用标识、团队、版本和构建号。不会改动工程版本或自动覆盖已有归档。上传中断后先在 [App Store Connect](https://appstoreconnect.apple.com/) 检查处理状态。仅在确认没有上传时用 `python3 Scripts/testflight.py upload "$ARCHIVE"` 重试已有归档。
 
-[Apple 团队密钥说明](https://developer.apple.com/help/app-store-connect/get-started/app-store-connect-api/) · [构建上传](https://developer.apple.com/help/app-store-connect/manage-builds/upload-builds/) · [云管理的证书](https://developer.apple.com/help/account/certificates/cloud-managed-certificates/)
+本机必须开机、联网，且 Xcode 能访问签名身份。遇到登录过期或钥匙串锁定时需在本机处理。不要在未审查的源码上使用发布凭据。脚本拒绝在 GitHub Actions 中运行。日志可能含个人路径或签名信息，请勿公开。
+
+## 可选的本机 API 密钥
+
+默认使用 Xcode 已登录的账号。需要命令行查询 Apple 处理进度时，可按 [Apple 团队密钥说明](https://developer.apple.com/help/app-store-connect/get-started/app-store-connect-api/) 创建团队密钥。团队密钥适用于该团队的所有 App。下载仅有一次机会，妥善保存原始文件，勿放入仓库或聊天。
+
+```sh
+python3 Scripts/testflight.py configure --issuer "$ISSUER_ID" --key "$KEY_PATH"
+python3 Scripts/testflight.py status "$ARCHIVE" --wait
+```
+
+导入后优先使用本机密钥。配置目录权限为 700，文件为 600。导入保留原始下载文件，请妥善保管。密钥遗失时应在 Apple 后台撤销。
