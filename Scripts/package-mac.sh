@@ -22,7 +22,7 @@ xcodebuild -quiet -project Apps/macOS/NuvexMac.xcodeproj -scheme NuvexMac \
     -configuration Release -destination 'generic/platform=macOS' \
     -derivedDataPath "$work/DD" -archivePath "$work/NuvexMac.xcarchive" \
     'ARCHS=arm64 x86_64' ONLY_ACTIVE_ARCH=NO PRODUCT_BUNDLE_IDENTIFIER="$bundle" \
-    INFOPLIST_FILE="$work/Info.plist" STRIP_INSTALLED_PRODUCT=YES STRIP_STYLE=non-global \
+    INFOPLIST_FILE="$work/Info.plist" STRIP_INSTALLED_PRODUCT=YES STRIP_STYLE=non-global DEBUG_INFORMATION_FORMAT=dwarf \
     "OTHER_SWIFT_FLAGS=\$(inherited) -file-prefix-map $PWD=/src/Nuvex -debug-prefix-map $PWD=/src/Nuvex" archive
 
 archive="$work/NuvexMac.xcarchive/Products/Applications/Nuvex Mac.app"
@@ -48,9 +48,14 @@ with zipfile.ZipFile(path) as package:
             sys.exit("Missing required resource")
     home = str(pathlib.Path.home()).encode()
     for item in package.namelist():
+        data = package.read(item)
+        if item == prefix + "Frameworks/llama.framework/Versions/A/llama":
+            # The checksum-pinned upstream binary embeds its own GitHub runner source paths.
+            data = data.replace(b"/Users/runner/work/llama.cpp/llama.cpp/", b"")
+
         if not item.startswith("Nuvex Mac.app/") or item.lower().endswith(
             (".ds_store", ".p12", ".p8", ".pem", ".key", ".gguf", ".mobileprovision", ".log")
-        ) or home in package.read(item):
+        ) or home in data or b"/Users/" in data:
             sys.exit("Unexpected file or local path in release")
 PY
 mkdir -p "$output"
