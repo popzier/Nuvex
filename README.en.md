@@ -21,6 +21,7 @@
 </p>
 
 <p align="center">
+  <a href="#nuvex-mac">Nuvex Mac</a> ·
   <a href="Docs/Usage.md">User guide</a> ·
   <a href="Docs/Development.md">Development</a> ·
   <a href="Docs/NativeSDK.md">Native SDK</a> ·
@@ -56,7 +57,7 @@
 | iPhone · iOS 17+ | Nuvex - Local AI Studio v1.1 | [Join the TestFlight beta](https://testflight.apple.com/join/nWdj3PVZ). Availability depends on Apple’s processing, external beta review, and open testing slots. |
 | Mac · macOS 15+ | Nuvex Mac v1.1 | Download the Universal ZIP from [GitHub Releases](https://github.com/popzier/Nuvex/releases/tag/v1.1). Unzip it, move `Nuvex Mac.app` to Applications, and launch it from there. Look for its icon in the menu bar. |
 
-The Mac app uses an ad hoc signature and has not been notarized by Apple. macOS may block it on first launch. Check the SHA-256 checksum on the release page or [build from source](#mac-companion). The download does not include model weights.
+The Mac app uses an ad hoc signature and has not been notarized by Apple. macOS may block it on first launch. Check the SHA-256 checksum on the release page or [build from source](#build-nuvex-mac-from-source). The download does not include model weights.
 
 Please [report issues](https://github.com/popzier/Nuvex/issues) with your device model, OS version, build number, and steps to reproduce. Remove API keys, pairing codes, and private conversations from screenshots and logs before sharing them.
 
@@ -66,17 +67,32 @@ Please [report issues](https://github.com/popzier/Nuvex/issues) with your device
 | --- | --- | --- |
 | Model storage | iPhone | Mac |
 | Connection | Chat offline once the model is installed | Keep both devices on the same local network and your Mac awake |
-| Setup | In Settings → Local Models, download or import a supported GGUF file | Enable model sharing in the Mac menu bar, then scan the QR code in Settings → Mac Inference on your iPhone |
+| Setup | In Settings → Local Models, download or import a supported GGUF file | Enable local network sharing in [Nuvex Mac](#nuvex-mac) and scan the QR code with your iPhone |
 
-Tap the model name below the message field to switch between devices in the same conversation. Try asking your iPhone for three photo titles based on a text description. Then select a Mac model and ask it to translate the second title. Your Mac receives the current prompt and up to four recent turns. The model files stay on your Mac. See the [pairing guide](Docs/Usage.md#nuvex-mac-菜单栏推理).
+Try asking your iPhone model for three photo titles based on a description. Tap the model name below the message field, switch to a Mac model, and ask it to translate the second title. Neither local mode requires a cloud API key. If the Mac disconnects, Nuvex won’t automatically switch to the cloud.
 
-Neither local GGUF mode requires a cloud API key. If the Mac disconnects, Nuvex won’t automatically switch to the cloud. If you choose an HTTPS API or enable and select cloud forwarding on your Mac, requests go to the selected provider.
+## Nuvex Mac
+
+Nuvex Mac is a macOS menu bar app. When a model is too large for your iPhone, keep the GGUF files on your Mac and use its memory and processing power to run the model. Ask a question on your iPhone and watch the reply stream into the same conversation.
+
+<p align="center">
+  <a href="Docs/Showcase/mac-models.png"><img src="Docs/Showcase/mac-models.png" width="400" alt="Nuvex Mac Local Models panel with two models selected and Metal enabled"></a><br>
+  <sub>Local Models preview · Choose which models your iPhone can use before turning on sharing.</sub>
+</p>
+
+1. **Choose models.** Click the Nuvex menu bar icon, open Local Models (本地模型), and select your GGUF folder. Check the models you want to share. Metal is the default, with CPU inference also available.
+2. **Pair your iPhone.** Connect both devices to the same local network. Under Device Connection (设备连接), turn on Local Network Sharing (局域网共享). On your iPhone, open Settings → Mac Inference and scan the QR code. The single-use code expires after five minutes.
+3. **Continue chatting.** Keep your Mac awake and select a shared model on your iPhone. Each request sends your prompt and up to four recent turns to your Mac. You can stop generation, unload the model, or unpair your phone from the menu bar.
+
+Local network sharing is off at launch. Turning it off preserves the pairing, so you can reconnect by turning it back on. See [supported models and pairing instructions](Docs/Usage.md#nuvex-mac-菜单栏推理) (in Chinese).
+
+**Cloud forwarding is optional and off by default.** If you enable forwarding on your Mac and select Codex or DeepSeek on your iPhone, requests go to that provider and count against the account configured on your Mac.
 
 ## More features
 
 - **Chat** offers streaming replies, a stop button, Markdown, and code copying. Recognize text in images on-device or send images directly to a vision-capable HTTPS API.
-- **Model management** lets you tune inference settings on iPhone and manage shared models and running tasks from the Mac menu bar.
-- **Optional providers** include the OpenAI API, compatible HTTPS endpoints, and cloud forwarding through your Mac.
+- **Model management** lets you download or import local models and tune inference settings on your iPhone.
+- **Optional providers** include the OpenAI API and compatible HTTPS endpoints accessible directly from your iPhone.
 - **Mini-apps and games** let you build with Pi Agent, edit code, restore versions, and preview [JavaScript games](Core/GameRuntime/README.md). The [native SDK](Docs/NativeSDK.md) supports forms, charts, storage, navigation, and device permissions. See the [water tracker](Docs/Examples/DrinkLog.js) and [walking log](Docs/Examples/WalkLog.js).
 
 Nuvex is under active development. The repository contains no model weights, API keys, or personal signing settings.
@@ -113,7 +129,7 @@ bash Scripts/install.sh "YOUR_IPHONE_NAME"
 
 The script uses your local development signing identity and requires a paired, reachable iPhone. A different bundle ID installs a separate copy of the app. For TestFlight uploads, follow the [TestFlight guide](Docs/TestFlight.md).
 
-## Mac companion
+## Build Nuvex Mac from source
 
 Open [NuvexMac.xcodeproj](Apps/macOS/NuvexMac.xcodeproj) in Xcode, select the `NuvexMac` scheme and **My Mac**, then press ⌘R. The app appears in the menu bar. You can also run these commands from the repository root.
 

@@ -21,6 +21,7 @@
 </p>
 
 <p align="center">
+  <a href="#nuvex-mac">Nuvex Mac</a> ·
   <a href="Docs/Usage.md">使用指南</a> ·
   <a href="Docs/Development.md">开发指南</a> ·
   <a href="Docs/NativeSDK.md">原生 SDK</a> ·
@@ -56,7 +57,7 @@
 | iPhone · iOS 17+ | Nuvex - Local AI Studio v1.1 | [TestFlight 公开邀请](https://testflight.apple.com/join/nWdj3PVZ) · 构建版本需经 Apple 处理和外测审核，可安装版本及名额以 TestFlight 实际显示为准。 |
 | Mac · macOS 15+ | Nuvex Mac v1.1 | 从 [GitHub Releases](https://github.com/popzier/Nuvex/releases/tag/v1.1) 下载 Universal ZIP，解压后将 `Nuvex Mac.app` 移到“应用程序”。启动后在菜单栏中打开。 |
 
-Mac 版使用本地临时签名，未经 Apple 公证，macOS 可能阻止首次打开。请先核对发布页的 SHA-256 校验值，或按下方说明[从源码构建](#mac-伴随应用)。安装包不含模型权重。
+Mac 版使用本地临时签名，未经 Apple 公证，macOS 可能阻止首次打开。请先核对发布页的 SHA-256 校验值，或按下方说明[从源码构建](#从源码构建-nuvex-mac)。安装包不含模型权重。
 
 请在 [Issues](https://github.com/popzier/Nuvex/issues) 反馈设备型号、系统版本、构建号和复现步骤。分享截图或日志前，请移除 API Key、配对码和私人对话。
 
@@ -66,17 +67,32 @@ Mac 版使用本地临时签名，未经 Apple 公证，macOS 可能阻止首次
 | --- | --- | --- |
 | 模型放在哪里 | iPhone | Mac |
 | 需要什么连接 | 模型下载好后可离线对话 | 两台设备在同一局域网，Mac 保持唤醒 |
-| 如何开始 | 在「设置 → 本地模型」下载或导入支持的 GGUF 文件 | 在 Mac 菜单栏开启模型共享，在 iPhone 的「设置 → Mac 推理」扫码配对 |
+| 如何开始 | 在「设置 → 本地模型」下载或导入支持的 GGUF 文件 | 在 [Nuvex Mac](#nuvex-mac) 开启局域网共享，用 iPhone 扫码配对 |
 
-在对话框下方点模型名称，就能从本机切换到已配对 Mac 上的模型。可以先在手机上让模型根据文字描述想三个照片标题，再切换到 Mac 追问「把第二个标题翻译成英文」。Mac 会收到当前提问和最近最多四轮对话，模型文件留在 Mac 上。详见[配对指南](Docs/Usage.md#nuvex-mac-菜单栏推理)。
+试试让 iPhone 上的模型根据一段描述想三个照片标题，再点输入框下方的模型名称，切换到 Mac 上的模型，追问「把第二个标题翻译成英文」。两种本地模式都不需要云端 API Key，Mac 断线时也不会自动切换到云端。
 
-使用这两种本地 GGUF 模式无需云端 API Key。断开 Mac 连接时，Nuvex 不会自动切换到云端。另行配置 HTTPS 接口或选择 Mac 云端转发时，请求会发给对应的服务商。
+## Nuvex Mac
+
+Nuvex Mac 是一款常驻 macOS 菜单栏的应用。想用手机装不下的模型时，可以把 GGUF 文件留在 Mac 上，用 Mac 的内存和算力运行模型。你仍在 iPhone 上提问，回复会逐步显示在原来的对话里。
+
+<p align="center">
+  <a href="Docs/Showcase/mac-models.png"><img src="Docs/Showcase/mac-models.png" width="400" alt="Nuvex Mac 的本地模型面板，已选中两个模型，推理引擎为 Metal"></a><br>
+  <sub>「本地模型」示例 · 在开启共享前，先勾选允许 iPhone 使用的模型。</sub>
+</p>
+
+1. **选择模型**　点 Mac 菜单栏的 Nuvex 图标，在「本地模型」里选择 GGUF 目录。勾选要共享的模型。推理引擎默认使用 Metal，也可以切换到 CPU。
+2. **配对手机**　让两台设备接入同一局域网。在 Mac 的「设备连接」页开启「局域网共享」，在 iPhone 的「设置 → Mac 推理」里点「扫码连接 Mac」，扫描二维码。配对码只能使用一次，5 分钟后过期。
+3. **继续对话**　保持 Mac 唤醒，在 iPhone 上选择共享模型。每次提问会把当前问题和最近最多四轮对话发给 Mac。你可以在菜单栏停止生成、卸载模型或解除配对。
+
+局域网共享默认关闭。关闭共享会保留配对，下一次打开共享即可重新连接。详见[支持的模型和配对步骤](Docs/Usage.md#nuvex-mac-菜单栏推理)。
+
+**云端转发可选，默认关闭。** 如果在 Mac 上开启转发并在 iPhone 上选用 Codex 或 DeepSeek，请求会发往相应服务商，并使用 Mac 端账号的额度。
 
 ## 更多功能
 
 - **对话** 支持流式回复、停止生成、Markdown 和代码复制。图片文字可在本机识别，直接向模型发送图片需要支持视觉的 HTTPS 接口。
-- **模型管理** 在 iPhone 上调整推理参数，在 Mac 菜单栏管理共享模型和推理任务。
-- **可选接口** 支持 OpenAI API 和兼容的 HTTPS 接口，也可以在 Mac 上配置云端转发。
+- **模型管理** 在 iPhone 上下载或导入本地模型，调整推理参数。
+- **可选接口** 可在 iPhone 上直接连接 OpenAI API 和兼容的 HTTPS 接口。
 - **应用与游戏创作** 通过 Pi Agent 创建小应用，编辑代码、恢复版本或预览 [JavaScript 游戏](Core/GameRuntime/README.md)。[原生 SDK](Docs/NativeSDK.md) 提供表单、图表、存储、导航和设备权限管理。示例包括[饮水记录](Docs/Examples/DrinkLog.js)和[散步记录](Docs/Examples/WalkLog.js)。
 
 项目处于持续开发阶段。仓库不包含模型权重、API Key 或个人签名配置。
@@ -111,7 +127,7 @@ bash Scripts/install.sh "YOUR_IPHONE_NAME"
 
 脚本使用你本机的开发签名安装；设备需已配对并可访问。TestFlight 发布请参阅[独立配置说明](Docs/TestFlight.md)。更改 Bundle ID 后会安装为独立应用。
 
-## Mac 伴随应用
+## 从源码构建 Nuvex Mac
 
 用 Xcode 打开 [NuvexMac.xcodeproj](Apps/macOS/NuvexMac.xcodeproj)，选择 `NuvexMac` Scheme 和 “My Mac”，按 ⌘R 启动。应用图标会出现在菜单栏。也可从仓库根目录运行以下命令。
 
