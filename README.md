@@ -9,8 +9,8 @@
 <h1 align="center">Nuvex</h1>
 
 <p align="center">
-  <strong>在 iPhone 上用一句话描述你的想法，让 AI 生成能直接运行的原生小应用。</strong><br>
-  模型可以运行在 iPhone 或局域网内的 Mac 上，也可以接入兼容的 HTTPS 服务。
+  <strong>在 iPhone 上离线运行大模型，也能用 Mac 的算力继续对话。</strong><br>
+  下载或导入 GGUF 模型即可本机对话。扫码配对 Mac 后，在同一段对话里切换到 Mac 上的模型。
 </p>
 
 <p align="center">
@@ -28,6 +28,27 @@
   <a href="CONTRIBUTING.md">参与贡献</a>
 </p>
 
+<p align="center">
+  <img src="Docs/Showcase/Nuvex-zh.gif" width="720" alt="在 iPhone 本地运行 Qwen3.5-0.8B，再切换到 Mac 上的 Qwen3.5-2B 继续对话。">
+</p>
+
+<p align="center">
+  <a href="Docs/Showcase/Nuvex-zh.mp4">查看高清 MP4 · 19 秒</a><br>
+  <sub>iOS 26 模拟器和推理服务运行在同一台 Mac 上。演示使用替代中文字体，画面经过剪辑，速度不代表真机表现。</sub>
+</p>
+
+<details>
+<summary>查看四张高清截图</summary>
+
+<p align="center">
+  <a href="Docs/Showcase/gguf.png"><img src="Docs/Showcase/gguf.png" width="23%" alt="本地模型"></a>
+  <a href="Docs/Showcase/phone.png"><img src="Docs/Showcase/phone.png" width="23%" alt="本机对话"></a>
+  <a href="Docs/Showcase/picker.png"><img src="Docs/Showcase/picker.png" width="23%" alt="切换模型"></a>
+  <a href="Docs/Showcase/mac.png"><img src="Docs/Showcase/mac.png" width="23%" alt="Mac 回复"></a>
+</p>
+
+</details>
+
 ## 下载与测试
 
 | 平台 | 版本 | 如何体验 |
@@ -37,26 +58,26 @@
 
 Mac 版使用本地临时签名，未经 Apple 公证，macOS 可能阻止首次打开。请先核对发布页的 SHA-256 校验值，或按下方说明[从源码构建](#mac-伴随应用)。安装包不含模型权重。
 
-**建议测试**：切换模型后继续对话，创建并重新打开小应用，或按[配对指南](Docs/Usage.md#nuvex-mac-菜单栏推理)连接同一局域网内的 Mac，观察流式回复和停止生成是否正常。
-
 请在 [Issues](https://github.com/popzier/Nuvex/issues) 反馈设备型号、系统版本、构建号和复现步骤。分享截图或日志前，请移除 API Key、配对码和私人对话。
 
-## 用一句话创建小应用
+## 两种本地推理方式
 
-在应用库点「＋」，选择模型，试试输入下面这段话。
+| | iPhone 本机 | 通过 Mac |
+| --- | --- | --- |
+| 模型放在哪里 | iPhone | Mac |
+| 需要什么连接 | 模型下载好后可离线对话 | 两台设备在同一局域网，Mac 保持唤醒 |
+| 如何开始 | 在「设置 → 本地模型」下载或导入支持的 GGUF 文件 | 在 Mac 菜单栏开启模型共享，在 iPhone 的「设置 → Mac 推理」扫码配对 |
 
-> 做一个饮水记录，每次点按钮就记下 250 毫升，显示今天喝了多少水，还能撤销上一次记录。
+在对话框下方点模型名称，就能从本机切换到已配对 Mac 上的模型。可以先在手机上让模型根据文字描述想三个照片标题，再切换到 Mac 追问「把第二个标题翻译成英文」。Mac 会收到当前提问和最近最多四轮对话，模型文件留在 Mac 上。详见[配对指南](Docs/Usage.md#nuvex-mac-菜单栏推理)。
 
-生成后可以直接预览，继续对话修改界面，或打开编辑器查看代码。保存后从应用库再次打开，无需重新加载模型。也可以先看看[饮水记录](Docs/Examples/DrinkLog.js)和[散步记录](Docs/Examples/WalkLog.js)的示例代码。
+使用这两种本地 GGUF 模式无需云端 API Key。断开 Mac 连接时，Nuvex 不会自动切换到云端。另行配置 HTTPS 接口或选择 Mac 云端转发时，请求会发给对应的服务商。
 
-## 功能
+## 更多功能
 
-- **对话**：支持图片提问、本机文字识别、Markdown 回复和代码块复制。直接发送图片需要支持视觉的 HTTPS 接口。
-- **应用创作**：通过 Pi Agent 生成原生页面，支持代码编辑、版本恢复和独立应用数据。
-- **游戏创作**：支持多文件 JavaScript 项目、资源导入和离线 Three.js 3D 预览。详见[游戏运行环境](Core/GameRuntime/README.md)。
-- **原生 SDK**：表单、图表、存储、多页面导航，以及按权限开放的网络和设备能力。
-- **多种推理来源**：手机本地 GGUF、已配对的 Nuvex Mac、OpenAI API 或兼容 HTTPS 接口。
-- **Mac 伴随应用**：菜单栏管理本地模型，也可主动启用云端转发。
+- **对话** 支持流式回复、停止生成、Markdown 和代码复制。图片文字可在本机识别，直接向模型发送图片需要支持视觉的 HTTPS 接口。
+- **模型管理** 在 iPhone 上调整推理参数，在 Mac 菜单栏管理共享模型和推理任务。
+- **可选接口** 支持 OpenAI API 和兼容的 HTTPS 接口，也可以在 Mac 上配置云端转发。
+- **应用与游戏创作** 通过 Pi Agent 创建小应用，编辑代码、恢复版本或预览 [JavaScript 游戏](Core/GameRuntime/README.md)。[原生 SDK](Docs/NativeSDK.md) 提供表单、图表、存储、导航和设备权限管理。示例包括[饮水记录](Docs/Examples/DrinkLog.js)和[散步记录](Docs/Examples/WalkLog.js)。
 
 项目处于持续开发阶段。仓库不包含模型权重、API Key 或个人签名配置。
 

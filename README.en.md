@@ -9,8 +9,8 @@
 <h1 align="center">Nuvex</h1>
 
 <p align="center">
-  <strong>Describe an idea and let AI build a native mini-app you can run on your iPhone.</strong><br>
-  Run a model on your iPhone, pair with a Mac on your local network, or connect to a compatible HTTPS API.
+  <strong>Run LLMs offline on your iPhone or use your Mac over the local network.</strong><br>
+  Download or import a GGUF model. Pair your Mac by scanning a QR code, then switch models mid-conversation.
 </p>
 
 <p align="center">
@@ -28,6 +28,27 @@
   <a href="CONTRIBUTING.md">Contributing</a>
 </p>
 
+<p align="center">
+  <img src="Docs/Showcase/Nuvex-en.gif" width="720" alt="Run Qwen3.5-0.8B on the iPhone simulator and continue the same chat with Qwen3.5-2B on the Mac.">
+</p>
+
+<p align="center">
+  <a href="Docs/Showcase/Nuvex-en.mp4">Watch the 19-second HD video</a><br>
+  <sub>Recorded with the iOS 26 simulator and the inference service on the same Mac. The demo uses a substitute Chinese font and is edited for length. Speeds differ on a physical iPhone.</sub>
+</p>
+
+<details>
+<summary>View four full-resolution screenshots</summary>
+
+<p align="center">
+  <a href="Docs/Showcase/gguf.png"><img src="Docs/Showcase/gguf.png" width="23%" alt="Local models"></a>
+  <a href="Docs/Showcase/phone.png"><img src="Docs/Showcase/phone.png" width="23%" alt="On-device chat"></a>
+  <a href="Docs/Showcase/picker.png"><img src="Docs/Showcase/picker.png" width="23%" alt="Model picker"></a>
+  <a href="Docs/Showcase/mac.png"><img src="Docs/Showcase/mac.png" width="23%" alt="Mac reply"></a>
+</p>
+
+</details>
+
 ## Try Nuvex
 
 | Platform | Version | Get started |
@@ -37,26 +58,26 @@
 
 The Mac app uses an ad hoc signature and has not been notarized by Apple. macOS may block it on first launch. Check the SHA-256 checksum on the release page or [build from source](#mac-companion). The download does not include model weights.
 
-To test a build, switch models mid-conversation, reopen a mini-app you saved, or [pair your iPhone with a Mac](Docs/Usage.md#nuvex-mac-菜单栏推理) on the same network and try stopping a streaming reply.
-
 Please [report issues](https://github.com/popzier/Nuvex/issues) with your device model, OS version, build number, and steps to reproduce. Remove API keys, pairing codes, and private conversations from screenshots and logs before sharing them.
 
-## Build your first mini-app
+## Two ways to run local models
 
-Tap **+** in the app library, choose a model, and try this prompt.
+| | On iPhone | On your Mac |
+| --- | --- | --- |
+| Model storage | iPhone | Mac |
+| Connection | Chat offline once the model is installed | Keep both devices on the same local network and your Mac awake |
+| Setup | In Settings → Local Models, download or import a supported GGUF file | Enable model sharing in the Mac menu bar, then scan the QR code in Settings → Mac Inference on your iPhone |
 
-> Make a water tracker. Add 250 mL each time I tap a button, show how much I’ve had today, and let me undo the last entry.
+Tap the model name below the message field to switch between devices in the same conversation. Try asking your iPhone for three photo titles based on a text description. Then select a Mac model and ask it to translate the second title. Your Mac receives the current prompt and up to four recent turns. The model files stay on your Mac. See the [pairing guide](Docs/Usage.md#nuvex-mac-菜单栏推理).
 
-Preview the result, ask the model to change the layout, or open the code editor. Once you save the mini-app, you can reopen it from the library without loading the model again. For working examples, see the [water tracker](Docs/Examples/DrinkLog.js) and [walking log](Docs/Examples/WalkLog.js).
+Neither local GGUF mode requires a cloud API key. If the Mac disconnects, Nuvex won’t automatically switch to the cloud. If you choose an HTTPS API or enable and select cloud forwarding on your Mac, requests go to the selected provider.
 
-## Features
+## More features
 
-- **Chat** supports image questions, on-device text recognition, Markdown replies, and copying code blocks. Sending an image directly to a model requires a vision-capable HTTPS API.
-- **Mini-apps** use Pi Agent to generate native screens. Edit the code, restore earlier versions, and keep each app’s data separate.
-- **Games** can use multiple JavaScript files, imported assets, and offline 3D previews with Three.js. See the [game runtime](Core/GameRuntime/README.md).
-- **Native SDK** includes forms, charts, storage, navigation, and permission controls for network and device access.
-- **Inference** works with local GGUF models on iPhone, a paired Mac, the OpenAI API, or a compatible HTTPS endpoint.
-- **Mac companion** lets you manage local models from the menu bar and optionally forward requests to cloud services.
+- **Chat** offers streaming replies, a stop button, Markdown, and code copying. Recognize text in images on-device or send images directly to a vision-capable HTTPS API.
+- **Model management** lets you tune inference settings on iPhone and manage shared models and running tasks from the Mac menu bar.
+- **Optional providers** include the OpenAI API, compatible HTTPS endpoints, and cloud forwarding through your Mac.
+- **Mini-apps and games** let you build with Pi Agent, edit code, restore versions, and preview [JavaScript games](Core/GameRuntime/README.md). The [native SDK](Docs/NativeSDK.md) supports forms, charts, storage, navigation, and device permissions. See the [water tracker](Docs/Examples/DrinkLog.js) and [walking log](Docs/Examples/WalkLog.js).
 
 Nuvex is under active development. The repository contains no model weights, API keys, or personal signing settings.
 
