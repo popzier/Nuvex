@@ -33,6 +33,7 @@ struct HTMLProjectSheet: View {
                     }
                 }
             }
+            .background(Color.pageBackground)
             .navigationTitle("HTML 项目").navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("完成") { dismiss() } }

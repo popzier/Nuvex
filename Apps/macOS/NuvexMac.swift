@@ -86,11 +86,14 @@ private struct SharingControls: View {
         }
         .padding(.horizontal,20).padding(.top,18).frame(width:440)
         .onAppear { renewIfNeeded() }
-        .onChange(of:pane) { _,_ in renewIfNeeded() }
+        .onDisappear { confirmRevoke = false }
+        .onChange(of:pane) { _,_ in
+            confirmRevoke = false
+            renewIfNeeded()
+        }
+        .onChange(of:host.peer) { _,_ in confirmRevoke = false }
+        .onChange(of:host.working) { _,working in if working { confirmRevoke = false } }
         .onChange(of:host.problem) { _,problem in if problem != nil { pane = .connection } }
-        .confirmationDialog("解除与这台手机的配对？",isPresented:$confirmRevoke) {
-            Button("解除配对",role:.destructive) { host.revoke(); host.renew() }
-        } message: { Text("手机需要重新扫码才能使用 Mac 上的模型。") }
     }
 
     private func renewIfNeeded() {
@@ -125,6 +128,28 @@ private struct SharingControls: View {
                         Button("刷新配对码",systemImage:"arrow.clockwise") { host.renew() }
                     }
                 }
+            } else if confirmRevoke && host.peer != nil {
+                // Keep both actions in the menu bar panel so a second window can't steal focus.
+                VStack(spacing:12) {
+                    Image(systemName:"iphone.slash")
+                        .font(.system(size:36,weight:.medium)).foregroundStyle(.red)
+                    Text("解除与这台 iPhone 的配对？").font(.title2.bold())
+                    Text("解除后，手机需要重新扫码才能使用 Mac 上的模型。")
+                        .foregroundStyle(.secondary).multilineTextAlignment(.center)
+                    HStack(spacing:16) {
+                        Button(role:.cancel) { confirmRevoke = false } label: {
+                            Text("取消").frame(width:96)
+                        }.keyboardShortcut(.cancelAction)
+                        Button(role:.destructive) {
+                            confirmRevoke = false
+                            guard host.peer != nil, !host.working else { return }
+                            host.revoke()
+                            host.renew()
+                        } label: {
+                            Text("确认解除配对").frame(width:96)
+                        }.buttonStyle(.borderedProminent).tint(.red).disabled(host.working)
+                    }.controlSize(.large)
+                }.frame(maxWidth:.infinity,minHeight:172)
             } else {
                 VStack(spacing:12) {
                     Image(systemName:host.peer != nil ? "iphone.gen3" : "desktopcomputer")

@@ -53,6 +53,11 @@ struct Message: Codable, Identifiable {
     var id = UUID()
     let question: String
     let model: String
+    var imageIDs: [UUID]?
+    var contextQuestion: String {
+        guard imageIDs?.isEmpty == false else { return question }
+        return "[图片未随历史发送] " + question
+    }
     var answer = ""
     var note = ""
     var activity: TurnActivity?
@@ -81,7 +86,10 @@ struct Conversation: Codable, Identifiable {
     var updated = Date()
     var messages = [Message]()
     var coding: Bool? = false
-    var title: String { String((messages.first?.question ?? "新对话").prefix(38)) }
+    var title: String {
+        guard let first = messages.first else { return "新对话" }
+        return first.question.isEmpty && first.imageIDs?.isEmpty == false ? "图片对话" : String(first.question.prefix(38))
+    }
 }
 
 @MainActor
@@ -153,6 +161,11 @@ final class LocalChat: ObservableObject {
     }
     @Published var error: String?
     @Published var draft = ""
+    @Published var draftImages: [ChatPhoto] = []
+    var acceptsImages: Bool {
+        if case .api = choice { return true }
+        return false
+    }
     @Published var conversation = Conversation()
     @Published var history = [Conversation]()
     @Published var sampling = Sampling() {
@@ -193,6 +206,8 @@ final class LocalChat: ObservableObject {
     private var signal: StopSignal?
     private var relayTask: Task<Void,Never>?
     private var codingRuntime: PiRuntime?
+    private var backgroundTask: UIBackgroundTaskIdentifier = .invalid
+    private var needsForegroundSave = false
     var workspace: CodingWorkspace? { try? CodingWorkspace(id: conversation.id) }
     #if DEBUG && (targetEnvironment(simulator) || QWEN_IOS_FAST)
     private var previewUpdates = 0
@@ -242,7 +257,12 @@ final class LocalChat: ObservableObject {
     init(backend: any InferenceBackend = InferenceComposition.localBackend()) {
         self.engine = backend
         let prefs = UserDefaults.standard
-        prefs.register(defaults: ["context": 1024, "maxReply": 128, "temperature": 0.7, "threads": Sampling.defaults.threads])
+        // Migrate the former implicit 1K default once. Keep customized limits.
+        if !prefs.bool(forKey: "expandedContextDefault") {
+            if prefs.integer(forKey: "context") == 1024 { prefs.removeObject(forKey: "context") }
+            prefs.set(true, forKey: "expandedContextDefault")
+        }
+        prefs.register(defaults: ["context": Sampling.defaults.context, "maxReply": 128, "temperature": 0.7, "threads": Sampling.defaults.threads])
         var preferences = Sampling(context: prefs.integer(forKey: "context"), maxReply: prefs.integer(forKey: "maxReply"),
                             temperature: prefs.float(forKey: "temperature"), threads: prefs.integer(forKey: "threads"))
         preferences.mode = ComputeMode(rawValue: prefs.string(forKey: "mode") ?? "") ?? Sampling.defaults.mode
@@ -293,6 +313,7 @@ final class LocalChat: ObservableObject {
 
         conversation = item
         draft = ""
+        draftImages = []
     }
 
     func erase(_ ids: IndexSet) {
@@ -300,7 +321,7 @@ final class LocalChat: ObservableObject {
         do {
             for index in ids {
                 let project = try CodingWorkspace(id: history[index].id)
-                for file in [project.state, project.root.appendingPathComponent("conversation.json")] where FileManager.default.fileExists(atPath: file.path) {
+                for file in [project.state, project.root.appendingPathComponent("conversation.json"), project.chatPhotos] where FileManager.default.fileExists(atPath: file.path) {
                     try FileManager.default.removeItem(at: file)
                 }
             }
@@ -447,8 +468,12 @@ final class LocalChat: ObservableObject {
 
     func send(testSettings: Sampling? = nil) {
         let question = draft.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !question.isEmpty, !busy else { return }
-        guard question.utf8.count <= 128 * 1024 else { error = "输入太长，请分段提问。"; return }
+        guard (!question.isEmpty || !draftImages.isEmpty), !busy else { return }
+        guard draftImages.isEmpty || (acceptsImages && testSettings == nil) else {
+            error = "此模型只接收文字。请提取图片文字，或选择支持图片的视觉接口。"
+            return
+        }
+        guard question.utf8.count <= ContextWindow.maxMessageBytes else { error = "输入太长，请分段提问。"; return }
         if testSettings == nil {
             if case .unselected = choice { error = "请在模型设置中选择模型。"; return }
             if case .local(let id) = choice, model?.id != id { error = "本地模型不可用，请在模型设置中重新选择。"; return }
@@ -459,7 +484,7 @@ final class LocalChat: ObservableObject {
         }
         guard let model else { return }
         let previous = conversation.messages.filter { !$0.answer.isEmpty }.map {
-            Exchange(question: $0.question, answer: $0.answer)
+            Exchange(question: $0.contextQuestion, answer: $0.answer)
         }
         let stop = StopSignal()
         signal = stop
@@ -469,6 +494,7 @@ final class LocalChat: ObservableObject {
         draft = ""
         startedAt = Date()
         report("准备本机模型")
+        beginTaskProtection()
         UIApplication.shared.isIdleTimerDisabled = true
         var requested = testSettings ?? sampling
         requested.mode = resolvedMode(requested.mode)
@@ -543,11 +569,12 @@ final class LocalChat: ObservableObject {
             signal = nil
             phase = nil
             UIApplication.shared.isIdleTimerDisabled = false
-            if testSettings == nil { record() }
+            endTaskProtection()
+            if testSettings == nil { saveTurn() }
         }
     }
 
-    private func infer(_ prompt: String, via route: ModelChoice, previous: [Message], stop: StopSignal) async throws -> String {
+    private func infer(_ prompt: String, via route: ModelChoice, previous: [Message], stop: StopSignal, images: [Data] = []) async throws -> String {
         try stop.check()
         #if DEBUG
         if ProcessInfo.processInfo.environment["QWEN_LOCAL_AGENT_ONLY"] == "1", !route.isLocal {
@@ -558,9 +585,10 @@ final class LocalChat: ObservableObject {
         case .mac(let id):
             guard let mac = pairedMac else { throw LocalFailure("请先扫码连接 Mac。") }
             if signal === stop { report("连接 Mac · " + mac.name) }
-            let body = MacCall(model:id,prompt:prompt,history:previous.suffix(4).map { [$0.question,$0.answer] },stream:true,
+            let body = MacCall(model:id,prompt:prompt,history:previous.suffix(4).map { [$0.contextQuestion,$0.answer] },stream:true,
                                codex:id == "relay:codex" ? mac.codexOverride : nil)
-            let reply = try await MacClient(mac.address).send(.generate,token:APIKeyStore.read(mac.id),body:body) { [weak self] progress,delta in
+            let client = MacClient(mac.address, canResume: { UIApplication.shared.applicationState == .active })
+            let reply = try await client.send(.generate,token:APIKeyStore.read(mac.id),body:body) { [weak self] progress,delta in
                 guard let self, self.signal === stop, !stop.stopped else { return }
                 let title: String
                 if progress.hasPrefix("处理输入") { title = "Mac 处理输入" }
@@ -577,19 +605,18 @@ final class LocalChat: ObservableObject {
         case .api(let id):
             guard let profile = profiles.first(where: { $0.id == id }) else { throw LocalFailure("接口已删除，请重新选择。") }
             var messages = previous.flatMap { [
-                ["role":"user", "content":$0.question],
+                ["role":"user", "content":$0.contextQuestion],
                 ["role":"assistant", "content":$0.answer]
             ] }
             messages.append(["role":"user","content":prompt])
             if signal === stop { report("等待 " + profile.host + " 回复") }
-            let response = try await profile.generate(messages:messages)
+            let response = try await profile.generate(messages:messages, images:images)
             if signal === stop { report("收到模型回复") }
             return response
         case .local(let id):
             guard let model, model.id == id else { throw LocalFailure("请重新选择本地模型。") }
             await unloading?.value
             var request = sampling
-            request.context = 4096
             request.maxReply = 1536
             request.mode = resolvedMode(request.mode)
             request = memory.prepare(request,modelID:id)
@@ -621,17 +648,23 @@ final class LocalChat: ObservableObject {
 
     private func sendWithProvider(_ question: String, via route: ModelChoice) {
         let project: CodingWorkspace
-        do { project = try CodingWorkspace(id: conversation.id) }
-        catch { self.error = error.localizedDescription; return }
+        let photos = draftImages
+        do {
+            project = try CodingWorkspace(id: conversation.id)
+            try project.saveChatPhotos(photos)
+        } catch { self.error = error.localizedDescription; return }
         let stop = StopSignal()
         signal = stop
         let index = conversation.messages.count
         let label = activeLabel
-        conversation.messages.append(Message(question: question, model: label))
+        conversation.messages.append(Message(question: question, model: label,
+                                             imageIDs: photos.isEmpty ? nil : photos.map(\.id)))
         draft = ""
+        draftImages = []
         startedAt = Date()
         report(conversation.coding == true ? "准备应用项目" : "准备对话上下文")
         record()
+        beginTaskProtection()
         UIApplication.shared.isIdleTimerDisabled = true
         relayTask = Task { [self] in
             var outcome = TurnActivity.Outcome.completed
@@ -639,30 +672,36 @@ final class LocalChat: ObservableObject {
                 finishActivity(outcome,at:index)
                 relayTask = nil; codingRuntime = nil; signal = nil; phase = nil
                 UIApplication.shared.isIdleTimerDisabled = false
-                record()
+                endTaskProtection()
+                saveTurn()
             }
             do {
                 if conversation.coding != true {
                     let previous = Array(conversation.messages.dropLast().filter { !$0.answer.isEmpty }.suffix(4))
                     if !previous.isEmpty { report("载入最近 \(previous.count) 轮对话") }
-                    let answer = try await infer(question, via:route, previous:previous, stop:stop)
+                    let answer = try await infer(question, via:route, previous:previous, stop:stop, images:photos.map(\.jpeg))
                     try stop.check()
                     conversation.messages[index].answer = answer
                     return
                 }
                 let runtime = PiRuntime()
                 codingRuntime = runtime
-                let text = try await runtime.run(question: question, workspace: project, stop: stop,
+                let text = try await runtime.run(question: question, workspace: project,
+                    conversationRequests: conversation.messages.prefix(index).map(\.question), stop: stop,
                     status: { [weak self] text in self?.report(text) },
                     onWrite: { [weak self] in self?.sourceRevision += 1 },
                     infer: { [self] prompt in
                         try stop.check()
-                        let result = try await infer(prompt, via:route, previous:[], stop:stop)
+                        let result = try await infer(prompt, via:route, previous:[], stop:stop, images:photos.map(\.jpeg))
                         try stop.check()
                         return result
                     })
                 conversation.messages[index].answer = text
-                conversation.messages[index].note = (try? project.app().native) == true ? "SwiftUI · main.js" : "已保存到当前对话项目 · \(project.htmlFiles.count) 个 HTML 页面"
+                if (try? project.app().game) == true {
+                    conversation.messages[index].note = "JavaScript 游戏项目 · 玩法自检通过"
+                } else {
+                    conversation.messages[index].note = (try? project.app().native) == true ? "SwiftUI · main.js" : "已保存到当前对话项目 · \(project.htmlFiles.count) 个 HTML 页面"
+                }
             } catch {
                 outcome = stop.stopped ? .stopped : .failed
                 conversation.messages[index].note = stop.stopped ? "已停止" : error.localizedDescription
@@ -724,6 +763,7 @@ final class LocalChat: ObservableObject {
 
     func stop() {
         signal?.stop()
+        codingRuntime?.cancel()
         relayTask?.cancel()
         if phase != nil { phase = "正在停止" }
     }
@@ -737,7 +777,8 @@ final class LocalChat: ObservableObject {
         guard !busy, model == choice else { throw LocalFailure("模型已切换或正在使用，请重试") }
         let stop = StopSignal()
         appSignal = stop
-        defer { appSignal = nil }
+        beginTaskProtection()
+        defer { appSignal = nil; endTaskProtection() }
         return try await withTaskCancellationHandler {
             let reply = try await infer(prompt, via: model, previous: [], stop: stop)
             try stop.check()
@@ -746,6 +787,12 @@ final class LocalChat: ObservableObject {
     }
 
     func releaseResources(memoryWarning: Bool = false) {
+        if memoryWarning, (signal != nil || appSignal != nil), !choice.isLocal {
+            // Free an idle phone model without cancelling remote generation.
+            memory.release(memoryWarning: true)
+            unloadIdleModel()
+            return
+        }
         appSignal?.stop()
         stop()
         pause()
@@ -759,10 +806,53 @@ final class LocalChat: ObservableObject {
                 error = "系统内存紧张，正在释放资源。请稍后再试。"
             }
         }
+        unloadIdleModel()
+    }
+
+    private func unloadIdleModel() {
         guard unloading == nil else { return }
         unloading = Task {
             await engine.unload()
             unloading = nil
+        }
+    }
+
+    private func beginTaskProtection() {
+        guard backgroundTask == .invalid else { return }
+        backgroundTask = UIApplication.shared.beginBackgroundTask(withName: "Nuvex generation") { [weak self] in
+            // Expiration lets iOS suspend us; it must not mean user cancellation.
+            self?.needsForegroundSave = true
+            self?.endTaskProtection()
+        }
+    }
+
+    private func endTaskProtection() {
+        guard backgroundTask != .invalid else { return }
+        let task = backgroundTask
+        backgroundTask = .invalid
+        UIApplication.shared.endBackgroundTask(task)
+    }
+
+    private func saveTurn() {
+        guard UIApplication.shared.applicationState == .active else { needsForegroundSave = true; return }
+        needsForegroundSave = false
+        record()
+    }
+
+    func sceneChanged(_ state: ScenePhase) {
+        switch state {
+        case .inactive:
+            if choice.isLocal { signal?.pause(); appSignal?.pause() }
+            if signal != nil { saveTurn() }
+        case .background:
+            needsForegroundSave = signal != nil || needsForegroundSave
+            if signal != nil || appSignal != nil { beginTaskProtection() }
+            else { unloadIdleModel() }
+        case .active:
+            signal?.resume(); appSignal?.resume()
+            if needsForegroundSave { saveTurn() }
+            if signal != nil || appSignal != nil { endTaskProtection(); beginTaskProtection() }
+        @unknown default: break
         }
     }
 }

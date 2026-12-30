@@ -1,5 +1,8 @@
 import Foundation
 import llama
+#if os(iOS)
+import os
+#endif
 
 #if QWEN_PAGING && (targetEnvironment(simulator) || QWEN_IOS_FAST)
 func expertPagingStats(_ pool: OpaquePointer) -> [String: UInt64] {
@@ -34,7 +37,7 @@ struct Sampling: Equatable, Sendable, Codable {
     static let maxThreads = 6
     #endif
     var mode = ComputeMode.cpu
-    var context = 1024
+    var context = InferenceParameters.defaultContextTokens
     var maxReply = 128
     var temperature: Float = 0.7
     var threads = 4
@@ -202,14 +205,19 @@ struct Completion: Sendable, Codable {
 
 // llama.cpp may call its abort function from a different native worker thread.
 final class StopSignal: @unchecked Sendable {
-    let cancellation = InferenceCancellation()
+    let cancellation: InferenceCancellation
     #if QWEN_WORKER_STOP && (targetEnvironment(simulator) || QWEN_IOS_FAST)
     // All access after publication goes through the native atomic operations.
     fileprivate let flag: UnsafeMutablePointer<UInt8>
-    init() {
+    #endif
+    init(cancellation: InferenceCancellation = InferenceCancellation()) {
+        self.cancellation = cancellation
+        #if QWEN_WORKER_STOP && (targetEnvironment(simulator) || QWEN_IOS_FAST)
         flag = .allocate(capacity: 1)
         flag.initialize(to: 0)
+        #endif
     }
+    #if QWEN_WORKER_STOP && (targetEnvironment(simulator) || QWEN_IOS_FAST)
     deinit {
         flag.deinitialize(count: 1)
         flag.deallocate()
@@ -225,11 +233,16 @@ final class StopSignal: @unchecked Sendable {
     func check() throws {
         if stopped || Task.isCancelled { throw CancellationError() }
     }
+    func pause() { cancellation.pause() }
+    func resume() { cancellation.resume() }
+    func waitIfPaused() throws { try cancellation.waitIfPaused(); try check() }
 }
 
 private func shouldAbort(_ pointer: UnsafeMutableRawPointer?) -> Bool {
     guard let pointer else { return false }
-    return Unmanaged<StopSignal>.fromOpaque(pointer).takeUnretainedValue().stopped
+    let signal = Unmanaged<StopSignal>.fromOpaque(pointer).takeUnretainedValue()
+    do { try signal.waitIfPaused(); return signal.stopped }
+    catch { return true }
 }
 
 private func allowLoading(_ progress: Float, _ pointer: UnsafeMutableRawPointer?) -> Bool {
@@ -339,14 +352,14 @@ private final class PredictionHead {
 
     func flush(_ stop: StopSignal, logits: Bool = false, bands: UInt64 = 0) throws {
         guard staged > 0 else { return }
-        try stop.check()
+        try stop.waitIfPaused()
         guard !logits || llama_batch_ext_set_output_logits(batch, staged - 1, true) else {
             throw LocalFailure("无法请求 MTP 输出。")
         }
         let status = logits && bands != 0
             ? qwen_sim_draft_decode(draft, batch, bands)
             : llama_process(draft, LLAMA_PROCESS_TYPE_DECODE, batch)
-        try stop.check()
+        try stop.waitIfPaused()
         guard status == 0 else { throw LocalFailure("MTP 推理失败，请关闭 MTP 后重试。") }
         llama_synchronize(draft)
         llama_batch_ext_clear(batch)
@@ -516,7 +529,7 @@ actor LlamaCppBackend {
             loaded = llama_model_load_from_file(url.path, params)
         }
         guard let handle = loaded else {
-            try stop.check()
+            try stop.waitIfPaused()
             throw LocalFailure("模型映射失败。请检查分片和格式，关闭占用内存的应用后重试。")
         }
         loadedURL = url
@@ -530,7 +543,7 @@ actor LlamaCppBackend {
                   sampling: Sampling, stop: StopSignal,
                   event: @Sendable (InferenceEvent) -> Void) throws -> Completion {
         let requestStart = ProcessInfo.processInfo.systemUptime
-        try stop.check()
+        try stop.waitIfPaused()
         event(.loading)
         defer { withExtendedLifetime(stop) {} }
         let isQwen4 = architecture == "qwen4exp"
@@ -541,17 +554,14 @@ actor LlamaCppBackend {
         let mtp = false
         #endif
         let model = try load(url, stop, mode: sampling.mode, moe: isQwen4, mtp: mtp)
-        try stop.check()
+        try stop.waitIfPaused()
         guard let vocab = llama_model_get_vocab(model) else { throw LocalFailure("缺少模型词表。") }
-        #if os(macOS)
-        let maxContext = 8192
-        #else
-        let maxContext = 4096
-        #endif
-        let limit = min(max(512, sampling.context), maxContext, Int(llama_model_n_ctx_train(model)))
-        let reply = min(max(1, sampling.maxReply), max(1, limit / 2))
+        let window = ContextWindow(requested: sampling.context, trained: Int(llama_model_n_ctx_train(model)))
+        let reply = min(max(1, sampling.maxReply), max(1, window.capacity / 2))
         let prompt = try ChatTemplate.make(vocab: vocab, qwen4: isQwen4, qwen3: ["qwen3", "qwen35"].contains(architecture), history: history,
-                                           question: question, budget: limit - reply)
+                                           question: question, budget: window.capacity - reply)
+        try stop.waitIfPaused()
+        let limit = window.allocation(required: prompt.ids.count + reply)
         var params = llama_context_default_params()
         params.n_ctx = UInt32(limit)
         // Cache slots for the smaller expert groups cap useful microbatch size.
@@ -595,6 +605,7 @@ actor LlamaCppBackend {
         if mtp, let context, llama_n_rs_seq(context) < params.n_rs_seq { clearContext() }
         #endif
         if context == nil {
+            try ContextWindow.checkMemory(model: model, architecture: architecture, tokens: limit, mtp: mtp)
             context = llama_init_from_model(model, params)
             contextSize = limit
             cacheBytes = params.moe_cache_size
@@ -706,7 +717,7 @@ actor LlamaCppBackend {
 
         var position = Int32(reused)
         func evaluate(_ ids: ArraySlice<llama_token>, logits: Bool = true, verify: Bool = false) throws {
-            try stop.check()
+            try stop.waitIfPaused()
             llama_batch_ext_clear(batch)
             for id in ids {
                 let idx = llama_batch_ext_add_token(batch, 0, id)
@@ -728,7 +739,7 @@ actor LlamaCppBackend {
             }
             #endif
             let result = llama_process(ctx, LLAMA_PROCESS_TYPE_DECODE, batch)
-            try stop.check()
+            try stop.waitIfPaused()
             guard result == 0 else { throw LocalFailure("推理中断（错误码 \(result)），请缩短输入并重试。") }
             processed.append(contentsOf: ids)
         }
@@ -769,7 +780,7 @@ actor LlamaCppBackend {
         var proposed = 0, accepted = 0
         #endif
         while count < reply {
-            try stop.check()
+            try stop.waitIfPaused()
             #if DEBUG && (targetEnvironment(simulator) || QWEN_IOS_FAST)
             let sampleStart = sampling.testSeed == nil ? 0.0 : ProcessInfo.processInfo.systemUptime
             #endif
@@ -832,7 +843,7 @@ actor LlamaCppBackend {
             if let text = String(bytes: bytes, encoding: .utf8) {
                 event(.output(text, count))
             }
-            try stop.check()
+            try stop.waitIfPaused()
             if count >= reply { break }
             #if (targetEnvironment(simulator) || QWEN_IOS_FAST)
             if let prediction {
@@ -861,7 +872,7 @@ actor LlamaCppBackend {
         // A verified extra token immediately before EOG may still be staged.
         try prediction?.flush(stop)
         #endif
-        try stop.check()
+        try stop.waitIfPaused()
         var text = String(decoding: bytes, as: UTF8.self)
         if count == reply, text.last == "\u{FFFD}" { text.removeLast() }
         text = text.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -904,6 +915,51 @@ actor LlamaCppBackend {
     }
 }
 
+/// Tokenize against the actual model limit, then grow the cache in buckets.
+/// Short requests never allocate the entire advertised context.
+struct ContextWindow {
+    static let maxMessageBytes = 2 * 1024 * 1024
+    static let choices = (9...18).map { 1 << $0 }
+    let capacity: Int
+
+    init(requested: Int, trained: Int) {
+        capacity = min(max(512, requested), InferenceParameters.defaultContextTokens, max(0, trained))
+    }
+
+    func allocation(required: Int) -> Int {
+        // Avoid large jumps near the memory limit for long prompts.
+        let step = required <= 8192 ? 1024 : 4096
+        return min(capacity, (required + step - 1) / step * step)
+    }
+
+    static func checkMemory(model: OpaquePointer, architecture: String, tokens: Int, mtp: Bool) throws {
+        guard tokens > 8192 else { return }
+        // Estimate FP16 keys and values for attention layers. Hybrid Qwen models
+        // keep fixed recurrent state between full attention layers.
+        func metadata(_ key: String) -> Int? {
+            var buffer = [CChar](repeating: 0, count: 32)
+            let size = llama_model_meta_val_str(model, architecture + "." + key, &buffer, buffer.count)
+            guard size > 0, size < buffer.count, let n = Int(String(cString: buffer)), (1...65536).contains(n) else { return nil }
+            return n
+        }
+        let layers = Int(llama_model_n_layer(model))
+        let interval = metadata("full_attention_interval") ?? 1
+        let attentionLayers = (layers + interval - 1) / interval + (mtp ? 1 : 0)
+        let heads = max(1, Int(llama_model_n_head_kv(model)))
+        let width = metadata("attention.key_length") ?? max(1, Int(llama_model_n_embd(model)) / max(1, Int(llama_model_n_head(model))))
+        let values = metadata("attention.value_length") ?? width
+        let estimate = Double(tokens) * Double(attentionLayers) * Double(heads) * Double(width + values) * 2
+        #if os(iOS) && !targetEnvironment(simulator)
+        let available = Double(os_proc_available_memory())
+        #else
+        let available = Double(ProcessInfo.processInfo.physicalMemory)
+        #endif
+        guard available == 0 || estimate <= available * 0.6 else {
+            throw LocalFailure("本轮长上下文需要的缓存超过可用内存预算，请缩短上下文、开始新对话或改用更小的模型。")
+        }
+    }
+}
+
 enum ChatTemplate {
     /// Text-only ChatML with non-thinking Qwen4 and Qwen3/3.5 prefixes. Control tokens and untrusted
     /// message text are tokenized separately so pasted ChatML cannot change roles.
@@ -911,7 +967,7 @@ enum ChatTemplate {
                      question: String, budget: Int) throws -> (ids: [llama_token], omitted: Int, questionCount: Int) {
         func encode(_ text: String, control: Bool = false) throws -> [llama_token] {
             let n = text.utf8.count
-            guard n <= 128 * 1024 else { throw LocalFailure("输入太长，请分段提问。") }
+            guard n <= ContextWindow.maxMessageBytes else { throw LocalFailure("输入太长，请分段提问。") }
             var result = [llama_token](repeating: 0, count: n + 8)
             let used = llama_tokenize(vocab, text, Int32(n), &result, Int32(result.count), false, control)
             guard used >= 0 else { throw LocalFailure("无法将输入转为模型词元。") }
@@ -925,18 +981,23 @@ enum ChatTemplate {
         let assistant = try encode("<|im_start|>assistant\n" + reasoningPrefix, control: true)
         let end = try encode("<|im_end|>\n", control: true)
         func turn(_ text: String) throws -> [llama_token] { try user + encode(text) + end + assistant }
-        var body = try turn(question)
+        let body = try turn(question)
         let questionCount = body.count - user.count - end.count - assistant.count
         guard header.count + body.count <= budget else {
             throw LocalFailure("本次输入超过上下文容量。请缩短问题，或在设置中调大上下文。")
         }
-        var omitted = history.count
+        var turns = [[llama_token]]()
+        var used = header.count + body.count
         for exchange in history.reversed() {
             let ids = try turn(exchange.question) + encode(exchange.answer) + end
-            if header.count + ids.count + body.count > budget { break }
-            body.insert(contentsOf: ids, at: 0)
-            omitted -= 1
+            if used + ids.count > budget { break }
+            turns.append(ids)
+            used += ids.count
         }
-        return (header + body, omitted, questionCount)
+        var tokens = header
+        tokens.reserveCapacity(used)
+        for turn in turns.reversed() { tokens.append(contentsOf: turn) }
+        tokens.append(contentsOf: body)
+        return (tokens, history.count - turns.count, questionCount)
     }
 }

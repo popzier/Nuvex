@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 if [[ $# -lt 3 || $# -gt 5 ]]; then
-    echo '用法  Scripts/benchmark.sh 设备名 qwen4|qwen25 cpu|repack|metal|cache [线程数] [输出上限]'
+    echo '用法  Scripts/benchmark.sh 设备名 qwen4|qwen3508|qwen352 cpu|repack|metal|cache [线程数] [输出上限]'
     exit 2
 fi
 device=$1
@@ -12,7 +12,7 @@ mode=$3
 threads=${4:-4}
 tokens=${5:-64}
 [[ "$tokens" =~ ^[1-9][0-9]{0,2}$ ]] && ((tokens >= 2 && tokens <= 512)) || exit 2
-case "$model/$mode" in qwen4/cpu|qwen4/repack|qwen4/metal|qwen4/cache|qwen25/cpu|qwen25/metal) ;; *) exit 2 ;; esac
+case "$model/$mode" in qwen4/cpu|qwen4/repack|qwen4/metal|qwen4/cache|qwen3508/cpu|qwen352/cpu|qwen3508/metal|qwen352/metal) ;; *) exit 2 ;; esac
 case "$threads" in 1|2|3|4|5|6) ;; *) exit 2 ;; esac
 bundle=${BUNDLE_ID:-com.example.Nuvex}
 mkdir -p .build
@@ -40,7 +40,7 @@ path = pathlib.Path(directory)
 data = json.loads((path/'run').read_text())
 previous = json.loads((path/'previous').read_text())
 if not data or (previous and data[0]["id"] == previous[0]["id"]): sys.exit(10)
-name = {"qwen25": "Qwen2.5-0.5B-Instruct", "qwen4": "Qwen4-35B-A3B"}[model]
+name = next(m["title"] for m in json.loads(pathlib.Path("Core/Resources/Weights.json").read_text()) if m["id"] == model)
 if data[0]["model"] != name: sys.exit("模型不匹配")
 suffix = "" if tokens == "64" else f"-max{tokens}"
 if mode == "cache" and os.environ.get("DEVICECTL_CHILD_QWEN_CACHE_MIB") == "2048": suffix += "-2048"

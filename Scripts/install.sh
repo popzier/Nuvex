@@ -4,14 +4,14 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 if [[ $# -lt 1 || $# -gt 2 || "$1" == "--help" ]]; then
     echo '示例  DEVELOPMENT_TEAM=你的团队ID Scripts/install.sh "iPhone 16 pro" qwen4'
-    echo '第二个参数可选 qwen4 或 qwen25。省略时只安装 App。'
+    echo '第二个参数可选 qwen4、qwen3508 或 qwen352。省略时只安装 App。'
     exit 0
 fi
 device="$1"
 bundle="${BUNDLE_ID:-com.example.Nuvex}"
 files=()
 if [[ $# == 2 ]]; then
-    case "$2" in qwen4|qwen25) ;; *) echo '仅支持 qwen4 或 qwen25'; exit 2;; esac
+    case "$2" in qwen4|qwen3508|qwen352) ;; *) echo '仅支持 qwen4、qwen3508 或 qwen352'; exit 2;; esac
     # Check file content before starting a device transfer.
     names=$(python3 - "$2" <<'PY'
 import hashlib, json, pathlib, sys

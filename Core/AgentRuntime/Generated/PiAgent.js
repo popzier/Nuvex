@@ -9041,18 +9041,27 @@ ${JSON.stringify(toolCall.arguments, null, 2)}`;
     });
   }
   var properties = {
+    script: { type: "string", description: "Async browser self-test of the user-requested gameplay and rules. Return {passed:true,...evidence}; throw or return {passed:false} on failure." },
+    startLine: { type: "integer", description: "First line to read, starting at 1" },
+    lineCount: { type: "integer", description: "Number of lines to read" },
+    base64: { type: "string", description: "Base64 binary asset data" },
+    name: { type: "string", description: "API skill ID: native-app-sdk or native-game-sdk" },
     sections: { type: "array", items: { type: "string" }, description: "SDK chapter IDs from the native SDK index" },
-    path: { type: "string", description: "Relative HTML filename, e.g. index.html" },
+    path: { type: "string", description: "Project-relative path, e.g. src/main.js" },
     content: { type: "string" },
     oldText: { type: "string" },
     newText: { type: "string" }
   };
   var definitions = [
+    ["read_skill", "Read an app or game creation API skill", ["name"]],
     ["read_sdk", "Load native SDK chapters before using their APIs", ["sections"]],
-    ["list_files", "List saved HTML files", []],
-    ["read_file", "Read an HTML file", ["path"]],
-    ["write_file", "Create or replace an HTML file. Include inline CSS and JavaScript.", ["path", "content"]],
-    ["edit_file", "Replace one unique exact substring in an HTML file", ["path", "oldText", "newText"]]
+    ["run_game", "Run the game and return module, runtime and rendering errors", []],
+    ["write_asset", "Write a binary asset into the game project", ["path", "base64"]],
+    ["delete_file", "Delete a file from the game project", ["path"]],
+    ["list_files", "List project files", []],
+    ["read_file", "Read a project text file", ["path"]],
+    ["write_file", "Create or replace a project text file. Paths may include folders for game projects.", ["path", "content"]],
+    ["edit_file", "Replace one unique exact substring in a project text file", ["path", "oldText", "newText"]]
   ];
   function assistant(content, stopReason = "stop") {
     return {
@@ -9091,24 +9100,27 @@ ${JSON.stringify(toolCall.arguments, null, 2)}`;
       if (result.error) pending.reject(new Error(result.error));
       else pending.resolve(result.value);
     },
-    async run(question, saved) {
+    async run(question, saved, gameProject = false) {
       const messages = Array.isArray(saved) ? saved : [];
       let rounds = 0;
-      const tools = definitions.map(([name, description, required]) => ({
-        name,
-        label: name,
-        description,
-        parameters: { type: "object", properties: Object.fromEntries(required.map((k) => [k, properties[k]])), required, additionalProperties: false },
-        async execute(id, args) {
-          const text = await native("tool", { name, args });
-          return { content: [{ type: "text", text }], details: {} };
-        }
-      }));
+      const tools = definitions.map(([name, description, required]) => {
+        if (gameProject && name === "run_game") required = ["script"];
+        return {
+          name,
+          label: name,
+          description,
+          parameters: { type: "object", properties: Object.fromEntries([...required, ...name === "read_file" ? ["startLine", "lineCount"] : name === "run_game" ? ["script"] : []].map((k) => [k, properties[k]])), required, additionalProperties: false },
+          async execute(id, args) {
+            const text = await native("tool", { name, args });
+            return { content: [{ type: "text", text }], details: {} };
+          }
+        };
+      });
       const streamFn = async (model, context) => {
         const stream = new AssistantMessageEventStream();
         (async () => {
           try {
-            if (++rounds > 12) throw new Error("\u8FBE\u5230 12 \u8F6E\u5DE5\u5177\u9884\u7B97\uFF0C\u8BF7\u7EE7\u7EED\u5BF9\u8BDD");
+            if (++rounds > (gameProject ? 40 : 12)) throw new Error("\u5DF2\u8FBE\u5230\u672C\u8F6E\u5DE5\u5177\u9884\u7B97\uFF0C\u53EF\u7EE7\u7EED\u5BF9\u8BDD\u5B8C\u6210\u9879\u76EE");
             let message;
             for (let attempt = 0; attempt < 2; attempt++) {
               const text = await native("infer", { context, repair: attempt > 0 });
@@ -9133,7 +9145,7 @@ ${JSON.stringify(toolCall.arguments, null, 2)}`;
       try {
         const added = await runAgentLoop(
           [{ role: "user", content: question, timestamp: Date.now() }],
-          { systemPrompt: "You build self-contained HTML pages. Use tools to save files, normally index.html. Read existing files before editing. Inline CSS/JS; no external resources. Only claim success after successful writes. Reply in Chinese.", messages, tools },
+          { systemPrompt: gameProject ? "Create or edit a browser JavaScript game project using HTML, CSS, ES modules and Three.js. Use project tools freely. Run and repair the game with run_game before claiming completion. Reply in Chinese." : "You build self-contained HTML pages. Use tools to save files, normally index.html. Read existing files before editing. Inline CSS/JS; no external resources. Only claim success after successful writes. Reply in Chinese.", messages, tools },
           { model: { id: "gguf", provider: "local", api: "local" }, convertToLlm: (m) => m },
           async (event) => {
             if (event.type === "tool_execution_start") await native("status", { text: event.toolName });

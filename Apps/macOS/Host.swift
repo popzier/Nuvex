@@ -34,6 +34,13 @@ import CoreImage.CIFilterBuiltins
     private var pin = ""
     private var pairCode: String?
     private var clients = [UUID:LANRequest]()
+    private struct RetainedRequest {
+        let owner: String
+        let call: MacCall
+        let client: LANRequest
+        let created: Date
+    }
+    private var requests = [UUID: RetainedRequest]()
     private var initialized = false
 
     init(port: UInt16 = 19468) {
@@ -327,6 +334,8 @@ import CoreImage.CIFilterBuiltins
     }
 
     func revoke() {
+        for request in requests.values { request.client.stop?.stop() }
+        requests.removeAll()
         peer = nil
         qr = nil
         pairCode = nil
@@ -334,6 +343,8 @@ import CoreImage.CIFilterBuiltins
     }
 
     func shutdown() {
+        for request in requests.values { request.client.stop?.stop() }
+        requests.removeAll()
         listener?.cancel()
         listener = nil
         running = false
@@ -360,6 +371,8 @@ import CoreImage.CIFilterBuiltins
                 client.reply(MacReply(error:"配对码已过期或已使用，请刷新后重扫。"),403); return
             }
             let token = LAN.secret()
+            for request in requests.values { request.client.stop?.stop() }
+            requests.removeAll()
             peer = MacAddress.fingerprint(Data(token.utf8))
             pairCode = nil
             qr = nil
@@ -371,10 +384,34 @@ import CoreImage.CIFilterBuiltins
         }
         switch path {
         case "/models": replyWithModels(client,refresh:request.refreshCodex == true)
+        case "/result", "/cancel":
+            guard let id = request.requestID, let retained = requests[id], retained.owner == peer else {
+                client.reply(MacReply(error:"Mac 上的请求已失效，请重新发起。"),404); return
+            }
+            if path == "/cancel" {
+                retained.client.stop?.stop()
+                client.reply(MacReply(requestID:id,pending:false))
+            } else { client.reply(retained.client.snapshot(model:retained.call.model)) }
         case "/generate":
             guard let id = request.model,
                   let text = request.prompt, !text.isEmpty else {
                 client.reply(MacReply(error:"模型不可用，请刷新 Mac 模型列表。"),404); return
+            }
+            if let id = request.requestID {
+                requests = requests.filter { Date().timeIntervalSince($0.value.created) < 1800 || $0.value.client.completedReply == nil }
+                if let retained = requests[id] {
+                    guard retained.owner == peer, retained.call == request else {
+                        client.reply(MacReply(error:"请求标识已被使用。"),409); return
+                    }
+                    client.reply(retained.client.snapshot(model:request.model))
+                    return
+                }
+                while requests.count >= 8, let oldest = requests.filter({$0.value.client.completedReply != nil}).min(by:{$0.value.created < $1.value.created}) {
+                    requests[oldest.key] = nil
+                }
+                guard requests.count < 8 else { client.reply(MacReply(error:"Mac 请求队列已满。"),409); return }
+                client.retainedRequestID = id
+                requests[id] = RetainedRequest(owner:peer,call:request,client:client,created:Date())
             }
             let prior = (request.history ?? []).suffix(4).compactMap { pair -> Exchange? in
                 pair.count == 2 ? Exchange(question:pair[0],answer:pair[1]) : nil

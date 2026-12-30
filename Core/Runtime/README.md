@@ -10,3 +10,5 @@ node --test Tests/NativeSDKRuntime.test.mjs
 ```
 
 The generated `Core/Apple/NativeSDKSource.swift` is checked in to avoid runtime filesystem assumptions in signed app bundles. Do not edit it directly. `--check` verifies that it matches the canonical JavaScript file.
+
+API authoring instructions live in `Apps/iOS/AgentSkills/native-app-sdk/` and `native-game-sdk/`. Native apps and legacy native games share the reference in `native-app-sdk/references/api.md`. New browser game projects use `Core/GameRuntime/` with offline Three.js and the game skill’s `references/project.md`.

@@ -2,18 +2,20 @@ import SwiftUI
 
 struct ChatView: View {
     @EnvironmentObject var chat: LocalChat
-    @Environment(\.scenePhase) var scene
     @Binding var creating: Bool
     @Binding var idea: String
+    @Binding var ideaImages: [ChatPhoto]
     let create: (NewAppStart) -> Void
     let settings: (() -> Void)?
     let showCreationHistory: () -> Void
 
     init(creating: Binding<Bool> = .constant(false), idea: Binding<String> = .constant(""),
+         ideaImages: Binding<[ChatPhoto]> = .constant([]),
          create: @escaping (NewAppStart) -> Void = { _ in }, settings: (() -> Void)? = nil,
          showCreationHistory: @escaping () -> Void = {}) {
         _creating = creating
         _idea = idea
+        _ideaImages = ideaImages
         self.create = create
         self.settings = settings
         self.showCreationHistory = showCreationHistory
@@ -21,7 +23,9 @@ struct ChatView: View {
 
     @State private var panel: Panel?
     @FocusState private var typing: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var launched = false
+    @State private var preparingPhotos = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -30,9 +34,10 @@ struct ChatView: View {
             else { thread }
             composer
         }
-        .background(Color(uiColor: .systemGroupedBackground).ignoresSafeArea())
+        .background(Color.pageBackground.ignoresSafeArea())
+        .foregroundStyle(Color.conversationText)
         .onDisappear { typing = false }
-        .tint(.nuvex)
+        .tint(.conversationAccent)
         .sheet(item: $panel) { panel in
             switch panel {
             case .models: ModelSheet()
@@ -41,9 +46,6 @@ struct ChatView: View {
             case .project: HTMLProjectSheet()
             }
         }
-        .onChange(of: scene) { _, phase in
-            if settings == nil, phase == .background { chat.releaseResources() }
-        }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.didReceiveMemoryWarningNotification)) { _ in
             if settings == nil { chat.releaseResources(memoryWarning: true) }
         }
@@ -51,6 +53,23 @@ struct ChatView: View {
             guard !launched else { return }
             launched = true
             #if DEBUG
+            if ProcessInfo.processInfo.environment["NUVEX_SCROLL_CHECK"] == "1" {
+                // In-memory UI regression fixture. Never record or send these messages.
+                var messages = (1...8).map { i in
+                    var message = Message(question: "历史问题 \(i)", model: "滚动测试")
+                    message.answer = Array(repeating: "这是用于验证滚动位置的历史内容。上滑查看时，新回复不应强制跳到底部。", count: 5).joined(separator: "\n\n")
+                    return message
+                }
+                messages.append(Message(question: "最新问题", model: "滚动测试"))
+                let fixture = Conversation(messages: messages, coding: false)
+                chat.open(fixture)
+                for i in 1...200 {
+                    do { try await Task.sleep(for: .milliseconds(200)) } catch { return }
+                    guard chat.conversation.id == fixture.id else { return }
+                    chat.conversation.messages[8].answer += "实时回复第 \(i) 段。\n\n"
+                }
+                return
+            }
             if ProcessInfo.processInfo.environment["QWEN_BENCH"] != nil || ProcessInfo.processInfo.environment["QWEN_PHONE_REGRESSION"] != nil || ProcessInfo.processInfo.environment["QWEN_TEST_MODEL"] != nil { await chat.scan() }
             if let id = ProcessInfo.processInfo.environment["QWEN_TEST_MODEL"] {
                 guard let item = chat.inventory.models.first(where: { chat.spec(for: $0)?.id == id }) else {
@@ -177,15 +196,15 @@ struct ChatView: View {
             Spacer(minLength: 0)
             Menu {
                 Button("开始新对话", systemImage: "square.and.pencil") {
-                    typing = false
                     creating = false
                     chat.open(Conversation(coding: false))
+                    typing = true
                 }
                 Button("模型设置", systemImage: "slider.horizontal.3") { showSettings() }
             } label: {
                 Image(systemName: "ellipsis.circle").frame(width: 44, height: 44)
             }.disabled(chat.phase != nil).accessibilityLabel("对话操作")
-        }.font(.title3).foregroundStyle(.primary).padding(.horizontal, 12)
+        }.font(.title3).foregroundStyle(Color.conversationText).padding(.horizontal, 12)
     }
 
     private func showSettings() {
@@ -194,6 +213,8 @@ struct ChatView: View {
     }
 
     private var input: Binding<String> { creating ? $idea : $chat.draft }
+
+    private var images: Binding<[ChatPhoto]> { creating ? $ideaImages : $chat.draftImages }
 
     private func submit() {
         if chat.phase != nil { chat.stop(); return }
@@ -216,7 +237,7 @@ struct ChatView: View {
                             Spacer(minLength: 0)
                             Image(systemName: "arrow.up.left").font(.caption).foregroundStyle(.secondary)
                         }.padding(16).frame(maxWidth: .infinity, minHeight: 50)
-                            .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16))
+                            .background(Color.conversationSurface, in: RoundedRectangle(cornerRadius: 16))
                     }.buttonStyle(.plain)
                 }
                 if creating {
@@ -232,56 +253,65 @@ struct ChatView: View {
     @ViewBuilder private var offlineChoices: some View {
         Button("试试计数器", systemImage: "number.square") { typing = false; create(.sample) }
             .frame(minHeight: 44).accessibilityIdentifier("create.sample")
+        Button("试试 3D 游戏", systemImage: "cube") { typing = false; create(.game) }
+            .frame(minHeight: 44).accessibilityIdentifier("create.game")
         Button("手写代码", systemImage: "chevron.left.forwardslash.chevron.right") { typing = false; create(.code) }
             .frame(minHeight: 44).accessibilityIdentifier("create.code")
     }
 
     private var thread: some View {
-        ScrollViewReader { reader in
-            ScrollView {
-                LazyVStack(alignment: .leading, spacing: 28) {
-                    ForEach(chat.conversation.messages) { message in
-                        MessageBlock(message: message,
-                                     progress: chat.conversation.messages.last?.id == message.id ? chat.phase : nil)
-                    }
-                    Color.clear.frame(height: 1).id("end")
-                }.padding(.horizontal, 20).padding(.vertical, 22)
-            }
-            .modifier(ConversationKeyboardDismissal(focus: $typing))
-            .onChange(of: chat.conversation.messages.last?.id) { _, _ in reader.scrollTo("end",anchor:.bottom) }
-            .onChange(of: chat.conversation.messages.last?.answer, initial: true) { _, _ in
-                reader.scrollTo("end", anchor: .bottom)
-            }
+        ConversationScrollView {
+            LazyVStack(alignment: .leading, spacing: 28) {
+                ForEach(chat.conversation.messages) { message in
+                    MessageBlock(message: message,
+                                 progress: chat.conversation.messages.last?.id == message.id ? chat.phase : nil)
+                }
+            }.padding(.horizontal, 20).padding(.vertical, 22)
         }
+        .modifier(ConversationKeyboardDismissal(focus: $typing))
     }
 
     private var composer: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack {
+        VStack(alignment: .leading, spacing: 8) {
+            if !images.wrappedValue.isEmpty {
+                DraftPhotoStrip(images: images, text: input, loading: $preparingPhotos)
+            }
+            if preparingPhotos { ProgressView("正在处理图片…").font(.caption).padding(.horizontal, 8) }
+            TextField(creating ? "描述你想创作的应用" : chat.draftImages.isEmpty ? "发消息给Nuvex" : "想了解图片中的什么？", text: input, axis: .vertical)
+                .focused($typing).lineLimit(1...5).padding(.horizontal, 8).padding(.top, 8)
+                .frame(minHeight: 46, alignment: .topLeading).tint(.conversationSend)
+                .accessibilityIdentifier(creating ? "create.idea" : "chat.input")
+            HStack(alignment: .bottom, spacing: 6) {
+                ChatPhotoPicker(images: images, loading: $preparingPhotos) { typing = false }
                 ModelDestinationRow(settings: showSettings)
-                Spacer(minLength: 0)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 if typing {
                     Button { typing = false } label: {
-                        Image(systemName: "keyboard.chevron.compact.down").frame(width: 44, height: 44)
+                        Image(systemName: "keyboard.chevron.compact.down").frame(width: 36, height: 44)
                     }.accessibilityLabel("收起键盘")
+                        .transition(.opacity)
                 }
-            }.padding(.horizontal, 8)
-            HStack(alignment: .bottom, spacing: 10) {
-                TextField(creating ? "描述你想创作的应用" : "发消息给Nuvex", text: input, axis: .vertical)
-                    .focused($typing).lineLimit(1...5).padding(.vertical, 10)
-                    .accessibilityIdentifier(creating ? "create.idea" : "chat.input")
                 Button(action: submit) {
                     Image(systemName: chat.phase != nil ? "stop.fill" : creating ? "sparkles" : "arrow.up")
-                        .font(.headline).foregroundStyle(Color.nuvexContrast)
-                        .frame(width: 44, height: 44).background(Color.nuvex, in: Circle())
+                        .font(.subheadline.weight(.semibold)).foregroundStyle(.white)
+                        .frame(width: 34, height: 34).background(Color.conversationSend, in: Circle())
+                        .frame(width: 44, height: 44).contentShape(Rectangle())
                 }
                 .accessibilityLabel(chat.phase != nil ? "停止生成" : creating ? "创建应用" : "发送")
                 .accessibilityIdentifier(creating ? "create.submit" : "chat.send")
                 .opacity(cannotSend ? 0.45 : 1).disabled(cannotSend)
-            }.padding(9).padding(.leading, 7).modifier(StudioFloatingSurface())
-        }.padding(.horizontal, 14).padding(.bottom, 8)
+            }
+            .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: typing)
+        }.padding(12).modifier(StudioFloatingSurface())
+            .padding(.horizontal, 14).padding(.bottom, 8)
     }
     private var cannotSend: Bool {
-        chat.phase == nil && (chat.busy || input.wrappedValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+        if chat.phase != nil { return false }
+        if chat.busy || preparingPhotos { return true }
+        if !images.wrappedValue.isEmpty {
+            if !chat.acceptsImages && chat.choice != .unselected { return true }
+            if !creating { return false }
+        }
+        return input.wrappedValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 }

@@ -27,7 +27,7 @@ def main():
     out=ROOT/'.build/intent-validation'/a.label;out.mkdir(parents=True,exist_ok=True)
     call(['xcrun','simctl','install',a.device,str(a.app.resolve())])
     data=Path(call(['xcrun','simctl','get_app_container',a.device,BUNDLE,'data']))
-    model='qwen2.5-coder-3b-instruct-q4_k_m.gguf'
+    model='Qwen3.5-2B-Q4_K_M.gguf'
     if not (data/'Documents'/model).exists():call(['cp','-c',str(ROOT/'Models'/model),str(data/'Documents'/model)])
     clean={k:v for k,v in os.environ.items() if not k.startswith('SIMCTL_CHILD_QWEN_')}
     results=[]
@@ -35,7 +35,7 @@ def main():
         report=data/'Library/Caches/NativeIntent.json';report.unlink(missing_ok=True)
         calls=data/'Library/Caches/LocalAgentCalls.json';calls.unlink(missing_ok=True)
         checks=data/'Library/Caches/NativeAuthoringChecks.json';checks.unlink(missing_ok=True)
-        env={**clean,'SIMCTL_CHILD_QWEN_TEST_MODEL':'coder3','SIMCTL_CHILD_QWEN_LOCAL_AGENT_ONLY':'1',
+        env={**clean,'SIMCTL_CHILD_QWEN_TEST_MODEL':'qwen352','SIMCTL_CHILD_QWEN_LOCAL_AGENT_ONLY':'1',
              'SIMCTL_CHILD_QWEN_NATIVE_SMOKE':'intent','SIMCTL_CHILD_QWEN_NATIVE_INTENT':case}
         launch=call(['xcrun','simctl','launch','--terminate-running-process',
             '--stderr='+str(out/f'{case}.console.txt'),a.device,BUNDLE],env=env)

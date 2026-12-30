@@ -3,12 +3,12 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 if [[ $# -lt 2 || $# -gt 4 ]]; then
-    echo '用法  Scripts/benchmark-simulator.sh qwen4|qwen25 cpu|repack [线程数 1-8] [输出上限 2-512]' >&2
+    echo '用法  Scripts/benchmark-simulator.sh qwen4|qwen3508|qwen352 cpu|repack [线程数 1-8] [输出上限 2-512]' >&2
     echo '可选环境变量  SIMCTL_CHILD_QWEN_BENCH_SUITE=code  SIMCTL_CHILD_QWEN_BENCH_MTP=1  SIMCTL_CHILD_QWEN_BENCH_CHAT=1' >&2
     exit 2
 fi
-case "$1" in qwen4|qwen25) ;; *) echo '模型参数无效。' >&2; exit 2 ;; esac
-case "$1/$2" in qwen4/cpu|qwen4/repack|qwen25/cpu) ;; *) echo '模拟器仅支持 CPU 和内置 Qwen4 的权重重排。' >&2; exit 2 ;; esac
+case "$1" in qwen4|qwen3508|qwen352) ;; *) echo '模型参数无效。' >&2; exit 2 ;; esac
+case "$1/$2" in qwen4/cpu|qwen4/repack|qwen3508/cpu|qwen352/cpu) ;; *) echo '模拟器仅支持 CPU 和内置 Qwen4 的权重重排。' >&2; exit 2 ;; esac
 threads=${3:-4}
 tokens=${4:-64}
 [[ "$threads" =~ ^[1-8]$ ]] || { echo '线程数应为 1 到 8。' >&2; exit 2; }

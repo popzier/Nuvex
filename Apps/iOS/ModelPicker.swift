@@ -32,6 +32,7 @@ struct ModelPickerButton<Content: View>: View {
             }) {
                 NavigationStack {
                     ModelChoices()
+                        .pageListBackground()
                         .navigationTitle("选择模型")
                         .navigationBarTitleDisplayMode(.inline)
                         .toolbar {
@@ -201,6 +202,7 @@ struct ProfileEditor: View {
             .onChange(of:draft.format) { _,_ in result = nil }
             .onChange(of:key) { _,_ in result = nil }
             .onChange(of:clearKey) { _,_ in result = nil }
+            .pageListBackground()
             .navigationTitle(editing ? "编辑模型接口" : "添加模型接口")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -225,6 +227,6 @@ struct ProfileEditor: View {
                     catch { failure = error.localizedDescription }
                 }
             } message: { Text("保留已有应用和聊天记录。") }
-        }.interactiveDismissDisabled(testing).tint(.nuvex)
+        }.interactiveDismissDisabled(testing).tint(.conversationAccent)
     }
 }

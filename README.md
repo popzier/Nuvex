@@ -28,8 +28,8 @@
 
 | 平台 | 版本 | 如何体验 |
 | --- | --- | --- |
-| iPhone · iOS 17+ | Nuvex - Local AI Studio v1.0 | [TestFlight 公开邀请](https://testflight.apple.com/join/nWdj3PVZ) · 首次公开测试需通过 Apple Beta 审核，是否接受新测试员以邀请页为准。已获内部邀请的用户可通过邮件安装。 |
-| Mac · macOS 15+ | Nuvex Mac v1.0 | 从 [GitHub Releases](https://github.com/popzier/Nuvex/releases) 下载 Universal ZIP，解压后将 `Nuvex Mac.app` 移到“应用程序”。启动后在菜单栏中打开。 |
+| iPhone · iOS 17+ | Nuvex - Local AI Studio v1.1 | [TestFlight 公开邀请](https://testflight.apple.com/join/nWdj3PVZ) · 构建版本需经 Apple 处理和外测审核，可安装版本及名额以 TestFlight 实际显示为准。 |
+| Mac · macOS 15+ | Nuvex Mac v1.1 | 从 [GitHub Releases](https://github.com/popzier/Nuvex/releases/tag/v1.1) 下载 Universal ZIP，解压后将 `Nuvex Mac.app` 移到“应用程序”。启动后在菜单栏中打开。 |
 
 Mac 版使用本地临时签名，未经 Apple 公证，macOS 可能阻止首次打开。请先核对发布页的 SHA-256 校验值，或按下方说明[从源码构建](#mac-伴随应用)。安装包不含模型权重。
 
@@ -47,8 +47,9 @@ Mac 版使用本地临时签名，未经 Apple 公证，macOS 可能阻止首次
 
 ## 功能
 
-- **对话**：Markdown 回复、代码块复制、历史记录和模型切换。
+- **对话**：支持图片提问、本机文字识别、Markdown 回复和代码块复制。直接发送图片需要支持视觉的 HTTPS 接口。
 - **应用创作**：通过 Pi Agent 生成原生页面，支持代码编辑、版本恢复和独立应用数据。
+- **游戏创作** 支持多文件 JavaScript 项目、资源导入和离线 Three.js 3D 预览。详见[游戏运行环境](Core/GameRuntime/README.md)。
 - **原生 SDK**：表单、图表、存储、多页面导航，以及按权限开放的网络和设备能力。
 - **多种推理来源**：手机本地 GGUF、已配对的 Nuvex Mac、OpenAI API 或兼容 HTTPS 接口。
 - **Mac 伴随应用**：菜单栏管理本地模型，也可主动启用云端转发。
@@ -83,7 +84,7 @@ BUNDLE_ID=com.example.Nuvex \
 bash Scripts/install.sh "YOUR_IPHONE_NAME"
 ```
 
-脚本使用你本机的开发签名安装；设备需已配对并可访问。不包含 App Store 或 TestFlight 发布流程。更改 Bundle ID 后会安装为独立应用。
+脚本使用你本机的开发签名安装；设备需已配对并可访问。TestFlight 发布请参阅[独立配置说明](Docs/TestFlight.md)。更改 Bundle ID 后会安装为独立应用。
 
 ## Mac 伴随应用
 

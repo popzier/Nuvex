@@ -156,6 +156,7 @@ struct AppPermissionView: View {
                     Text("内容将发送给所选服务，可能产生费用。").foregroundStyle(.secondary)
                 }
             }
+            .pageListBackground()
             .navigationTitle(permission.title)
             .navigationBarTitleDisplayMode(.inline)
             .safeAreaInset(edge: .bottom) {
@@ -238,7 +239,9 @@ struct AppServicesList: View {
             NavigationLink { AppServicesEditor(app:app) } label: {
                 HStack { HomeIcon(app:app,size:36); Text(app.name) }
             }
-        }.navigationTitle("小程序权限与鉴权")
+        }
+        .pageListBackground()
+        .navigationTitle("小程序权限与鉴权")
             .overlay { if apps.isEmpty { ContentUnavailableView("暂无小程序",systemImage:"app") } }
             .task { apps = ((try? chat.libraryItems()) ?? []).filter(\.native) }
     }
@@ -294,7 +297,9 @@ struct AppServicesEditor: View {
                     secret = ""; editing = true
                 }
             }
-        }.navigationTitle("权限与鉴权").navigationBarTitleDisplayMode(.inline)
+        }
+        .pageListBackground()
+        .navigationTitle("权限与鉴权").navigationBarTitleDisplayMode(.inline)
             .task { perform { if let project { settings = try .load(project) } } }
             .sheet(isPresented:$editing) {
                 NavigationStack {
@@ -305,7 +310,9 @@ struct AppServicesEditor: View {
                         Toggle("添加 Bearer 前缀",isOn:$credential.bearer)
                         SecureField("密钥，留空保留原密钥",text:$secret)
                         Text("脚本仅使用配置名，密钥保存在设备钥匙串。域名必须完全匹配。").font(.footnote).foregroundStyle(.secondary)
-                    }.navigationTitle("网络鉴权")
+                    }
+                    .pageListBackground()
+                    .navigationTitle("网络鉴权")
                         .toolbar {
                             ToolbarItem(placement:.cancellationAction) { Button("取消") { secret = ""; editing = false } }
                             ToolbarItem(placement:.confirmationAction) { Button("保存") { perform {

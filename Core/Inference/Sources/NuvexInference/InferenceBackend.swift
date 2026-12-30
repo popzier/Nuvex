@@ -50,11 +50,12 @@ public struct InferenceModel: Codable, Sendable, Equatable {
 }
 
 public struct InferenceParameters: Codable, Sendable, Equatable {
+    public static let defaultContextTokens = 256 * 1024
     public var contextTokens: Int
     public var maxOutputTokens: Int
     public var temperature: Double
     public var seed: UInt32?
-    public init(contextTokens: Int = 4096, maxOutputTokens: Int = 1024, temperature: Double = 0.7, seed: UInt32? = nil) {
+    public init(contextTokens: Int = Self.defaultContextTokens, maxOutputTokens: Int = 1024, temperature: Double = 0.7, seed: UInt32? = nil) {
         self.contextTokens = contextTokens; self.maxOutputTokens = maxOutputTokens
         self.temperature = temperature; self.seed = seed
     }

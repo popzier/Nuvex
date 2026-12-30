@@ -1,6 +1,36 @@
 #if DEBUG && targetEnvironment(simulator)
 import Foundation
 import UIKit
+import WebKit
+
+final class BackgroundProviderFixture: URLProtocol {
+    override class func canInit(with request: URLRequest) -> Bool { request.url?.host == "background.fixture.invalid" }
+    override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
+    private var stopped = false
+    override func stopLoading() { stopped = true }
+    override func startLoading() {
+        let response = Data(#"{"choices":[{"finish_reason":"stop","message":{"content":"后台返回成功"}}]}"#.utf8)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 4) { [weak self] in
+            guard let self, !self.stopped, let url = self.request.url else { return }
+            self.client?.urlProtocol(self,didReceive:HTTPURLResponse(url:url,statusCode:200,httpVersion:nil,headerFields:nil)!,cacheStoragePolicy:.notAllowed)
+            self.client?.urlProtocol(self,didLoad:response)
+            self.client?.urlProtocolDidFinishLoading(self)
+        }
+    }
+}
+
+extension LocalChat {
+    func beginBackgroundCheck() throws {
+        var profile = APIProfile(openAI:false)
+        profile.base = "https://background.fixture.invalid"
+        profile.model = "background-fixture"
+        try saveProfile(profile,key:"fixture-only")
+        choose(.api(profile.id))
+        open(Conversation(coding:false))
+        draft = "后台回归测试"
+        send()
+    }
+}
 
 // Simulator-only integration fixture. All network calls are intercepted, including failures.
 final class ProviderFixture: URLProtocol {
@@ -45,7 +75,21 @@ final class ProviderFixture: URLProtocol {
         let code = messages?.last?["content"]?.contains("function render()") == true
         let appCall = messages?.last?["content"] == "Translate Apple"
         let expected = code || appCall ? 1 : responses ? 3 : 5
-        let valid = messages?.count == expected && messages?.last?["role"] == "user"
+        let turns = json?[responses ? "input" : "messages"] as? [[String:Any]]
+        let parts = turns?.last?["content"] as? [[String:Any]]
+        let imageParts = parts?.filter { $0["type"] as? String == (responses ? "input_image" : "image_url") } ?? []
+        let validPhoto = imageParts.count == (responses ? 1 : 2)
+            && parts?.count == (responses ? 1 : 3)
+            && turns?.last?["role"] as? String == "user"
+            && turns?.dropLast().allSatisfy { $0["content"] is String } == true
+            && (responses || (parts?.first?["type"] as? String == "text" && parts?.first?["text"] as? String == "比较图片"))
+            && imageParts.allSatisfy { part in
+                let url = responses ? part["image_url"] as? String : (part["image_url"] as? [String:String])?["url"]
+                let prefix = "data:image/jpeg;base64,"
+                guard let url, url.hasPrefix(prefix), let jpeg = Data(base64Encoded: String(url.dropFirst(prefix.count))) else { return false }
+                return UIImage(data: jpeg) != nil
+            }
+        let valid = (validPhoto || (messages?.count == expected && messages?.last?["role"] == "user"))
             && (responses ? json?["store"] as? Bool == false : url.path == "/v1/chat/completions")
             && json?["model"] as? String == "fixture"
         let prompt = messages?.last?["content"] ?? ""
@@ -350,6 +394,254 @@ extension LocalChat {
         guard try AppServiceSettings.load(other).rules.isEmpty else { throw LocalFailure("权限跨应用污染") }
     }
 
+    private func checkChatPhotos(_ profile: APIProfile) async throws {
+        let sample = UIGraphicsImageRenderer(size: CGSize(width: 640, height: 80)).pngData { ctx in
+            UIColor.white.setFill()
+            ctx.fill(CGRect(x: 0, y: 0, width: 640, height: 80))
+            ("Nuvex" as NSString).draw(at: CGPoint(x: 20, y: 10), withAttributes: [.font: UIFont.systemFont(ofSize: 48), .foregroundColor: UIColor.black])
+        }
+        let first = try await ChatPhoto.prepare(sample)
+        guard try await ChatPhoto.text(in: [first]).localizedCaseInsensitiveContains("Nuvex") else {
+            throw LocalFailure("图片文字识别异常")
+        }
+        let thread = Conversation(coding: false)
+        let project = try CodingWorkspace(id: thread.id)
+        defer {
+            if let i = history.firstIndex(where: { $0.id == thread.id }) { erase(IndexSet(integer: i)) }
+        }
+        open(thread)
+        draftImages = [first]
+        choose(.unselected)
+        send()
+        guard conversation.messages.isEmpty, draftImages.count == 1, error != nil else { throw LocalFailure("图片误发") }
+        error = nil
+        open(thread)
+        guard draftImages.isEmpty else { throw LocalFailure("图片草稿跨对话") }
+        for format in [APIProfile.Format.responses, .chat] {
+            var fixture = profile
+            fixture.format = format
+            try saveProfile(fixture, key: "fixture-only")
+            draftImages = [try await ChatPhoto.prepare(sample)]
+            if format == .chat {
+                draftImages.append(first)
+                draft = "比较图片"
+            }
+            let ids = draftImages.map(\.id)
+            send()
+            while phase != nil { try await Task.sleep(for: .milliseconds(30)) }
+            let saved = LocalChat().history.first { $0.id == thread.id }
+            guard draftImages.isEmpty, saved?.title == "图片对话", let message = saved?.messages.last,
+                  message.imageIDs == ids, message.answer == "OK",
+                  try Data(contentsOf: project.chatPhotos.appendingPathComponent(ids[0].uuidString + ".jpg")) == first.jpeg
+            else { throw LocalFailure("图片发送或历史恢复异常 " + format.rawValue) }
+        }
+        guard let index = history.firstIndex(where: { $0.id == thread.id }) else { throw LocalFailure("图片对话丢失") }
+        erase(IndexSet(integer: index))
+        guard !FileManager.default.fileExists(atPath: project.chatPhotos.path) else { throw LocalFailure("清除图片失败") }
+    }
+
+    private func checkAPISkillWorkflows() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at:root) }
+        let catalog = try APISkillCatalog.bundled()
+        let gameSection = catalog.document(.game).sections.first(where:{$0.id == "game"})!.body
+        let gameCode = gameSection.components(separatedBy:"```js")[1].components(separatedBy:"```")[0]
+        let appCode = "const n=State('n',0);function render(){return VStack([Text(n.value),Button('增加',()=>n.value++)])}"
+        for mode in ["app","game","switch","edit"] {
+            let id = UUID()
+            let project = try CodingWorkspace(id:id,base:root)
+            try MiniApp(id:id,name:"API技能检查",icon:"").save(in:project)
+            if mode == "edit" { try project.saveSource("// @api-skill native-game-sdk\n" + gameCode,name:"main.js") }
+            let question = mode == "game" ? "创建井字棋小游戏" : mode == "edit" ? "调整重新开始按钮" : "创建计数器"
+            var calls = 0
+            var statuses = [String]()
+            _ = try await PiRuntime().run(question:question,workspace:project,stop:StopSignal(),
+                status:{ statuses.append($0) },onWrite:{},infer:{ prompt in
+                    calls += 1
+                    if mode == "switch" && calls == 1 {
+                        guard prompt.contains("[API Skill native-app-sdk]") else { throw LocalFailure("应用技能未加载") }
+                        return #"{"tool":"read_skill","arguments":{"name":"native-game-sdk"}}"#
+                    }
+                    let game = mode != "app"
+                    guard prompt.contains("[API Skill " + (game ? "native-game-sdk" : "native-app-sdk") + "]"),
+                          game ? prompt.contains("[SDK game]") : !prompt.contains("[SDK game]") else {
+                        throw LocalFailure("技能路由或按需章节异常 " + mode)
+                    }
+                    return "// @icon star.fill rose\n" + (game ? gameCode : appCode)
+                })
+            let saved = try project.execute("read_file",args:["path":"main.js"])
+            let expected = mode == "app" ? "native-app-sdk" : "native-game-sdk"
+            guard saved.hasPrefix("// @api-skill " + expected),
+                  saved.components(separatedBy:"// @api-skill ").count == 2,
+                  calls == (mode == "switch" ? 2 : 1),
+                  statuses.contains(where:{$0.hasPrefix("交互检查通过")}) else { throw LocalFailure("API skill 生成或保存失败") }
+        }
+    }
+
+    func checkGameWorkspace() async {
+        let report = URL.cachesDirectory.appendingPathComponent("game-check.txt")
+        do { try await verifyGameWorkspace();try "PASS WebGL, ES modules, GLTF assets, Three.js addons, game project tools, Pi repair, storage isolation, save/reopen".write(to:report,atomically:true,encoding:.utf8) }
+        catch { try? error.localizedDescription.write(to:report,atomically:true,encoding:.utf8) }
+    }
+    private func verifyGameWorkspace() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at:root) }
+        let id = UUID(), project = try CodingWorkspace(id:UUID(),base:root)
+        try MiniApp(id:UUID(uuidString:project.root.lastPathComponent)!,name:"3D 测试",icon:"",entry:"index.html",runtime:GameProject.runtime).save(in:project)
+        try GameProject.prepare(project)
+        let blank = try CodingWorkspace(id: UUID(), base: root)
+        try MiniApp(id: UUID(uuidString: blank.root.lastPathComponent)!, name: "新游戏", icon: "", entry: "index.html", runtime: GameProject.runtime).save(in: blank)
+        try GameProject.prepare(blank, sample: false)
+        guard try blank.execute("read_file", args: ["path":"index.html"]).contains("<title>新游戏</title>"),
+              try !blank.execute("read_file", args: ["path":"main.js"]).contains("createWorld") else { throw LocalFailure("新建游戏错误地使用了演示玩法") }
+        var geometry = Data()
+        for value: Float in [-0.5,0,0,0.5,0,0,0,1,0] {
+            var bits = value.bitPattern.littleEndian
+            withUnsafeBytes(of:&bits) { geometry.append(contentsOf:$0) }
+        }
+        for value: UInt16 in [0,1,2] {
+            var bits = value.littleEndian
+            withUnsafeBytes(of:&bits) { geometry.append(contentsOf:$0) }
+        }
+        let gltf = #"{"asset":{"version":"2.0"},"scene":0,"scenes":[{"nodes":[0]}],"nodes":[{"mesh":0}],"meshes":[{"primitives":[{"attributes":{"POSITION":0},"indices":1}]}],"buffers":[{"uri":"triangle.bin","byteLength":42}],"bufferViews":[{"buffer":0,"byteOffset":0,"byteLength":36,"target":34962},{"buffer":0,"byteOffset":36,"byteLength":6,"target":34963}],"accessors":[{"bufferView":0,"componentType":5126,"count":3,"type":"VEC3","min":[-0.5,0,0],"max":[0.5,1,0]},{"bufferView":1,"componentType":5123,"count":3,"type":"SCALAR"}]}"#
+        _ = try project.execute("write_file",args:["path":"assets/triangle.gltf","content":gltf])
+        _ = try project.execute("write_asset",args:["path":"assets/triangle.bin","base64":geometry.base64EncodedString()])
+        try project.changeStorage("set",key:"star_best",value:"3")
+        let before = try project.storedValues()
+        let probe = try await GameVerifier.check(project,require3D:true,script:"""
+        if(localStorage.setItem('probe','1')!==undefined || !Object.keys(localStorage).includes('probe'))throw Error('Storage 语义不兼容');localStorage.removeItem('probe');
+        const pkg=await fetch('./package.json').then(r=>r.json());
+        const {GLTFLoader}=await import('three/addons/loaders/GLTFLoader.js');
+        const model=await new GLTFLoader().loadAsync('./assets/triangle.gltf');
+        if(pkg.dependencies.three!=='0.180.0' || !model.scene.children.length)throw Error('模型或本地资源加载失败');
+        const game=await import('./main.js');game.reset();
+        for(const star of [...game.stars])game.collect(star);
+        const won=game.getScore()===8 && document.querySelector('#status').textContent.includes('全部找到');
+        game.reset();
+        return {passed:won && game.getScore()===0 && localStorage.getItem('star_best')==='8',score:game.getScore()};
+        """)
+        guard probe["webgl"] as? Bool == true, (probe["draws"] as? Int ?? 0) > 0,
+              try project.storedValues() == before else { throw LocalFailure("3D 运行或数据隔离失败") }
+        let game = try String(contentsOf:project.file("main.js"),encoding:.utf8)
+        var calls = 0, statuses = [String]()
+        _ = try await PiRuntime().run(question:"给3D星光游戏增加可配置的转速模块",workspace:project,stop:StopSignal(),status:{statuses.append($0)},onWrite:{},infer:{ prompt in
+            calls += 1
+            let call: [String:Any]
+            switch calls {
+            case 1: call = ["tool":"write_file","arguments":["path":"src/settings.js","content":"export const speed = ;"]]
+            case 2:
+                let source = "import {speed} from './src/settings.js';\n" + game.replacingOccurrences(of:"star.rotation.y=t*.001",with:"star.rotation.y=t*.001*speed")
+                call = ["tool":"write_file","arguments":["path":"main.js","content":source]]
+            case 3,5: call = ["tool":"run_game","arguments":["script":"const {speed}=await import('./src/settings.js'); return {passed:speed===1 && document.querySelector('#game')!==null,speed};"]]
+            case 4:
+                guard prompt.contains("\"isError\":true") else { throw LocalFailure("游戏运行错误未反馈给 Pi") }
+                call = ["tool":"edit_file","arguments":["path":"src/settings.js","oldText":"speed = ;","newText":"speed = 1;"]]
+            default: return #"{"answer":"已增加转速模块并通过3D运行检查"}"#
+            }
+            return String(decoding:try JSONSerialization.data(withJSONObject:call),as:UTF8.self)
+        })
+        guard calls == 6, statuses.contains("游戏运行检查通过"),
+              project.projectFiles.contains("src/settings.js"), try project.storedValues() == before else { throw LocalFailure("Pi 多文件游戏修复未完成") }
+        var verificationCalls = 0
+        _ = try await PiRuntime().run(question:"检查3D游戏的重开与计分",workspace:project,stop:StopSignal(),status:{_ in},onWrite:{},infer:{ prompt in
+            verificationCalls += 1
+            switch verificationCalls {
+            case 1: return #"{"tool":"run_game","arguments":{}}"#
+            case 2:
+                guard prompt.contains("\"isError\":true") else { throw LocalFailure("缺少玩法自检没有反馈给模型") }
+                return #"{"tool":"run_game","arguments":{"script":"return {note:'渲染成功'}"}}"#
+            case 3:
+                guard prompt.contains("没有明确通过") else { throw LocalFailure("没有 passed:true 的自检被接受") }
+                return #"{"tool":"run_game","arguments":{"script":"const game=await import('./main.js');game.reset();game.collect(game.stars[0]);const score=game.getScore();game.reset();return {passed:score===1 && game.getScore()===0,collected:score,reset:game.getScore()};"}}"#
+            default: return #"{"answer":"计分与重开已通过自检"}"#
+            }
+        })
+        guard verificationCalls == 4 else { throw LocalFailure("玩法自检发布门槛未生效") }
+        let initialGoal = "创建一个3d版本的俄罗斯方块游戏"
+        let interrupted = PiRuntime(), interruptedStop = StopSignal()
+        var awaitingModel = false, cancelledInference = false
+        let pending = Task { @MainActor in
+            do {
+                _ = try await interrupted.run(question:initialGoal,workspace:project,conversationRequests:[],stop:interruptedStop,status:{_ in},onWrite:{},infer:{ _ in
+                    awaitingModel = true
+                    do { try await Task.sleep(for:.seconds(30)) }
+                    catch { cancelledInference = true; throw error }
+                    return #"{"answer":"不应执行到这里"}"#
+                })
+                return false
+            } catch { return interruptedStop.stopped }
+        }
+        for _ in 0..<100 {
+            if awaitingModel { break }
+            try await Task.sleep(for:.milliseconds(10))
+        }
+        let cancellationStart = Date()
+        interrupted.cancel()
+        guard await pending.value, Date().timeIntervalSince(cancellationStart) < 1 else { throw LocalFailure("停止未立即取消 Pi 请求") }
+        for _ in 0..<100 {
+            if cancelledInference { break }
+            try await Task.sleep(for:.milliseconds(10))
+        }
+        guard cancelledInference else { throw LocalFailure("停止后模型推理任务仍未取消") }
+        var resumedPrompt = ""
+        do {
+            _ = try await PiRuntime().run(question:"继续",workspace:project,conversationRequests:[initialGoal],stop:StopSignal(),status:{_ in},onWrite:{},infer:{ prompt in
+                resumedPrompt = prompt
+                throw LocalFailure("续接上下文探针结束，不调用真实模型")
+            })
+        } catch {}
+        guard resumedPrompt.contains(initialGoal), resumedPrompt.contains("USER GOALS"), resumedPrompt.contains("继续") else {
+            throw LocalFailure("停止后继续丢失了原始游戏需求")
+        }
+        let goodSource = try project.execute("read_file",args:["path":"main.js"])
+        do {
+            var count = 0
+            _ = try await PiRuntime().run(question:"修改3D游戏",workspace:project,stop:StopSignal(),status:{_ in},onWrite:{},infer:{_ in
+                count += 1
+                if count == 1 { return #"{"tool":"write_file","arguments":{"path":"main.js","content":"not a working game"}}"# }
+                throw LocalFailure("模拟模型请求中断")
+            })
+            throw LocalFailure("中断测试未停止")
+        } catch {
+            guard try project.execute("read_file",args:["path":"main.js"]) == goodSource else { throw LocalFailure("失败的游戏修改覆盖了已发布项目") }
+        }
+        let copy = try CodingWorkspace(id:id,base:root)
+        var item = try project.app();item = MiniApp(id:id,name:item.name,icon:item.icon,entry:item.entry,runtime:item.runtime)
+        try item.save(in:copy)
+        for path in project.projectFiles {
+            let target = try copy.file(path)
+            try FileManager.default.createDirectory(at:target.deletingLastPathComponent(),withIntermediateDirectories:true)
+            try FileManager.default.copyItem(at:project.file(path),to:target)
+        }
+        guard try copy.storedValues().isEmpty else { throw LocalFailure("复制项目携带了存档") }
+        let window = UIApplication.shared.connectedScenes.compactMap{$0 as? UIWindowScene}.flatMap(\.windows).first(where:{$0.isKeyWindow})
+        for writing in [true,false] {
+            let host = GameHost(project:project,validation:false)
+            let web = host.makeWebView()
+            web.frame = CGRect(x:-1000,y:0,width:390,height:650)
+            window?.rootViewController?.view.addSubview(web)
+            defer { web.stopLoading();web.configuration.userContentController.removeAllScriptMessageHandlers();web.removeFromSuperview() }
+            host.load(web)
+            for _ in 0..<100 {
+                if let error = host.errors.first { throw LocalFailure(error) }
+                if host.loaded { break }
+                try await Task.sleep(for:.milliseconds(50))
+            }
+            guard host.loaded else { throw LocalFailure("存档测试游戏未加载") }
+            if writing {
+                _ = try await web.callAsyncJavaScript("const game=await import('./main.js');game.reset();for(const s of [...game.stars])game.collect(s);return true",arguments:[:],in:nil,contentWorld:.page)
+                for _ in 0..<100 {
+                    if try project.storedValues()["star_best"] == "8" { break }
+                    try await Task.sleep(for:.milliseconds(20))
+                }
+                guard try project.storedValues()["star_best"] == "8" else { throw LocalFailure("游戏最高分未保存") }
+            } else {
+                let restored = try await web.evaluateJavaScript("localStorage.getItem('star_best')") as? String
+                guard restored == "8" else { throw LocalFailure("重新打开游戏未恢复最高分") }
+            }
+        }
+    }
+
     func checkProviders() async {
         let report = URL.cachesDirectory.appendingPathComponent("provider-check.txt")
         let before = choice
@@ -398,6 +690,7 @@ extension LocalChat {
             stop()
             while phase != nil { try await Task.sleep(for:.milliseconds(20)) }
             try check(conversation.messages.last?.activity?.outcome == .stopped,"停止状态")
+            try await checkChatPhotos(fixture)
             let project = try CodingWorkspace(id:app.id)
             try app.save(in:project)
             openApp(app)
@@ -445,6 +738,7 @@ extension LocalChat {
             try await checkFormControls()
             try await checkDeviceAPIs()
             try await checkAppPolicies()
+            try await checkAPISkillWorkflows()
             let illegal = "function render(){ HTTP.get('https://fixture.invalid/data'); return Text('bad') }"
             let invalid = try? await NativeScript.validate(illegal, project: project)
             try check(invalid == nil, "禁止渲染阶段请求")
@@ -478,7 +772,7 @@ extension LocalChat {
             try check((try? fixture.decode(Data(),status:401)) == nil,"错误处理")
             fixture.base = "http://fixture.invalid"
             try check((try? fixture.endpoint()) == nil,"拒绝明文地址")
-            try "PASS permissions, auth, interaction, Timer, Storage, HTTP.post, Photo, Notification, Location, forms, charts, creation history, activity, local, switch, history, Responses, Chat Completions, keychain, Pi, render isolation, permission denial, cancel, HTTP.get, AI.chat, navigation, restore, delete, no fallback".write(to:report,atomically:true,encoding:.utf8)
+            try "PASS app/game skills, read_skill, chat photos, permissions, auth, interaction, Timer, Storage, HTTP.post, Photo, Notification, Location, forms, charts, creation history, activity, local, switch, history, Responses, Chat Completions, keychain, Pi, render isolation, permission denial, cancel, HTTP.get, AI.chat, navigation, restore, delete, no fallback".write(to:report,atomically:true,encoding:.utf8)
         } catch { try? error.localizedDescription.write(to:report,atomically:true,encoding:.utf8) }
     }
 }

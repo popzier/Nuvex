@@ -9,6 +9,15 @@ struct ModelSpec: Codable, Sendable, Identifiable {
         let url: URL
         let bytes: Int64
         let sha256: String
+
+        var sourceName: String {
+            let host = url.host?.lowercased() ?? ""
+            switch host {
+            case "modelscope.cn", "www.modelscope.cn": return "魔搭（ModelScope）"
+            case "huggingface.co", "www.huggingface.co": return "Hugging Face"
+            default: return host
+            }
+        }
     }
 
     var size: Int64 { files.reduce(0) { $0 + $1.bytes } }
@@ -24,6 +33,7 @@ enum ModelDownload {
     struct Storage: Equatable, Sendable {
         var remaining: Int64
         var partial: Int64 = 0
+        var sources: [String] = []
     }
 
     /// A completed Finder transfer can coexist with a paused in-app download.
@@ -42,6 +52,9 @@ enum ModelDownload {
             } else {
                 guard partial <= file.bytes else { throw DownloadError("临时文件过大，请清除下载进度后重试。") }
                 result.remaining -= partial
+                if partial < file.bytes && !result.sources.contains(file.sourceName) {
+                    result.sources.append(file.sourceName)
+                }
             }
         }
         return result

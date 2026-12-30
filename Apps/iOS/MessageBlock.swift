@@ -10,18 +10,33 @@ struct MessageBlock: View {
         VStack(alignment: .leading, spacing: 14) {
             HStack {
                 Spacer(minLength: 30)
-                Text(message.question).textSelection(.enabled).padding(.vertical, 12).padding(.horizontal, 16)
-                    .foregroundStyle(Color.nuvexContrast).background(Color.nuvex, in: RoundedRectangle(cornerRadius: 20))
+                VStack(alignment: .trailing, spacing: 6) {
+                    if let ids = message.imageIDs, !ids.isEmpty {
+                        let folder = CodingWorkspace.library.appendingPathComponent(chat.conversation.id.uuidString)
+                            .appendingPathComponent("chat-photos")
+                        let size: CGFloat = ids.count == 1 ? 184 : 100
+                        LazyVGrid(columns: Array(repeating: GridItem(.fixed(size), spacing: 5), count: min(ids.count, 2)),
+                                  alignment: .trailing, spacing: 5) {
+                            ForEach(ids, id: \.self) { id in
+                                SavedChatPhoto(url: folder.appendingPathComponent(id.uuidString + ".jpg"), id: id, size: size)
+                            }
+                        }
+                    }
+                    if !message.question.isEmpty {
+                        Text(message.question).textSelection(.enabled).padding(.vertical, 12).padding(.horizontal, 16)
+                            .foregroundStyle(Color.conversationBubbleText).background(Color.conversationBubble, in: RoundedRectangle(cornerRadius: 20))
+                    }
+                }
             }
             HStack(spacing: 8) {
-                Mark(size: 24)
+                Mark(size: 18)
                 Text(message.model).font(.caption.bold()).foregroundStyle(.secondary)
             }
             if let activity = message.activity {
                 TurnProgress(activity:activity, live:progress, started:chat.startedAt)
             }
             if !message.answer.isEmpty {
-                MarkdownMessage(message.answer)
+                MarkdownMessage(message.answer).foregroundStyle(Color.conversationText)
             }
             let stopped = message.activity?.outcome == .stopped && message.note == "已停止"
             if progress == nil && ((!stopped && !message.note.isEmpty) || !message.answer.isEmpty) {
@@ -86,8 +101,8 @@ private struct TurnProgress: View {
             Button { expanded.toggle() } label: {
                 HStack(spacing:8) {
                     if let live {
-                        ProgressView().controlSize(.small).tint(.nuvex)
-                        Text(expanded ? "进行中 · \(activity.steps.count) 步" : live).foregroundStyle(.primary).lineLimit(3)
+                        ProgressView().controlSize(.small).tint(.conversationAccent)
+                        Text(expanded ? "进行中 · \(activity.steps.count) 步" : live).foregroundStyle(Color.conversationText).lineLimit(3)
                         Spacer(minLength:0)
                         Text(started,style:.timer).monospacedDigit().fixedSize().foregroundStyle(.secondary)
                     } else {

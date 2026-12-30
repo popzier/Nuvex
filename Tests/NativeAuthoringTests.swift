@@ -90,6 +90,12 @@ struct LocalFailure: LocalizedError {
         let lost = try? await NativeScript.validateInteractions(reset,project:project)
         precondition(lost == nil,"必须检测重启覆盖已保存数据")
         print("PASS: isolated interaction probes, event exceptions, service denial")
+        let gameDoc = try String(contentsOfFile:"Apps/iOS/AgentSkills/native-game-sdk/references/gameplay.md",encoding:.utf8)
+        let gameCode = gameDoc.components(separatedBy:"```js")[1].components(separatedBy:"```")[0]
+        _ = try await NativeScript.validateGenerated(gameCode,project:project,request:"创建井字棋游戏")
+        _ = try await NativeScript.validateInteractions(gameCode,project:project)
+        precondition((try? project.storedValues())==storage)
+        print("PASS: game skill example and native interactions")
         print("PASS: WalkLog, service isolation")
         print("PASS: live behavior rejection, derived render, multiple inputs, save isolation, explicit submit, original frame and storage preservation")
     }

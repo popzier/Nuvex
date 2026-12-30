@@ -30,6 +30,27 @@ private actor FixtureBackend: InferenceBackend {
 }
 
 final class BackendTests: XCTestCase {
+    func testPauseResumesWithoutCancelling() async throws {
+        let token = InferenceCancellation(), log = EventLog()
+        token.pause()
+        let task = Task.detached { try token.waitIfPaused(); log.append("resumed") }
+        try await Task.sleep(nanoseconds: 50_000_000)
+        XCTAssertTrue(log.values.isEmpty)
+        XCTAssertFalse(token.isCancelled)
+        token.resume()
+        try await task.value
+        XCTAssertEqual(log.values,["resumed"])
+    }
+
+    func testCancellationWakesPausedWorker() async throws {
+        let token = InferenceCancellation()
+        token.pause()
+        let task = Task.detached { try token.waitIfPaused() }
+        token.cancel()
+        do { try await task.value; XCTFail("Paused worker should cancel") }
+        catch is CancellationError {} catch { throw error }
+    }
+
     func testBackendWithoutNativeDependencies() async throws {
         let backend = FixtureBackend()
         var registry = InferenceBackendRegistry()

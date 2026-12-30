@@ -42,13 +42,15 @@ struct MacTicket: Codable {
     }
 }
 
-struct MacCall: Codable, Sendable {
+struct MacCall: Codable, Sendable, Equatable {
+    static let maximumBodyBytes = 3 * 1024 * 1024
     var model: String?
     var prompt: String?
     var history: [[String]]?
     var stream: Bool?
     var codex: CodexSelection?
     var refreshCodex: Bool?
+    var requestID: UUID?
 }
 
 struct MacReply: Codable, Sendable {
@@ -60,6 +62,8 @@ struct MacReply: Codable, Sendable {
     var error: String?
     var progress: String?
     var catalogNotice: String?
+    var requestID: UUID?
+    var pending: Bool?
 }
 
 struct CodexSelection: Codable, Equatable, Sendable {

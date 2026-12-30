@@ -15,9 +15,9 @@ struct Inventory: Sendable {
     var problems = [String]()
     var free: Int64?
     var partialBytes: [String: Int64] = [:]
-    var remainingBytes: [String: Int64] = [:]
+    var downloads: [String: ModelDownload.Storage] = [:]
 
-    func remaining(_ spec: ModelSpec) -> Int64 { remainingBytes[spec.id] ?? spec.size }
+    func remaining(_ spec: ModelSpec) -> Int64 { downloads[spec.id]?.remaining ?? spec.size }
 }
 
 enum ModelFiles {
@@ -104,7 +104,7 @@ enum ModelFiles {
         for spec in catalog {
             do {
                 let storage = try ModelDownload.storage(spec, in: directory)
-                result.remainingBytes[spec.id] = storage.remaining
+                result.downloads[spec.id] = storage
                 if storage.partial > 0 { result.partialBytes[spec.id] = storage.partial }
             } catch {
                 // Show cleanup even when an oversized partial prevents a resume.

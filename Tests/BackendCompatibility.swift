@@ -19,6 +19,13 @@ private actor FixtureBackend: InferenceBackend {
 
 @main struct BackendCompatibilityTests {
     static func main() async throws {
+        let target = 262_144
+        precondition(Sampling.defaults.context == target && InferenceParameters().contextTokens == target)
+        let window = ContextWindow(requested: target, trained: 524_288)
+        precondition(window.capacity == target && window.allocation(required: 300) == 1024)
+        precondition(window.allocation(required: 8193) >= 8193 && window.allocation(required: target) == target)
+        precondition(ContextWindow(requested: target, trained: 32768).capacity == 32768)
+        precondition(ContextWindow(requested: 512, trained: target).allocation(required: 400) == 512)
         let backend: any InferenceBackend = FixtureBackend()
         let settings = Sampling(context: 1024, maxReply: 64, temperature: 0, threads: 3)
         let result = try await backend.generate(url: URL(fileURLWithPath: "/fixture.gguf"), architecture: "fixture",

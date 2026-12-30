@@ -142,7 +142,7 @@ python3 Scripts/download.py qwen25
 | Metal | 将稠密层交给 GPU，路由专家权重保留在 CPU 端 |
 | Metal + 专家缓存 | 缓存活跃专家，加快输入处理。可选 768 MiB 或 2 GiB，较大缓存会占用更多运行内存 |
 
-默认 1024 词元上下文、最多回复 128 词元、4 个线程。采用 [Qwen4 关闭思考的文本模板](https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/main/tokenizer-compat/chat_template.jinja) 与[官方建议参数](https://huggingface.co/Qwen/Qwen4-35B-A3B#best-practices)。消息正文与控制标记分别分词。上下文不够时先舍弃较早的完整轮次。输入前缀完全相同时复用上轮状态。暂未接入图片、视频或工具调用。
+iPhone 本地对话默认上下文上限为 256K（262,144 词元），默认单次回复上限为 128 词元。Mac 本地推理使用相同的上下文上限。实际窗口受模型训练长度限制，按输入和回复预算分段分配缓存，长输入会先估算缓存内存需求。采用 [Qwen4 关闭思考的文本模板](https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/main/tokenizer-compat/chat_template.jinja) 与[官方建议参数](https://huggingface.co/Qwen/Qwen4-35B-A3B#best-practices)。消息正文与控制标记分别分词。上下文不够时先舍弃较早的完整轮次。缓存容量不变且输入前缀完全相同时复用上轮状态。本地推理接收文字，可先在 iPhone 上提取图片文字。
 
 历史记录位于应用私有的 Application Support，启用文件保护并排除备份。可在历史列表左滑删除。权重保存在 Documents，可在模型列表点垃圾桶图标移除。移除模型不影响聊天记录。暂停的下载可以单独清理。切到后台或收到内存告警时停止生成并卸载模型。正常聊天中如模型占用期间收到内存告警，下次提问临时降低专家缓存或切到 CPU。普通 CPU 模式会缩小批次。输入框下方可恢复原设置，切换模型或更改模式、缓存也会重置临时限制。
 

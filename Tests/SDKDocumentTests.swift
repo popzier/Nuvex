@@ -5,7 +5,7 @@ struct LocalFailure: LocalizedError {
 }
 @main struct SDKDocumentTests {
     static func main() throws {
-        let text = try String(contentsOfFile:"Docs/NativeSDK.md",encoding:.utf8)
+        let text = try String(contentsOfFile:"Apps/iOS/AgentSkills/native-app-sdk/references/api.md",encoding:.utf8)
         let sdk = try SDKDocument(text)
         let simple = sdk.selected(for:"创建计数器 main.js")
         precondition(simple == ["core","design"])
@@ -19,6 +19,20 @@ struct LocalFailure: LocalizedError {
         precondition(!body.contains("Storage.put"))
         precondition(sdk.read(simple).utf8.count < text.utf8.count / 2)
         do { _ = try SDKDocument("no chapters"); fatalError("Invalid document accepted") } catch {}
+        let root = "Apps/iOS/AgentSkills/"
+        let catalog = try APISkillCatalog(
+            appSkill:String(contentsOfFile:root + "native-app-sdk/SKILL.md",encoding:.utf8), appAPI:text,
+            gameSkill:String(contentsOfFile:root + "native-game-sdk/SKILL.md",encoding:.utf8),
+            gameAPI:String(contentsOfFile:root + "native-game-sdk/references/gameplay.md",encoding:.utf8))
+        precondition(catalog.select(question:"做一个喝水打卡应用",source:"") == .app)
+        precondition(catalog.select(question:"做一个井字棋小游戏",source:"") == .game)
+        precondition(catalog.select(question:"调整重新开始按钮",source:"// @api-skill native-game-sdk") == .game)
+        precondition(!catalog.document(.app).sections.contains(where:{$0.id == "game"}))
+        precondition(catalog.document(.game).expanded(["gametime"]).isSuperset(of:["game","timer","core"]))
+        precondition(!catalog.document(.game).read(["game"]).contains("HTTP.get"))
+        precondition(catalog.skill(.app).instructions.contains("read_sdk"))
+        precondition(catalog.skill(.game).instructions.contains("Three.js"))
+        print("PASS API skills, app/game routing, persisted game selection, shared references")
         print("PASS SDK chapter selection, dependencies, deduplication, existing-code lookup, smaller context")
         print("Simple task documentation bytes \(sdk.read(simple).utf8.count) / full \(text.utf8.count)")
     }

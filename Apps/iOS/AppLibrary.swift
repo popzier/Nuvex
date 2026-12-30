@@ -4,7 +4,7 @@ extension LocalChat {
     // A migrated conversation may still use the beginning of the request as its name.
     // Resolve a short display title without rewriting the manifest or executing the page.
     private func desktopItem(_ item: MiniApp, in project: CodingWorkspace) -> MiniApp {
-        guard !item.native,
+        guard !item.native, !item.game,
               let thread = history.first(where: { $0.id == item.id }),
               item.name == String(thread.title.prefix(16)),
               let html = try? project.execute("read_file", args: ["path": item.entry]) else { return item }
@@ -79,13 +79,17 @@ extension LocalChat {
 
     @discardableResult func duplicate(_ item: MiniApp) throws -> MiniApp {
         let original = try CodingWorkspace(id:item.id)
-        let copy = MiniApp(id:UUID(),name:item.name+" 副本",icon:item.icon,entry:item.entry, suggestedIcon:item.suggestedIcon, customIcon:item.customIcon, summary:item.summary)
+        var copy = MiniApp(id:UUID(),name:item.name+" 副本",icon:item.icon,entry:item.entry, suggestedIcon:item.suggestedIcon, customIcon:item.customIcon, summary:item.summary)
+        copy.runtime = item.runtime
         let target = try CodingWorkspace(id:copy.id)
-        let names = item.native ? [item.entry] : original.htmlFiles.map(\.lastPathComponent)
+        try copy.save(in:target)
+        let names = item.game ? original.projectFiles : item.native ? [item.entry] : original.htmlFiles.map(\.lastPathComponent)
         for name in names {
             let file = try original.file(name)
             if FileManager.default.fileExists(atPath:file.path) {
-                try FileManager.default.copyItem(at:file,to:target.file(name))
+                let destination = try target.file(name)
+                try FileManager.default.createDirectory(at:destination.deletingLastPathComponent(),withIntermediateDirectories:true)
+                try FileManager.default.copyItem(at:file,to:destination)
             }
         }
         try copy.save(in:target)
@@ -99,7 +103,7 @@ extension LocalChat {
         try FileManager.default.removeItem(at:p.root)
         LocalReminder.clear(p)
         history.removeAll { $0.id == item.id }
-        if conversation.id == item.id { conversation = Conversation(); draft = "" }
+        if conversation.id == item.id { open() }
         persist()
     }
 }
@@ -118,16 +122,16 @@ private enum MainTab: Hashable { case apps, conversation, settings }
 
 struct AppLibrary: View {
     @EnvironmentObject private var chat: LocalChat
-    @Environment(\.scenePhase) private var phase
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var apps = [MiniApp]()
     @State private var runnable = Set<UUID>()
     @State private var route: StudioRoute?
     @State private var tab: MainTab = .apps
     @State private var creating = false
+    @State private var ideaImages: [ChatPhoto] = []
     @State private var showingCreationHistory = false
     @State private var selectedProject: MiniApp?
-    @State private var suspendedChat: (thread: Conversation, draft: String)?
+    @State private var suspendedChat: (thread: Conversation, draft: String, photos: [ChatPhoto])?
     @State private var initialized = false
     @State private var search = ""
     @State private var alphabetical = false
@@ -163,8 +167,12 @@ struct AppLibrary: View {
     private func launch(_ item: MiniApp, _ mode: StudioMode, prompt: String? = nil) {
         guard chat.phase == nil else { chat.error = "请先完成或停止当前生成。"; return }
         if mode == .run && !chat.busy { chat.releaseResources() }
-        suspendedChat = (chat.conversation, chat.draft)
+        suspendedChat = (chat.conversation, chat.draft, chat.draftImages)
         chat.openApp(item)
+        if prompt != nil {
+            chat.draftImages = ideaImages
+            ideaImages = []
+        }
         route = StudioRoute(item: item, mode: mode, prompt: prompt)
     }
 
@@ -185,13 +193,18 @@ struct AppLibrary: View {
             request = ""; title = "计数器"; mode = .preview
         case .code:
             request = ""; title = "未命名应用"; mode = .code
+        case .game:
+            request = ""; title = "星光收集"; mode = .preview
         }
         var item = MiniApp(id: UUID(), name: title, icon: "")
+        let game = (try? APISkillCatalog.bundled().select(question:request,source:"")) == .game || { if case .game = start { return true }; return false }()
+        if game { item.runtime = GameProject.runtime; item.entry = "index.html" }
         item.summary = request.isEmpty ? (title == "计数器" ? "轻点计数，随时撤销" : nil) : String(request.prefix(160))
         item.suggestedIcon = .automatic(for: item, hint: request)
         do {
             let project = try CodingWorkspace(id: item.id)
             try item.save(in: project)
+            if game { try GameProject.prepare(project, sample: request.isEmpty) }
             if case .sample = start { try project.saveSource(NativeScript.sample, name: item.entry) }
             if !request.isEmpty { idea = "" }
             reload()
@@ -264,7 +277,7 @@ struct AppLibrary: View {
     private var applications: some View {
         NavigationStack {
             library
-                .background(Color(uiColor: .systemGroupedBackground).ignoresSafeArea())
+                .background(Color.pageBackground.ignoresSafeArea())
                 .navigationTitle("应用")
                 .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always), prompt: "搜索应用")
                 .toolbar {
@@ -295,6 +308,7 @@ struct AppLibrary: View {
         if let saved = suspendedChat {
             chat.open(saved.thread)
             chat.draft = saved.draft
+            chat.draftImages = saved.photos
             suspendedChat = nil
         }
         reload()
@@ -303,17 +317,17 @@ struct AppLibrary: View {
     var body: some View {
         TabView(selection: $tab) {
             applications
-                .tabItem { Image(systemName: "square.grid.2x2.fill").accessibilityLabel("应用") }
+                .tabItem { Image(uiImage: TabIconPalette.image("square.grid.2x2.fill")).renderingMode(.template).accessibilityLabel("应用") }
                 .tag(MainTab.apps)
-            ChatView(creating: $creating, idea: $idea, create: create, settings: { tab = .settings },
+            ChatView(creating: $creating, idea: $idea, ideaImages: $ideaImages, create: create, settings: { tab = .settings },
                      showCreationHistory: { showingCreationHistory = true })
-                .tabItem { Image(systemName: "bubble.left.and.bubble.right.fill").accessibilityLabel("对话") }
+                .tabItem { Image(uiImage: TabIconPalette.image("bubble.left.and.bubble.right.fill")).renderingMode(.template).accessibilityLabel("对话") }
                 .tag(MainTab.conversation)
             ModelSheet(embedded: true)
-                .tabItem { Image(systemName: "gearshape.fill").accessibilityLabel("设置") }
+                .tabItem { Image(uiImage: TabIconPalette.image("gearshape.fill")).renderingMode(.template).accessibilityLabel("设置") }
                 .tag(MainTab.settings)
         }
-        .tint(.nuvex)
+        .tint(Color(uiColor: TabIconPalette.selected))
         .task {
             guard !initialized else { return }
             initialized = true
@@ -324,6 +338,12 @@ struct AppLibrary: View {
             }
             await chat.scan()
             #if DEBUG && targetEnvironment(simulator)
+            if ProcessInfo.processInfo.environment["NUVEX_BACKGROUND_CHECK"] == "1" {
+                tab = .conversation
+                do { try chat.beginBackgroundCheck() } catch { chat.error = error.localizedDescription }
+                return
+            }
+            if ProcessInfo.processInfo.environment["STUDIO_CHECK_GAME"] == "1" { await chat.checkGameWorkspace() }
             if ProcessInfo.processInfo.environment["STUDIO_CHECK_MAC"] == "1" {
                 tab = .conversation
                 await chat.checkMac()
@@ -339,7 +359,6 @@ struct AppLibrary: View {
             }
             #endif
         }
-        .onChange(of: phase) { _, state in if state == .background { chat.releaseResources() } }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.didReceiveMemoryWarningNotification)) { _ in
             chat.releaseResources(memoryWarning: true)
         }
@@ -450,6 +469,7 @@ private struct LibraryActionButtonStyle: ButtonStyle {
 }
 
 enum NewAppStart {
+    case game
     case generate(String), code, sample
 }
 

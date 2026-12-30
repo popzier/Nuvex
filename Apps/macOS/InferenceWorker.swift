@@ -37,7 +37,7 @@ enum InferenceWorker {
                 let history = (request.call.history ?? []).compactMap {
                     $0.count == 2 ? Exchange(question:$0[0],answer:$0[1]) : nil
                 }
-                let settings = Sampling(mode:mode,context:8192,maxReply:3072,temperature:0,threads:4)
+                let settings = Sampling(mode:mode,maxReply:3072,temperature:0,threads:4)
                 let result = try await engine.generate(url:URL(fileURLWithPath:request.path),
                     architecture:request.architecture, history:history,question:question,
                     sampling:settings,stop:StopSignal()) { event in

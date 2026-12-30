@@ -46,7 +46,7 @@ extension LlamaCppBackend: InferenceBackend {
         #else
         guard request.parameters.seed == nil else { throw InferenceBackendError.invalidOptions(Self.backendID) }
         #endif
-        let stop = StopSignal()
+        let stop = StopSignal(cancellation: cancellation)
         let handler = cancellation.onCancel { stop.stop() }
         defer { cancellation.removeHandler(handler) }
         let completion = try generate(url: url, architecture: architecture,

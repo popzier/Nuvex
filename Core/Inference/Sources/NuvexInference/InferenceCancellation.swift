@@ -5,6 +5,8 @@ public final class InferenceCancellation: @unchecked Sendable {
     private let lock = NSLock()
     private var cancelled = false
     private var handlers: [UUID: @Sendable () -> Void] = [:]
+    private let suspension = NSCondition()
+    private var suspended = false
     public init() {}
     public var isCancelled: Bool { lock.withLock { cancelled } }
     public func check() throws {
@@ -18,6 +20,7 @@ public final class InferenceCancellation: @unchecked Sendable {
             handlers.removeAll()
             return callbacks
         }
+        resume()
         // Never invoke client/native code while holding the lock.
         callbacks.forEach { $0() }
     }
@@ -32,4 +35,21 @@ public final class InferenceCancellation: @unchecked Sendable {
         return id
     }
     public func removeHandler(_ id: UUID) { _ = lock.withLock { handlers.removeValue(forKey: id) } }
+    public func pause() {
+        suspension.lock()
+        if !isCancelled { suspended = true }
+        suspension.unlock()
+    }
+    public func resume() {
+        suspension.lock(); suspended = false; suspension.broadcast(); suspension.unlock()
+    }
+    /// Only native worker threads wait here; UI/actor lifecycle handlers never block.
+    public func waitIfPaused() throws {
+        suspension.lock()
+        while suspended && !isCancelled && !Task.isCancelled {
+            _ = suspension.wait(until: Date().addingTimeInterval(0.25))
+        }
+        suspension.unlock()
+        try check()
+    }
 }

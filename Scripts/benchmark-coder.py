@@ -59,8 +59,8 @@ def run(device,out,n,rounds,model_id,threads):
 if __name__=='__main__':
     p=argparse.ArgumentParser()
     p.add_argument('--device', default=os.environ.get('DEVICE_ID'), required=not bool(os.environ.get('DEVICE_ID')))
-    p.add_argument('--output',type=Path,default=Path('.build/coder15/results'))
-    p.add_argument('--model',default='coder15')
+    p.add_argument('--output',type=Path,default=Path('.build/qwen352/results'))
+    p.add_argument('--model',default='qwen352')
     p.add_argument('--threads',type=int,choices=range(1,9),default=4)
     p.add_argument('--rounds',type=int,choices=[1,2,3],default=3)
     p.add_argument('--tokens',type=int,choices=[512,768,1024,1536],default=768)

@@ -18,6 +18,7 @@ struct MarkdownMessage: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .textSelection(.enabled)
+        .tint(Color.conversationLink)
     }
 
     private func inline(_ source: AttributedString) -> AttributedString {

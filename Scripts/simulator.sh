@@ -7,9 +7,10 @@ bundle=com.example.Nuvex
 model="${1:-}"
 case "$model" in
     qwen4) files=(Models/Qwen4-35B-A3B-IQ1_S-PLE1-0000{2,1}-of-00002.gguf) ;;
-    qwen25) files=(Models/qwen2.5-0.5b-instruct-q4_k_m.gguf) ;;
+    qwen3508) files=(Models/Qwen3.5-0.8B-Q4_K_M.gguf) ;;
+    qwen352) files=(Models/Qwen3.5-2B-Q4_K_M.gguf) ;;
     '') files=() ;;
-    *) echo '用法  Scripts/simulator.sh [qwen4|qwen25] [问题]'; exit 2 ;;
+    *) echo '用法  Scripts/simulator.sh [qwen4|qwen3508|qwen352] [问题]'; exit 2 ;;
 esac
 xcodebuild -quiet -project Apps/iOS/Nuvex.xcodeproj -scheme Nuvex -configuration Debug \
     -derivedDataPath .build/DD -destination 'generic/platform=iOS Simulator' build

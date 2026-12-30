@@ -17,7 +17,7 @@
 
 只有应用组合入口选择具体 backend。会话通过 `InferenceBackend` 调用；新增实现和模型格式的接入要求见 [Backends](../Backends/README.md)。
 
-小应用 SDK 的源文件是 `Core/Runtime/native-sdk.js`，修改后运行 `python3 Scripts/generate-native-sdk.py`。Swift 文件 `Core/Apple/NativeSDKSource.swift` 是生成产物。修改 SDK 行为时同步维护 `Docs/NativeSDK.md` 及章节元数据。
+小应用 SDK 的源文件是 `Core/Runtime/native-sdk.js`，修改后运行 `python3 Scripts/generate-native-sdk.py`。Swift 文件 `Core/Apple/NativeSDKSource.swift` 是生成产物。修改 SDK 行为时同步维护 `Apps/iOS/AgentSkills/native-app-sdk/references/api.md` 及章节元数据。游戏项目运行说明维护在 `native-game-sdk/references/project.md`，旧原生小游戏参考保留在 `references/gameplay.md`，两个 `SKILL.md` 只维护使用方式，不复制通用接口定义。`Docs/NativeSDK.md` 是导航索引。
 
 ## 常规构建
 
@@ -72,13 +72,24 @@ npm run build
 | `Scripts/check-sdk-document.sh` | 校验 SDK 章节和按需检索规则 |
 | `Scripts/check-native-authoring.sh` | 在 macOS 隔离工作区验证原生页面创作行为 |
 | `Scripts/check.sh` | 基础测试和真机/模拟器编译，按本机资源追加内核或推理检查 |
+| `Scripts/check-mac-resume.sh` | 无模型、无第三方 API；局域网 TLS 连接中断、结果恢复及显式取消 |
 | `Scripts/test-mac-host.sh` | 需要兼容 GGUF 模型；验证配对、流式传输和取消 |
 | `Scripts/test-mac-simulator.sh` | 需要已启动模拟器和兼容模型 |
 
 `Scripts/check.sh --network` 允许下载器测试进行联网测试。默认基础测试不使用账户密钥，不进行第三方付费推理。
+
+`Tests/BackgroundConversationUITests.swift` 使用模拟器专用延迟接口，实际按 Home 键并返回，检查回复完成且没有重复消息。`Core/Inference` 的暂停测试检查恢复与暂停期间取消。
 
 ## 发布前
 
 运行 `python3 Scripts/check-public-release.py` 检查许可文件、已纳入版本管理的敏感文件及常见凭证格式。它同时检查已知资料标识和截图附加元数据，但不是完整的秘密扫描工具，也不会修改 Git 历史。清理步骤和无历史导出方式见 [PrivacyReview.md](PrivacyReview.md)。正式发布前还需审阅历史提交、测量日志、截屏和会话样例；日志可能包含设备标识或用户输入。
 
 不要提交 `.build`、模型权重、私有签名材料、钥匙串导出、真实访问令牌或配对二维码。不要直接删除历史实验记录以掩盖检查失败。若发现实际泄露，先处理相关凭证，再决定是否清理历史。
+
+## 游戏项目
+
+离线引擎与模板位于 `Core/GameRuntime/`。依赖锁定在 package-lock.json，运行 `npm ci --prefix Core/GameRuntime --ignore-scripts` 和 `node Core/GameRuntime/build.mjs` 可重新生成随 App 打包的 Three.js 资源，MIT 许可证一同保留。使用 `bash Scripts/check-game-workspace.sh` 验证目录隔离、草稿发布、真实 WebGL、标准模块、玩法自检和 Pi 错误修复。
+
+## TestFlight 发布
+
+参见[远程归档、上传与状态查询](TestFlight.md)。

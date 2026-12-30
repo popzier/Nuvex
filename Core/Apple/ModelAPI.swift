@@ -49,7 +49,7 @@ struct APIProfile: Identifiable, Codable {
         return url.appendingPathComponent(format.path)
     }
 
-    func request(messages: [[String:String]], key: String) throws -> URLRequest {
+    func request(messages: [[String:String]], key: String, images: [Data] = []) throws -> URLRequest {
         var request = URLRequest(url: try endpoint(), timeoutInterval: 150)
         guard !model.isEmpty else { throw LocalFailure("请输入模型 ID。") }
         guard !key.isEmpty || host.lowercased() != "api.openai.com" else { throw LocalFailure("请填写 OpenAI API Key。") }
@@ -57,10 +57,30 @@ struct APIProfile: Identifiable, Codable {
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField:"Content-Type")
         if !key.isEmpty { request.setValue("Bearer " + key, forHTTPHeaderField:"Authorization") }
+        var input: [[String:Any]] = messages
+        // Only attach explicitly selected images to this turn. Never replay photos
+        // from history when the user switches models or providers.
+        if !images.isEmpty {
+            guard let last = messages.last, last["role"] == "user", let text = last["content"] else {
+                throw LocalFailure("缺少图片对应的用户消息。")
+            }
+            var parts: [[String:Any]] = []
+            if !text.isEmpty {
+                parts.append(["type": format == .responses ? "input_text" : "text", "text": text])
+            }
+            for jpeg in images {
+                let url = "data:image/jpeg;base64," + jpeg.base64EncodedString()
+                switch format {
+                case .responses: parts.append(["type":"input_image", "image_url":url])
+                case .chat: parts.append(["type":"image_url", "image_url":["url":url]])
+                }
+            }
+            input[input.count - 1]["content"] = parts
+        }
         var body: [String:Any] = ["model":model]
         switch format {
-        case .responses: body["input"] = messages; body["store"] = false
-        case .chat: body["messages"] = messages
+        case .responses: body["input"] = input; body["store"] = false
+        case .chat: body["messages"] = input
         }
         request.httpBody = try JSONSerialization.data(withJSONObject: body)
         return request
@@ -99,12 +119,14 @@ struct APIProfile: Identifiable, Codable {
         return text
     }
 
-    func generate(messages: [[String:String]], key: String? = nil) async throws -> String {
-        let request = try request(messages: messages, key: key ?? APIKeyStore.read(id))
+    func generate(messages: [[String:String]], key: String? = nil, images: [Data] = []) async throws -> String {
+        let request = try request(messages: messages, key: key ?? APIKeyStore.read(id), images: images)
         let config = URLSessionConfiguration.ephemeral
         #if DEBUG && targetEnvironment(simulator)
         if ProcessInfo.processInfo.environment["STUDIO_CHECK_PROVIDERS"] == "1" {
             config.protocolClasses = [ProviderFixture.self]
+        } else if ProcessInfo.processInfo.environment["NUVEX_BACKGROUND_CHECK"] == "1" {
+            config.protocolClasses = [BackgroundProviderFixture.self]
         }
         #endif
         config.httpShouldSetCookies = false
@@ -112,7 +134,11 @@ struct APIProfile: Identifiable, Codable {
         let session = URLSession(configuration:config, delegate:NoRedirect(), delegateQueue:nil)
         defer { session.invalidateAndCancel() }
         let (data, response) = try await session.data(for:request)
-        return try decode(data, status:(response as? HTTPURLResponse)?.statusCode ?? 0)
+        let status = (response as? HTTPURLResponse)?.statusCode ?? 0
+        if !images.isEmpty, [400, 413, 415, 422].contains(status) {
+            throw LocalFailure("接口未接受图片（HTTP \(status)），请确认模型支持视觉输入或减少图片数量。")
+        }
+        return try decode(data, status: status)
     }
 
     final class NoRedirect: NSObject, URLSessionTaskDelegate {

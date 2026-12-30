@@ -1,6 +1,12 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
+private extension Sampling {
+    static func contextLabel(_ size: Int) -> String {
+        size < 1024 ? "\(size) tokens" : "\(size / 1024)K tokens"
+    }
+}
+
 func storage(_ amount: Int64) -> String {
     if amount >= 1_000_000_000 { return String(format: "%.2f GB", Double(amount) / 1_000_000_000) }
     if (1..<1_000_000).contains(amount) { return "不足 1 MB" }
@@ -16,7 +22,9 @@ extension Inventory {
             available < amount ? "还需腾出约 \(storage(amount - available))。" :
                 "完成后预计可用 \(storage(available - amount))。"
         } ?? ""
-        return "将从 Hugging Face \(verb)约 \(storage(amount))。\(estimate)建议使用 Wi-Fi 并保持应用在前台。"
+        let sources = downloads[spec.id]?.sources ?? spec.files.map(\.sourceName)
+        let source = sources.joined(separator: " 和 ")
+        return "下载来源：\(source)\n将\(verb)约 \(storage(amount))。\(estimate)建议使用 Wi-Fi 并保持应用在前台。"
     }
 }
 
@@ -51,11 +59,10 @@ struct ModelSheet: View {
                     ModelPickerButton {
                         HStack(spacing: 14) {
                             Image(systemName: modelIcon)
-                                .font(.title2).foregroundStyle(Color.nuvexContrast)
+                                .font(.title2).foregroundStyle(Color.conversationAccent)
                                 .frame(width: 48, height: 48)
-                                .background(Color.nuvex, in: RoundedRectangle(cornerRadius: 13))
                             VStack(alignment: .leading, spacing: 4) {
-                                Text(chat.activeLabel).font(.headline).foregroundStyle(.primary)
+                                Text(chat.activeLabel).font(.headline).foregroundStyle(Color.conversationText)
                                 Text(chat.destination).font(.subheadline).foregroundStyle(.secondary)
                             }
                             Spacer(minLength: 0)
@@ -100,19 +107,21 @@ struct ModelSheet: View {
                 Section("本地推理") {
                     Button { tuning = true } label: {
                         HStack {
-                            entry("推理设置", "slider.horizontal.3", chat.resolvedMode(chat.sampling.mode).title + " · 上下文 \(chat.sampling.context) tokens")
+                            entry("推理设置", "slider.horizontal.3", chat.resolvedMode(chat.sampling.mode).title + " · 上下文 \(Sampling.contextLabel(chat.sampling.context))")
                             Spacer(minLength: 0)
                             Image(systemName: "chevron.right").font(.footnote.bold()).foregroundStyle(.tertiary)
                         }.contentShape(Rectangle())
                     }.buttonStyle(.plain).disabled(chat.busy)
                 }
             }
+            .pageListBackground()
+            .foregroundStyle(Color.conversationText)
             .navigationTitle(embedded ? "设置" : "模型设置")
             .navigationBarTitleDisplayMode(embedded ? .large : .inline)
             .toolbar { if !embedded { Button("完成") { dismiss() } } }
             .task { if !embedded { await chat.scan() } }
             .sheet(isPresented: $tuning) { SettingsSheet() }
-        }.tint(.nuvex)
+        }.tint(.conversationAccent).foregroundStyle(Color.conversationText)
         .alert("提示", isPresented: Binding(get: { chat.error != nil }, set: { if !$0 { chat.error = nil } })) {
             Button("好") { chat.error = nil }
         } message: { Text(chat.error ?? "") }
@@ -120,10 +129,10 @@ struct ModelSheet: View {
 
     private func entry(_ title: String, _ symbol: String, _ detail: String) -> some View {
         HStack(spacing: 12) {
-            Image(systemName: symbol).font(.body.weight(.medium)).foregroundStyle(Color.nuvexContrast)
-                .frame(width: 32, height: 32).background(Color.nuvex, in: RoundedRectangle(cornerRadius: 8))
+            Image(systemName: symbol).font(.body.weight(.medium)).foregroundStyle(Color.conversationAccent)
+                .frame(width: 32, height: 32)
             VStack(alignment: .leading, spacing: 4) {
-                Text(title).foregroundStyle(.primary)
+                Text(title).foregroundStyle(Color.conversationText)
                 Text(detail).font(.subheadline).foregroundStyle(.secondary)
             }
         }.frame(minHeight: 44).padding(.vertical, 5)
@@ -142,7 +151,7 @@ private struct APIManagement: View {
                         HStack {
                             Button { chat.choose(.api(profile.id)) } label: {
                                 HStack {
-                                    Image(systemName:chat.choice == .api(profile.id) ? "checkmark.circle.fill" : "circle").foregroundStyle(Color.nuvex)
+                                    Image(systemName:chat.choice == .api(profile.id) ? "checkmark.circle.fill" : "circle").foregroundStyle(Color.conversationAccent)
                                     VStack(alignment:.leading,spacing:4) {
                                         Text(profile.label).font(.headline)
                                         Text(profile.host + " · " + profile.format.rawValue).font(.caption).foregroundStyle(.secondary)
@@ -166,6 +175,7 @@ private struct APIManagement: View {
                 }.disabled(chat.busy)
             }
         }
+        .pageListBackground()
         .navigationTitle("模型接口")
         .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $editor) { ProfileEditor(profile: $0) }
@@ -181,6 +191,7 @@ private struct LocalModelLibrary: View {
 
     var body: some View {
         library
+            .pageListBackground()
             .navigationTitle("本地模型")
             .navigationBarTitleDisplayMode(.inline)
             .fileImporter(isPresented: $importing, allowedContentTypes: [.data], allowsMultipleSelection: true,
@@ -217,10 +228,10 @@ private struct LocalModelLibrary: View {
                             Button { chat.choose(.local(item.id)) } label: {
                                 HStack(spacing: 12) {
                                     Image(systemName: chat.choice == .local(item.id) ? "checkmark.circle.fill" : "circle")
-                                        .foregroundStyle(Color.nuvex)
+                                        .foregroundStyle(Color.conversationAccent)
                                     VStack(alignment: .leading, spacing: 5) {
                                         Text(chat.spec(for: item)?.title ?? item.title).font(.headline)
-                                            .foregroundStyle(.primary)
+                                            .foregroundStyle(Color.conversationText)
                                         Text("\(chat.spec(for: item)?.quant ?? item.metadata.quantization) · \(storage(item.bytes)) · \(item.urls.count) 个文件")
                                             .font(.caption).foregroundStyle(.secondary)
                                     }
@@ -289,7 +300,9 @@ private struct LocalModelLibrary: View {
                         Text(Bundle.main.url(forResource: "llama-LICENSE", withExtension: "txt")
                             .flatMap { try? String(contentsOf: $0, encoding: .utf8) } ?? "")
                             .font(.caption).padding()
-                    }.navigationTitle("llama.cpp")
+                    }
+                    .pageListBackground()
+                    .navigationTitle("llama.cpp")
                 }
             }
         }
@@ -312,7 +325,7 @@ private struct LocalModelLibrary: View {
                 } else {
                     Button { acquiring = spec } label: {
                         Text(needed == 0 ? "校验" : needed == spec.size ? "下载" : "继续").font(.subheadline.bold())
-                            .padding(.horizontal, 12).padding(.vertical, 6).background(Color.nuvex.opacity(0.1), in: Capsule())
+                            .padding(.horizontal, 12).padding(.vertical, 6).background(Color.conversationAccent.opacity(0.1), in: Capsule())
                     }.disabled(chat.busy).buttonStyle(.borderless)
                 }
             }
@@ -327,11 +340,24 @@ private struct LocalModelLibrary: View {
                     .font(.caption).foregroundStyle(.secondary)
             } else if partial != nil || needed < spec.size {
                 HStack {
-                    Text(needed == 0 ? "等待校验" : "还需下载 " + storage(needed)).foregroundStyle(.secondary)
-                    Spacer()
+                    let status = needed == 0 ? "等待校验" : "剩余 " + storage(needed)
+                    Text(partial.map { "已缓存 \(storage($0))  ·  \(status)" } ?? status)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 0)
                     if let partial {
-                        Button("清除 " + storage(partial), role: .destructive) { clearing = spec }
-                            .buttonStyle(.borderless).disabled(chat.busy)
+                        Button { clearing = spec } label: {
+                            Image(systemName: "trash")
+                                .font(.subheadline)
+                                .foregroundStyle(.secondary)
+                                .frame(width: 30, height: 30)
+                                .background(Color.secondary.opacity(0.1), in: Circle())
+                                .frame(width: 54, height: 44)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("清除 \(spec.title) 下载缓存，\(storage(partial))")
+                        .disabled(chat.busy)
                     }
                 }.font(.footnote)
             }
@@ -405,9 +431,10 @@ struct CreationHistorySheet: View {
                 }
             }
             .searchable(text: $search, prompt: "搜索应用名或创作内容")
+            .pageListBackground()
             .navigationTitle("创作历史").navigationBarTitleDisplayMode(.inline)
             .toolbar { Button("完成") { dismiss() } }
-        }.tint(.nuvex)
+        }.tint(.conversationAccent).foregroundStyle(Color.conversationText)
     }
 }
 
@@ -447,9 +474,10 @@ struct HistorySheet: View {
                 }
             }
             .searchable(text: $search, prompt: "搜索本机对话")
+            .pageListBackground()
             .navigationTitle("历史对话").navigationBarTitleDisplayMode(.inline)
             .toolbar { Button("完成") { dismiss() } }
-        }.tint(.nuvex)
+        }.tint(.conversationAccent).foregroundStyle(Color.conversationText)
     }
 }
 
@@ -475,7 +503,12 @@ struct SettingsSheet: View {
                         }
                     }
                     Picker("上下文", selection: $chat.sampling.context) {
-                        ForEach([512, 1024, 2048, 4096], id: \.self) { Text("\($0) tokens") }
+                        ForEach(ContextWindow.choices, id: \.self) { size in
+                            Text(Sampling.contextLabel(size)).tag(size)
+                        }
+                    }
+                    if let limit = chat.model?.metadata.contextLength, limit < UInt64(chat.sampling.context) {
+                        Text("当前模型最多支持 \(limit) tokens。").font(.footnote).foregroundStyle(.secondary)
                     }
                     Picker("单次回复上限", selection: $chat.sampling.maxReply) {
                         ForEach([64, 128, 256, 512].filter { $0 <= chat.sampling.context / 2 }, id: \.self) {
@@ -489,13 +522,14 @@ struct SettingsSheet: View {
                         Text(String(format: "%.1f", chat.sampling.temperature)).monospacedDigit()
                     }
                 } footer: {
+                    Text("上下文按需分配，包含输入、历史和回复。实际容量受模型和可用内存限制，超出窗口时优先保留最近的对话。")
                     switch chat.resolvedMode(chat.sampling.mode) {
                     case .cache:
                         Text("专家缓存使用运行内存，不增加文件体积。2 GiB 可加快长问题的处理，内存紧张时请选 768 MiB 或改用 CPU。")
                     case .repack:
                         Text("为部分权重重新排列数据，加快连续生成。加载时会多用约 1.3 GiB 内存，磁盘文件保持不变。")
                     default:
-                        Text("上下文包含问题、最近几轮对话和回复。内存紧张时可缩短上下文并选择 CPU。")
+                        EmptyView()
                     }
                 }
                 #if (targetEnvironment(simulator) || QWEN_IOS_FAST)
@@ -517,9 +551,10 @@ struct SettingsSheet: View {
                 Button("恢复默认设置") { chat.sampling = Sampling.defaults }
             }
             .onChange(of: chat.sampling.context) { _, n in chat.sampling.maxReply = min(chat.sampling.maxReply, n / 2) }
+            .pageListBackground()
             .navigationTitle("推理设置").navigationBarTitleDisplayMode(.inline)
             .toolbar { Button("完成") { dismiss() } }
-        }.tint(.nuvex)
+        }.tint(.conversationAccent).foregroundStyle(Color.conversationText)
     }
 }
 
@@ -552,9 +587,10 @@ struct TokenSheet: View {
                     Text("首个 token 用时包括模型准备和输入处理。输入速度只计算新处理的词元，生成速度从第一个输出词元开始计时。")
                 }
             }
+            .pageListBackground()
             .navigationTitle("推理统计").navigationBarTitleDisplayMode(.inline)
             .toolbar { Button("完成") { dismiss() } }
-        }.tint(.nuvex).presentationDetents([.medium, .large])
+        }.tint(.conversationAccent).foregroundStyle(Color.conversationText).presentationDetents([.medium, .large])
     }
 
     private func rate(_ speed: Double) -> String { String(format: "%.2f tok/s", speed) }

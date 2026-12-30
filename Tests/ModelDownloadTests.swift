@@ -39,9 +39,19 @@ struct ModelDownloadTests {
         let bp = dir.appendingPathComponent("b.gguf.partial")
         func checkStorage(_ remaining: Int64, _ partial: Int64) throws {
             let actual = try ModelDownload.storage(spec, in: dir)
-            precondition(actual == .init(remaining: remaining, partial: partial))
+            precondition(actual == .init(remaining: remaining, partial: partial,
+                                         sources: remaining > 0 ? ["unused.invalid"] : []))
         }
         try checkStorage(5_000_000, 0)
+        let mixed = ModelSpec(id: "mixed", title: "mixed", quant: "test", files:
+            sample(["a.gguf"], source: URL(string: "https://modelscope.cn/a")).files +
+            sample(["b.gguf"], source: URL(string: "https://huggingface.co/b")).files)
+        let fresh = try ModelDownload.storage(mixed, in: dir)
+        precondition(fresh.sources == ["魔搭（ModelScope）", "Hugging Face"])
+        try data.write(to: ap)
+        let resumed = try ModelDownload.storage(mixed, in: dir)
+        precondition(resumed.sources == ["Hugging Face"])
+        try fm.removeItem(at: ap)
 
         await reject(sample(["../a.gguf"]))
         await reject(sample(["a.gguf"], source: URL(string: "http://unused.invalid")!))

@@ -21,7 +21,7 @@ def read(path, default=None):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--model', default='coder3')
+    parser.add_argument('--model', default='qwen352')
     parser.add_argument('--device', default='booted')
     parser.add_argument('--output', type=Path, default=ROOT/'.build/local-miniapp-validation')
     args = parser.parse_args()

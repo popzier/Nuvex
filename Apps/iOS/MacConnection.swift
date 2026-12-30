@@ -103,7 +103,7 @@ struct MacManagement: View {
                         } label: {
                             HStack {
                                 VStack(alignment:.leading,spacing:4) {
-                                    Text(model.name).foregroundStyle(.primary)
+                                    Text(model.name).foregroundStyle(Color.conversationText)
                                     Text(model.relayDetail ?? ByteCountFormatter.string(fromByteCount:model.bytes,countStyle:.file))
                                         .font(.caption).foregroundStyle(.secondary)
                                 }
@@ -121,6 +121,7 @@ struct MacManagement: View {
             }
         }
         .disabled(loading || chat.busy)
+        .pageListBackground()
         .navigationTitle("Mac 推理")
         .task { if chat.pairedMac != nil && !chat.busy { perform { try await chat.refreshMac() } } }
         .fullScreenCover(isPresented:$scanning) {
@@ -255,6 +256,7 @@ private struct CodexOptions: View {
             } else { Text("请在 Mac 开启 Codex 转发后刷新。") }
             if let error = problem ?? chat.pairedMac?.catalogNotice { Text(error).foregroundStyle(.red) }
         }
+        .pageListBackground()
         .navigationTitle("Codex").navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement:.primaryAction) {

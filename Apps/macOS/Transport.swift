@@ -74,6 +74,20 @@ final class LANRequest {
     var stop: StopSignal?
     var finished: (() -> Void)?
     var route: ((String, String, MacCall) -> Void)?
+    // A resumable inference belongs to the request, rather than its socket.
+    var retainedRequestID: UUID?
+    private(set) var completedReply: MacReply?
+    private var lastProgress = "Mac 正在处理请求"
+    private var partialText: String?
+
+    func snapshot(model: String?) -> MacReply {
+        if var result = completedReply {
+            result.requestID = retainedRequestID
+            result.pending = false
+            return result
+        }
+        return MacReply(model: model, text: partialText, progress: lastProgress, requestID: retainedRequestID, pending: true)
+    }
     private var bytes = Data()
     private var dispatched = false
     private var closed = false
@@ -98,7 +112,7 @@ final class LANRequest {
     func close() {
         guard !closed else { return }
         closed = true
-        stop?.stop()
+        if retainedRequestID == nil { stop?.stop() }
         connection.cancel()
         finished?()
     }
@@ -108,7 +122,7 @@ final class LANRequest {
             guard let self, !self.closed else { return }
             guard error == nil, let data, !data.isEmpty else { self.close(); return }
             self.bytes.append(data)
-            if self.bytes.count > 196608 { self.close(); return }
+            if self.bytes.count > MacCall.maximumBodyBytes + 8196 { self.close(); return }
             if let split = self.bytes.range(of:Data("\r\n\r\n".utf8)) {
                 guard split.lowerBound <= 8192, let header = String(data:self.bytes[..<split.lowerBound],encoding:.utf8) else { self.close(); return }
                 let lines = header.components(separatedBy:"\r\n")
@@ -123,7 +137,7 @@ final class LANRequest {
                 guard first.count == 3, first[0] == "POST", first[2] == "HTTP/1.1",
                       fields["transfer-encoding"] == nil,
                       let auth = fields["authorization"], auth.hasPrefix("Bearer "),
-                      let length = Int(fields["content-length"] ?? ""), (2...180000).contains(length) else {
+                      let length = Int(fields["content-length"] ?? ""), (2...MacCall.maximumBodyBytes).contains(length) else {
                     self.reply(MacReply(error:"请求格式错误"), 400); return
                 }
                 let body = self.bytes[split.upperBound...]
@@ -132,6 +146,7 @@ final class LANRequest {
                         self.reply(MacReply(error:"无效的 JSON"), 400); return
                     }
                     self.dispatched = true
+                    self.bytes = Data()
                     self.route?(String(first[1]),String(auth.dropFirst(7)),call)
                     if self.stop != nil {
                         self.connection.receive(minimumIncompleteLength:1,maximumLength:1) { [weak self] _,_,_,_ in self?.close() }
@@ -153,13 +168,15 @@ final class LANRequest {
     }
 
     func progress(_ detail: String, _ partial: String? = nil) {
+        lastProgress = detail
+        if let partial { partialText = partial }
         guard streaming, !closed else { return }
         var delta: String?
         if let partial {
             delta = String(decoding:partial.utf8.dropFirst(sentBytes),as:UTF8.self)
             sentBytes = partial.utf8.count
         }
-        guard var line = try? JSONEncoder().encode(MacReply(text:delta,progress:detail)) else { return }
+        guard var line = try? JSONEncoder().encode(MacReply(text:delta,progress:detail,requestID:retainedRequestID)) else { return }
         line.append(10)
         connection.send(content:line,completion:.contentProcessed { [weak self] error in
             if error != nil { self?.close() }
@@ -167,6 +184,7 @@ final class LANRequest {
     }
 
     func reply(_ value: MacReply, _ status: Int = 200) {
+        completedReply = value
         guard !closed, let body = try? JSONEncoder().encode(value) else { close(); return }
         if streaming {
             connection.send(content:body + Data([10]),completion:.contentProcessed { [weak self] _ in self?.close() })
