@@ -80,6 +80,12 @@ npm run build
 
 `Tests/BackgroundConversationUITests.swift` 使用模拟器专用延迟接口，实际按 Home 键并返回，检查回复完成且没有重复消息。`Core/Inference` 的暂停测试检查恢复与暂停期间取消。
 
+## GitHub Actions
+
+- `Checks` 会检查公开文件、截图隐私、单元测试和脚本语法。只改仓库根目录的 Markdown 或 `Docs/` 下的文件时，推送和拉取请求会跳过三项应用编译。应用内的 `SKILL.md` 等资源仍会触发编译。需要单独验证时，在 Actions 中手动运行对应流程。
+- 三项应用编译优先使用 macOS 26 Intel，`Checks` 优先使用 macOS 26 arm64。重新运行时切换到另一种架构的构建机。iOS 模拟器编译目标仍为 arm64。
+- 如果首次运行因 GitHub 未分配托管构建机而失败，`Retry CI on runner shortage` 会检查任务和错误注释，符合条件时自动重跑一次。编译或测试失败、手动取消、发布流程均不自动重试。排查时可在原运行记录的尝试列表中查看两次结果。
+
 ## 发布前
 
 运行 `python3 Scripts/check-public-release.py` 检查许可文件、已纳入版本管理的敏感文件及常见凭证格式。它同时检查已知资料标识和截图附加元数据，但不是完整的秘密扫描工具，也不会修改 Git 历史。清理步骤和无历史导出方式见 [PrivacyReview.md](PrivacyReview.md)。正式发布前还需审阅历史提交、测量日志、截屏和会话样例；日志可能包含设备标识或用户输入。

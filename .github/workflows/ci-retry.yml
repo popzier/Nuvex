@@ -1,0 +1,49 @@
+name: Retry CI on runner shortage
+on:
+  workflow_run:
+    workflows: [Checks, iOS Simulator, iOS Device, macOS]
+    types: [completed]
+
+permissions: {}
+
+jobs:
+  retry:
+    if: github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      actions: write
+      checks: read
+    steps:
+      # This workflow can receive events from forks. Never check out or execute their code.
+      - name: Retry only an unassigned macOS job
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+        run: |
+          set -euo pipefail
+          api="repos/$GITHUB_REPOSITORY"
+          run="$api/actions/runs/$RUN_ID"
+          # Check live state too, in case someone has already retried the run.
+          state=$(gh api "$run")
+          jq -e '
+            .run_attempt == 1 and .status == "completed" and .conclusion == "failure" and
+            (.path | test("^\\.github/workflows/(checks|ios-device|ios-simulator|macos)\\.yml$"))
+          ' <<< "$state" >/dev/null || { echo "No eligible first attempt."; exit 0; }
+
+          # GitHub often marks the unallocated job cancelled even when the run failed.
+          job=$(gh api "$run/jobs" | jq -r '
+            select(.total_count == 1) | .jobs[] |
+            select(.run_attempt == 1 and (.conclusion == "failure" or .conclusion == "cancelled") and
+                   .runner_id == 0 and (.steps | length) == 0 and
+                   (.labels | any(. == "macos-26" or . == "macos-26-intel"))) | .id')
+          if [[ -z "$job" ]]; then
+            echo "No unassigned Mac job. Leaving the original result intact."
+            exit 0
+          fi
+          annotations=$(gh api "$api/check-runs/$job/annotations")
+          if jq -e 'any(.[]; .annotation_level == "failure" and
+              (.message | contains("job was not acquired by Runner of type hosted")))' <<< "$annotations" >/dev/null; then
+            echo "Retrying run $RUN_ID once on the alternate Mac architecture."
+            gh api --method POST "$run/rerun"
+          fi
