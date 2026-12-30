@@ -1,11 +1,15 @@
 <p align="center">
+  <strong>简体中文</strong> · <a href="README.en.md">English</a>
+</p>
+
+<p align="center">
   <img src="Apps/iOS/Assets.xcassets/AppIcon.appiconset/AppIcon.png" width="104" height="104" alt="Nuvex">
 </p>
 
 <h1 align="center">Nuvex</h1>
 
 <p align="center">
-  <strong>在 iPhone 上与 AI 对话，用自然语言创作并运行小应用。</strong><br>
+  <strong>在 iPhone 上用一句话描述你的想法，让 AI 生成能直接运行的原生小应用。</strong><br>
   模型可以运行在 iPhone 或局域网内的 Mac 上，也可以接入兼容的 HTTPS 服务。
 </p>
 
@@ -49,7 +53,7 @@ Mac 版使用本地临时签名，未经 Apple 公证，macOS 可能阻止首次
 
 - **对话**：支持图片提问、本机文字识别、Markdown 回复和代码块复制。直接发送图片需要支持视觉的 HTTPS 接口。
 - **应用创作**：通过 Pi Agent 生成原生页面，支持代码编辑、版本恢复和独立应用数据。
-- **游戏创作** 支持多文件 JavaScript 项目、资源导入和离线 Three.js 3D 预览。详见[游戏运行环境](Core/GameRuntime/README.md)。
+- **游戏创作**：支持多文件 JavaScript 项目、资源导入和离线 Three.js 3D 预览。详见[游戏运行环境](Core/GameRuntime/README.md)。
 - **原生 SDK**：表单、图表、存储、多页面导航，以及按权限开放的网络和设备能力。
 - **多种推理来源**：手机本地 GGUF、已配对的 Nuvex Mac、OpenAI API 或兼容 HTTPS 接口。
 - **Mac 伴随应用**：菜单栏管理本地模型，也可主动启用云端转发。
