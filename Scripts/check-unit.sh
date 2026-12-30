@@ -8,6 +8,7 @@ node --test Tests/NativeSDKRuntime.test.mjs
 swift test --package-path Core/Inference --scratch-path .build/unit/inference
 python3 -B Tests/TestArchitecture.py
 python3 -B Tests/TestPublicRelease.py
+python3 -B Tests/TestModelLicenses.py
 python3 -B Tests/TestReleaseSanitizer.py
 python3 -B Tests/TestCompareMTP.py
 python3 -B Tests/TestLookahead.py

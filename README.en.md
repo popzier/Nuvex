@@ -189,4 +189,4 @@ Read the [contributing guide](CONTRIBUTING.md) before submitting changes. The [p
 
 ## License
 
-Nuvex’s own code is available under the [MIT License](LICENSE). See [third-party notices](THIRD_PARTY_NOTICES.md) for details about third-party code, bundled dependencies, and model weights.
+Nuvex’s own code is available under the [MIT License](LICENSE). See [third-party notices](THIRD_PARTY_NOTICES.md) for bundled dependencies and [model licenses](MODEL_LICENSES.md) for upstream terms, quantization sources, and checksums.

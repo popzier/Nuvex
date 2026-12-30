@@ -13,6 +13,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Check reviewed model licenses and download sources
+        run: python3 Scripts/check-model-licenses.py
       - name: Public release checks
         run: python3 Scripts/check-public-release.py
       - name: Screenshot privacy rules

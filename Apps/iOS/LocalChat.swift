@@ -282,9 +282,7 @@ final class LocalChat: ObservableObject {
         }
         sampling = preferences
         selected = prefs.string(forKey: "selected")
-        let file = Bundle.main.url(forResource: "Weights", withExtension: "json")
-        catalog = file.flatMap { try? Data(contentsOf: $0) }
-            .flatMap { try? JSONDecoder().decode([ModelSpec].self, from: $0) } ?? []
+        catalog = ModelSpec.bundledCatalog()
         if let data = try? Data(contentsOf: historyFile) {
             history = (try? JSONDecoder().decode([Conversation].self, from: data)) ?? []
         }

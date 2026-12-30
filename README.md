@@ -187,4 +187,4 @@ bash Scripts/build.sh macos
 
 ## 许可证
 
-Nuvex 自有代码使用 [MIT License](LICENSE)。第三方代码、打包依赖及模型权重的说明见[第三方声明](THIRD_PARTY_NOTICES.md)。
+Nuvex 自有代码使用 [MIT License](LICENSE)。依赖许可见[第三方声明](THIRD_PARTY_NOTICES.md)。推荐模型的许可、量化来源和文件校验值见[模型许可声明](MODEL_LICENSES.md)。

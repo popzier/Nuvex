@@ -32,6 +32,7 @@ ditto -c -k --keepParent --norsrc --noextattr "$archive" "$work/$zip"
 ditto -xk "$work/$zip" "$work/extracted"
 app="$work/extracted/Nuvex Mac.app"
 codesign --verify --deep --strict "$app"
+python3 Scripts/check-model-licenses.py --macos "$app"
 for bin in "$app/Contents/MacOS/NuvexMac" "$app/Contents/Frameworks/llama.framework/llama"; do
     case "$(lipo -archs "$bin")" in
         "arm64 x86_64"|"x86_64 arm64") ;;

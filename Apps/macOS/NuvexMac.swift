@@ -29,6 +29,16 @@ struct NuvexMac: App {
                 .accessibilityValue(host.working ? "推理中" : (host.running ? "共享中" : "共享已关闭"))
                 .help(host.working ? host.status : (host.running ? "Nuvex · 共享中" : "Nuvex · 共享已关闭"))
         }.menuBarExtraStyle(.window)
+
+        Window("开源许可与模型声明", id: "licenses") {
+            NavigationStack {
+                LicenseLibrary(catalog: ModelSpec.bundledCatalog())
+            }
+            .frame(minWidth: 480, minHeight: 400)
+        }
+        .defaultSize(width: 620, height: 580)
+        .defaultLaunchBehavior(.suppressed)
+        .restorationBehavior(.disabled)
     }
 }
 
@@ -39,6 +49,7 @@ private enum Pane: String, CaseIterable {
 }
 
 private struct SharingControls: View {
+    @Environment(\.openWindow) private var openWindow
     @ObservedObject var host: ModelHost
     @State private var pane = Pane.connection
     @State private var confirmRevoke = false
@@ -208,6 +219,11 @@ private struct SharingControls: View {
             if host.working { Button("停止") { host.stop() } }
             else if host.loaded != nil { Button("卸载模型") { host.unload() } }
             Menu {
+                Button("开源许可与模型声明…") {
+                    NSApp.activate()
+                    openWindow(id: "licenses")
+                }
+                Divider()
                 Button("退出 Nuvex") { host.finish(); NSApplication.shared.terminate(nil) }.keyboardShortcut("q")
             } label: { Label("更多操作",systemImage:"ellipsis.circle").labelStyle(.iconOnly) }
                 .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()

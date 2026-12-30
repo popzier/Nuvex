@@ -3,8 +3,34 @@ import Foundation
 
 struct ModelSpec: Codable, Sendable, Identifiable {
     let id, title, quant: String
+    let baseModel: URL
+    let license, modification: String
     let files: [File]
+
+    static func bundledCatalog(in bundle: Bundle = .main) -> [ModelSpec] {
+        guard let url = bundle.url(forResource: "Weights", withExtension: "json"),
+              let data = try? Data(contentsOf: url) else { return [] }
+        return (try? JSONDecoder().decode([ModelSpec].self, from: data)) ?? []
+    }
+
+    var attribution: String {
+        let publishers = files.map(\.publisher).reduce(into: [String]()) { list, name in
+            if !list.contains(name) { list.append(name) }
+        }
+        return "\(baseModel.deletingLastPathComponent().lastPathComponent) · \(publishers.joined(separator: " / ")) · \(license)"
+    }
+
     struct File: Codable, Sendable {
+        let publisher, license: String
+
+        // Open the exact repository revision, never the multi-GB download itself.
+        var sourceRevision: URL? {
+            let parts = url.absoluteString.components(separatedBy: "/resolve/")
+            guard parts.count == 2, let revision = parts[1].split(separator: "/").first else { return nil }
+            let suffix = url.host == "modelscope.cn" ? "/files?Revision=" : "/tree/"
+            return URL(string: parts[0] + suffix + revision)
+        }
+
         let name: String
         let url: URL
         let bytes: Int64

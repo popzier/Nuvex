@@ -12,6 +12,12 @@
 
 不要提交模型文件、个人开发团队默认值、设备标识、账户凭证或本机绝对路径。不要将本地测试生成的文件与已有测量证据混在一起；新实验应说明环境、模型、参数和结果。
 
+## 更新推荐模型
+
+1. 核对原模型许可和每个 GGUF 发布者在指定提交中的模型卡、许可与 NOTICE。确认对目标用途的授权，记录转换、量化或分片组合方式。不要根据模型系列推断授权。
+2. 在 [Weights.json](Core/Resources/Weights.json) 中填写原模型链接、SPDX 许可标识、修改说明及每个分片的发布者、许可、固定下载地址和 SHA-256。复核后同步 [许可检查脚本](Scripts/check-model-licenses.py) 的审核清单。目前仅收录已核对的 Apache-2.0 来源，新增其他许可时还需补充相应正文、展示和测试。
+3. 用 `python3 Scripts/check-model-licenses.py --print-notices` 预览并核对内容，更新 [模型声明](MODEL_LICENSES.md) 中 `<!-- reviewed-models -->` 后的段落。运行 `python3 Scripts/check-model-licenses.py`。CI 离线比对已审核记录，不下载权重，也不代替人工审阅上游条款。
+
 ## 报告问题
 
 请提供系统与 Xcode 版本、设备型号、推理来源、复现步骤、预期与实际行为。附日志前删除 API Key、令牌、配对信息、个人路径和私人对话。性能问题还需提供模型名称、量化方式和采样参数。

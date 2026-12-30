@@ -14,9 +14,11 @@ struct ModelDownloadTests {
         let digest = SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
         let url = URL(string: "https://unused.invalid/test")!
         func sample(_ names: [String], source: URL? = nil, bytes: Int64? = nil, hash: String? = nil) -> ModelSpec {
-            ModelSpec(id: "test", title: "test", quant: "test", files: names.map {
-                ModelSpec.File(name: $0, url: source ?? url, bytes: bytes ?? Int64(data.count), sha256: hash ?? digest)
-            })
+            ModelSpec(id: "test", title: "test", quant: "test", baseModel: url,
+                      license: "Apache-2.0", modification: "test", files: names.map {
+                          ModelSpec.File(publisher: "test", license: "Apache-2.0", name: $0,
+                                         url: source ?? url, bytes: bytes ?? Int64(data.count), sha256: hash ?? digest)
+                      })
         }
         func exists(_ name: String) -> Bool { fm.fileExists(atPath: dir.appendingPathComponent(name).path) }
         func fetch(_ spec: ModelSpec) async throws {
@@ -33,6 +35,14 @@ struct ModelDownloadTests {
 
         let catalog = try JSONDecoder().decode([ModelSpec].self, from: Data(contentsOf: URL(fileURLWithPath: "Core/Resources/Weights.json")))
         precondition(catalog.first?.size == 12632141088)
+        let split = catalog.first { $0.id == "qwen4" }!
+        precondition(split.attribution == "Qwen · Unsloth / QMint AI · Apache-2.0")
+        for file in catalog.flatMap(\.files) {
+            let pin = file.url.pathComponents.drop(while: { $0 != "resolve" }).dropFirst().first!
+            let source = file.sourceRevision!
+            precondition(source.host == file.url.host && source.absoluteString.contains(pin))
+            precondition(!source.path.contains("/resolve/") && !source.path.hasSuffix(".gguf"))
+        }
         let spec = sample(["a.gguf", "b.gguf"])
         let a = dir.appendingPathComponent("a.gguf")
         let ap = dir.appendingPathComponent("a.gguf.partial")
@@ -43,7 +53,8 @@ struct ModelDownloadTests {
                                          sources: remaining > 0 ? ["unused.invalid"] : []))
         }
         try checkStorage(5_000_000, 0)
-        let mixed = ModelSpec(id: "mixed", title: "mixed", quant: "test", files:
+        let mixed = ModelSpec(id: "mixed", title: "mixed", quant: "test", baseModel: url,
+                              license: "Apache-2.0", modification: "test", files:
             sample(["a.gguf"], source: URL(string: "https://modelscope.cn/a")).files +
             sample(["b.gguf"], source: URL(string: "https://huggingface.co/b")).files)
         let fresh = try ModelDownload.storage(mixed, in: dir)

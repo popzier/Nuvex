@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		CE110000000000000000001B /* Apache-2.0.txt in Resources */ = {isa = PBXBuildFile; fileRef = CE110000000000000000001A /* Apache-2.0.txt */; };
+		CE110000000000000000000B /* LicenseViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE110000000000000000000A /* LicenseViews.swift */; };
 		FD1000000000000000000001 = {isa = PBXBuildFile; fileRef = FD1000000000000000000002; };
 		FD1000000000000000000003 = {isa = PBXBuildFile; fileRef = FD1000000000000000000004; };
 		FC9000000000000000000001 = {isa = PBXBuildFile; fileRef = FC9000000000000000000002; };
@@ -69,6 +71,8 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		CE110000000000000000001A /* Apache-2.0.txt */ = {isa = PBXFileReference; lastKnownFileType = text; name = "Apache-2.0.txt"; path = "../../Core/Resources/Apache-2.0.txt"; sourceTree = SOURCE_ROOT; };
+		CE110000000000000000000A /* LicenseViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "LicenseViews.swift"; path = "../Shared/LicenseViews.swift"; sourceTree = SOURCE_ROOT; };
 		FD1000000000000000000002 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "../../Core/Apple/AuthoringContext.swift"; sourceTree = SOURCE_ROOT; };
 		FD1000000000000000000004 = {isa = PBXFileReference; lastKnownFileType = folder; path = "../../Core/GameRuntime/ProjectStarter"; sourceTree = SOURCE_ROOT; };
 		FC9000000000000000000002 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SourceEditor.swift; sourceTree = "<group>"; };
@@ -203,6 +207,7 @@
 				104A934C93C268447D2729F1 /* ReplyPreview.swift */,
 				F0B4794738921EA1D4C5A35C /* Mark.swift */,
 				6B4A04357316731205646F12 /* Panels.swift */,
+				CE110000000000000000000A /* LicenseViews.swift */,
 				722A580DE952EEDF107A7081 /* NuvexApp.swift */,
 				B647E5E6094061F8DD5ADE10 /* Assets.xcassets */,
 				7637891D13A1ABB39453F1DA /* PrivacyInfo.xcprivacy */,
@@ -283,6 +288,7 @@
 				51D885A544B79460131FB3A1 /* Products */,
 				E55DCA7FEDFFB52FDFB0AFBE /* Frameworks */,
 				ED2276B1579A94AF5EF706D0 /* llama-LICENSE.txt */,
+				CE110000000000000000001A /* Apache-2.0.txt */,
 				03DCC57FB2D9BE2850F8CC12 /* LICENSE */,
 				91D3DAA852D9F936846BDB5F /* Apps */,
 				B4D3E9345E1AD1F680154FD7 /* Core */,
@@ -406,6 +412,7 @@
 				A8289C4D2B929ECBF3448C16 /* PrivacyInfo.xcprivacy in Resources */,
 				E253913C97EB8623B76B73C8 /* Weights.json in Resources */,
 				AFAD0C51376C04DD7E07A229 /* llama-LICENSE.txt in Resources */,
+				CE110000000000000000001B /* Apache-2.0.txt in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -449,6 +456,7 @@
 				0F8F870C31D288F45B4D3210 /* ReplyPreview.swift in Sources */,
 				CB833DC3A09CB645BEA08921 /* Mark.swift in Sources */,
 				2BC695AA5A25A0390CCC431B /* Panels.swift in Sources */,
+				CE110000000000000000000B /* LicenseViews.swift in Sources */,
 				ACE8823C190A0BCC250BBDAD /* NuvexApp.swift in Sources */,
 				DDBF514EBA4AB515B1645196 /* InferenceBackend.swift in Sources */,
 				A43353904D95B88EACF343F4 /* InferenceCancellation.swift in Sources */,

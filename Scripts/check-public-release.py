@@ -14,7 +14,7 @@ from urllib.parse import unquote
 ROOT = Path(__file__).resolve().parents[1]
 REQUIRED = (
     'README.md', 'LICENSE', 'CONTRIBUTING.md', 'SECURITY.md',
-    'THIRD_PARTY_NOTICES.md', 'Docs/Development.md', 'Docs/Usage.md',
+    'THIRD_PARTY_NOTICES.md', 'MODEL_LICENSES.md', 'Core/Resources/Apache-2.0.txt', 'Docs/Development.md', 'Docs/Usage.md',
     'Docs/Inference.md', 'Apps/iOS/Nuvex.xcodeproj/project.pbxproj',
     'Apps/macOS/NuvexMac.xcodeproj/project.pbxproj',
     'Apps/macOS/NuvexMac.xcodeproj/xcshareddata/xcschemes/NuvexMac.xcscheme',

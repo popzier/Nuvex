@@ -113,6 +113,13 @@ struct ModelSheet: View {
                         }.contentShape(Rectangle())
                     }.buttonStyle(.plain).disabled(chat.busy)
                 }
+                Section {
+                    NavigationLink {
+                        LicenseLibrary(catalog: chat.catalog)
+                    } label: {
+                        Label("开源许可与模型声明", systemImage: "doc.text")
+                    }
+                }
             }
             .pageListBackground()
             .foregroundStyle(Color.conversationText)
@@ -200,7 +207,7 @@ private struct LocalModelLibrary: View {
                 Button("取消", role: .cancel) {}
                 Button("下载") { chat.fetch(spec) }
             } message: { spec in
-                Text("\(spec.title)\n" + chat.inventory.downloadNotice(for: spec))
+                Text("\(spec.title)\n\(spec.attribution)\n" + chat.inventory.downloadNotice(for: spec))
             }
             .alert("移除模型？", isPresented: present($removing), presenting: removing) { item in
                 Button("移除", role: .destructive) { Task { await chat.remove(item) } }
@@ -276,7 +283,7 @@ private struct LocalModelLibrary: View {
                     }
                 }
             } footer: {
-                Text("分片模型请一次选中全部文件。也可用 Finder 将文件拷入「Nuvex」，然后重新扫描。只导入来自可信来源的模型。")
+                Text("分片模型请一次选中全部文件。也可用 Finder 将文件拷入「Nuvex」，然后重新扫描。只导入可信来源的模型，并确认其许可允许你的使用方式。")
             }.disabled(chat.busy)
 
             if !chat.inventory.problems.isEmpty {
@@ -295,14 +302,8 @@ private struct LocalModelLibrary: View {
                 }
                 LabeledContent("推理", value: "llama.cpp · " + chat.resolvedMode(chat.sampling.mode).title)
                 LabeledContent("权重", value: "内存映射 · 按需读取")
-                NavigationLink("开源许可") {
-                    ScrollView {
-                        Text(Bundle.main.url(forResource: "llama-LICENSE", withExtension: "txt")
-                            .flatMap { try? String(contentsOf: $0, encoding: .utf8) } ?? "")
-                            .font(.caption).padding()
-                    }
-                    .pageListBackground()
-                    .navigationTitle("llama.cpp")
+                NavigationLink("开源许可与模型声明") {
+                    LicenseLibrary(catalog: chat.catalog)
                 }
             }
         }
@@ -330,6 +331,12 @@ private struct LocalModelLibrary: View {
                 }
             }
             Text(spec.quant + "  ·  " + storage(spec.size)).font(.caption).foregroundStyle(.secondary)
+            NavigationLink {
+                ModelLicenseView(model: spec)
+            } label: {
+                Label(spec.attribution, systemImage: "doc.text")
+                    .font(.caption).foregroundStyle(Color.conversationAccent)
+            }
             if spec.id == "qwen4" {
                 Text("主权重 9.75 GB，查找表 2.88 GB。两片都需保存到本机，推理时按需读取。低比特量化可能影响回答质量。")
                     .foregroundStyle(.secondary).font(.footnote).fixedSize(horizontal: false, vertical: true)

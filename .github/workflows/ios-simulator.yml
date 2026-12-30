@@ -23,3 +23,5 @@ jobs:
         env:
           BUILD_CONFIGURATION: Debug
         run: bash Scripts/build.sh simulator
+      - name: Verify bundled licenses and model catalog
+        run: python3 Scripts/check-model-licenses.py --ios .build/DD/Build/Products/Debug-iphonesimulator/Nuvex.app

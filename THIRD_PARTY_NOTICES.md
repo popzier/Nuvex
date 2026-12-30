@@ -12,6 +12,6 @@
 
 `Core/AgentRuntime/package-lock.json` 固定直接依赖与传递依赖。`Core/AgentRuntime/Generated/PiAgent.js` 是生成的打包文件，需保留其中的第三方法律注释；不要将根目录许可证替换写入第三方文件。
 
-模型权重不包含在仓库中。`Core/Resources/Weights.json` 中的下载链接和校验值不是模型授权声明；使用或重新分发权重前请查看对应上游模型仓库的许可和使用要求。
+模型权重不包含在仓库或安装包中。推荐模型的原始作者、量化来源、版本、修改说明和适用许可见[模型许可声明](MODEL_LICENSES.md)。[Apache 2.0 正文](Core/Resources/Apache-2.0.txt)随 iOS 和 macOS 应用提供。其他来源的权重请单独核对授权。
 
 `Docs/Measurements/` 保存历史研究数据。预编译库、第三方源码片段与补丁的重新分发仍需保留适用的上游声明。
